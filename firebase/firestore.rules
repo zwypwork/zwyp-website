@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// Security rules for the Zwyp Firestore database.
+// Data model is documented in firebase/SCHEMA.md; keep both in sync.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function optionalString(value, maxLength) {
+      return value == null || (value is string && value.size() <= maxLength);
+    }
+
+    function validLocation(loc) {
+      return loc == null || (
+        loc is map
+        && loc.keys().hasOnly(['countryCode', 'stateId', 'stateName', 'cityId', 'cityName', 'areaId', 'areaName'])
+        && loc.countryCode is string && loc.countryCode.size() == 2
+        && loc.stateId is string && loc.stateName is string
+        && loc.cityId is string && loc.cityName is string
+        && optionalString(loc.areaId, 120)
+        && optionalString(loc.areaName, 80)
+      );
+    }
+
+    function validWants(wants) {
+      return wants is map
+        && wants.keys().hasOnly(['categoryIds', 'keywords'])
+        && wants.categoryIds is list && wants.categoryIds.size() <= 20
+        && wants.keywords is list && wants.keywords.size() <= 15;
+    }
+
+    function validOnboarding(onboarding) {
+      return onboarding is map
+        && onboarding.keys().hasOnly(['completed', 'completedAt'])
+        && onboarding.completed is bool
+        && (onboarding.completedAt == null || onboarding.completedAt is timestamp);
+    }
+
+    // Shape checks shared by create and update of a public profile.
+    function validProfile(data, uid) {
+      return data.keys().hasOnly([
+          'uid', 'displayName', 'photoUrl', 'bio', 'location',
+          'wants', 'stats', 'onboarding', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.displayName is string
+        && data.displayName.size() >= 2 && data.displayName.size() <= 40
+        && optionalString(data.photoUrl, 2048)
+        && optionalString(data.bio, 160)
+        && validLocation(data.location)
+        && validWants(data.wants)
+        && validOnboarding(data.onboarding)
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      // Public profiles are visible to every signed-in member so swaps can be matched.
+      allow read: if signedIn();
+
+      allow create: if isOwner(uid)
+        && validProfile(request.resource.data, uid)
+        && request.resource.data.stats == { 'itemsListed': 0, 'swapsCompleted': 0 }
+        && request.resource.data.createdAt == request.time;
+
+      // Stats are maintained by trusted backend code only.
+      allow update: if isOwner(uid)
+        && validProfile(request.resource.data, uid)
+        && request.resource.data.stats == resource.data.stats
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
+
+      // Account details (email, sign-in providers) visible to the owner only.
+      match /private/{docId} {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && docId == 'account'
+          && request.resource.data.keys().hasOnly(['email', 'providers', 'createdAt', 'updatedAt'])
+          && optionalString(request.resource.data.email, 320)
+          && request.resource.data.providers is list
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    // Deny everything not matched above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

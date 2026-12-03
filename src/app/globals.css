@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/*
+ * Zwyp design tokens.
+ * Colours come from the brand palette; the swap tag (see .swap-tag) is the
+ * signature shape and is the only place the marigold highlight is used freely.
+ */
+@theme {
+  --color-ink-violet: #2e1065;
+  --color-violet: #5b21b6;
+  --color-spark: #7c3aed;
+  --color-mist: #ede9fe;
+  --color-lilac: #c4b5fd;
+  --color-paper: #faf8ff;
+  --color-ink: #1f1b2e;
+  --color-muted: #625b7a;
+  --color-line: #e2dcf3;
+  --color-marigold: #f59e0b;
+  --color-danger: #b42318;
+  --color-success: #13795b;
+
+  --font-display: var(--font-young-serif), Georgia, serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-field: 14px;
+  --radius-panel: 28px;
+
+  --shadow-lift: 0 1px 0 rgb(46 16 101 / 0.04), 0 12px 32px -12px rgb(46 16 101 / 0.28);
+  --shadow-press: 0 1px 0 rgb(46 16 101 / 0.06), 0 4px 12px -6px rgb(46 16 101 / 0.35);
+
+  --ease-swap: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-lilac);
+    color: var(--color-ink-violet);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-spark);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /*
+   * Swap tag: a rounded label with a punched eyelet on the leading edge,
+   * echoing the paper tags tied to items at a swap meet.
+   */
+  .swap-tag {
+    --eyelet-x: 15px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem 0.5rem 1.9rem;
+    border-radius: 10px 999px 999px 10px;
+    background: var(--tag-bg, var(--color-mist));
+    color: var(--tag-fg, var(--color-ink-violet));
+    font-weight: 500;
+    line-height: 1.2;
+    mask: radial-gradient(circle at var(--eyelet-x) 50%, transparent 4px, #000 4.6px);
+    -webkit-mask: radial-gradient(circle at var(--eyelet-x) 50%, transparent 4px, #000 4.6px);
+    transform-origin: var(--eyelet-x) 50%;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+}
+
+/* Swap loader: the two logo arrows slide past each other and trade places. */
+@keyframes swap-top {
+  0%, 12% { transform: translateX(0); opacity: 1; }
+  42% { transform: translateX(40%); opacity: 0; }
+  43% { transform: translateX(-40%); opacity: 0; }
+  72%, 100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes swap-bottom {
+  0%, 22% { transform: translateX(0); opacity: 1; }
+  52% { transform: translateX(-40%); opacity: 0; }
+  53% { transform: translateX(40%); opacity: 0; }
+  82%, 100% { transform: translateX(0); opacity: 1; }
+}
+
+.swap-loader__top {
+  animation: swap-top 1.3s var(--ease-swap) infinite;
+}
+
+.swap-loader__bottom {
+  animation: swap-bottom 1.3s var(--ease-swap) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .swap-loader__top,
+  .swap-loader__bottom {
+    animation: none;
+  }
+}

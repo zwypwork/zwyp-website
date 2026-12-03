@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "country": { "code": "IN", "name": "India" },
+  "states": [
+    { "id": "an", "name": "Andaman and Nicobar Islands", "cities": [
+      { "name": "Port Blair", "areas": ["Aberdeen Bazaar", "Junglighat", "Haddo", "Garacharma", "Dollygunj"] }
+    ] },
+    { "id": "ap", "name": "Andhra Pradesh", "cities": [
+      { "name": "Visakhapatnam", "areas": ["MVP Colony", "Gajuwaka", "Madhurawada", "Dwaraka Nagar", "Seethammadhara", "Rushikonda", "Pendurthi"] },
+      { "name": "Vijayawada", "areas": ["Benz Circle", "Patamata", "Governorpet", "Gunadala", "Bhavanipuram"] },
+      { "name": "Guntur", "areas": ["Brodipet", "Arundelpet", "Lakshmipuram", "Pattabhipuram"] },
+      { "name": "Tirupati", "areas": ["Tiruchanoor", "Alipiri", "Renigunta Road", "Balaji Colony"] },
+      { "name": "Nellore", "areas": [] },
+      { "name": "Kakinada", "areas": [] }
+    ] },
+    { "id": "ar", "name": "Arunachal Pradesh", "cities": [
+      { "name": "Itanagar", "areas": ["Naharlagun", "Ganga Market", "Chimpu", "Nirjuli"] },
+      { "name": "Pasighat", "areas": [] }
+    ] },
+    { "id": "as", "name": "Assam", "cities": [
+      { "name": "Guwahati", "areas": ["Dispur", "Zoo Road", "Beltola", "Paltan Bazaar", "Six Mile", "Chandmari", "Maligaon", "Ganeshguri"] },
+      { "name": "Dibrugarh", "areas": [] },
+      { "name": "Silchar", "areas": [] },
+      { "name": "Jorhat", "areas": [] },
+      { "name": "Tezpur", "areas": [] }
+    ] },
+    { "id": "br", "name": "Bihar", "cities": [
+      { "name": "Patna", "areas": ["Boring Road", "Kankarbagh", "Rajendra Nagar", "Patliputra Colony", "Bailey Road", "Danapur", "Ashok Rajpath"] },
+      { "name": "Gaya", "areas": [] },
+      { "name": "Muzaffarpur", "areas": [] },
+      { "name": "Bhagalpur", "areas": [] },
+      { "name": "Darbhanga", "areas": [] }
+    ] },
+    { "id": "ch", "name": "Chandigarh", "cities": [
+      { "name": "Chandigarh", "areas": ["Sector 17", "Sector 22", "Sector 35", "Sector 43", "Manimajra", "Industrial Area", "Sector 8"] }
+    ] },
+    { "id": "ct", "name": "Chhattisgarh", "cities": [
+      { "name": "Raipur", "areas": ["Shankar Nagar", "Telibandha", "Pandri", "Civil Lines", "Mowa"] },
+      { "name": "Bhilai", "areas": [] },
+      { "name": "Bilaspur", "areas": [] },
+      { "name": "Durg", "areas": [] }
+    ] },
+    { "id": "dh", "name": "Dadra and Nagar Haveli and Daman and Diu", "cities": [
+      { "name": "Silvassa", "areas": [] },
+      { "name": "Daman", "areas": [] },
+      { "name": "Diu", "areas": [] }
+    ] },
+    { "id": "dl", "name": "Delhi", "cities": [
+      { "name": "New Delhi", "areas": ["Connaught Place", "Karol Bagh", "Lajpat Nagar", "Saket", "Hauz Khas", "Dwarka", "Rohini", "Janakpuri", "Vasant Kunj", "Mayur Vihar", "Laxmi Nagar", "Pitampura", "Rajouri Garden", "Greater Kailash", "Chandni Chowk", "Okhla", "Preet Vihar", "Kalkaji"] }
+    ] },
+    { "id": "ga", "name": "Goa", "cities": [
+      { "name": "Panaji", "areas": ["Fontainhas", "Miramar", "Altinho", "Dona Paula", "Porvorim"] },
+      { "name": "Margao", "areas": ["Fatorda", "Navelim", "Aquem"] },
+      { "name": "Vasco da Gama", "areas": [] },
+      { "name": "Mapusa", "areas": [] }
+    ] },
+    { "id": "gj", "name": "Gujarat", "cities": [
+      { "name": "Ahmedabad", "areas": ["Navrangpura", "Satellite", "Bopal", "Prahlad Nagar", "Maninagar", "Vastrapur", "Chandkheda", "Thaltej", "Gota", "Naranpura", "Paldi"] },
+      { "name": "Surat", "areas": ["Adajan", "Vesu", "Piplod", "Athwa", "Varachha", "Katargam", "Pal"] },
+      { "name": "Vadodara", "areas": ["Alkapuri", "Gotri", "Manjalpur", "Akota", "Fatehgunj", "Karelibaug"] },
+      { "name": "Rajkot", "areas": ["Kalavad Road", "Raiya Road", "University Road", "Mavdi"] },
+      { "name": "Gandhinagar", "areas": [] },
+      { "name": "Bhavnagar", "areas": [] }
+    ] },
+    { "id": "hr", "name": "Haryana", "cities": [
+      { "name": "Gurugram", "areas": ["DLF Phase 1", "DLF Phase 3", "Sohna Road", "Golf Course Road", "Sector 56", "Palam Vihar", "MG Road", "South City", "Sushant Lok", "Cyber City"] },
+      { "name": "Faridabad", "areas": ["Sector 15", "NIT", "Ballabgarh", "Greater Faridabad"] },
+      { "name": "Panchkula", "areas": [] },
+      { "name": "Ambala", "areas": [] },
+      { "name": "Karnal", "areas": [] },
+      { "name": "Hisar", "areas": [] },
+      { "name": "Rohtak", "areas": [] }
+    ] },
+    { "id": "hp", "name": "Himachal Pradesh", "cities": [
+      { "name": "Shimla", "areas": ["Mall Road", "Sanjauli", "Chotta Shimla", "New Shimla"] },
+      { "name": "Dharamshala", "areas": [] },
+      { "name": "Manali", "areas": [] },
+      { "name": "Solan", "areas": [] },
+      { "name": "Mandi", "areas": [] }
+    ] },
+    { "id": "jk", "name": "Jammu and Kashmir", "cities": [
+      { "name": "Srinagar", "areas": ["Lal Chowk", "Rajbagh", "Hazratbal", "Nishat"] },
+      { "name": "Jammu", "areas": ["Gandhi Nagar", "Trikuta Nagar", "Bakshi Nagar", "Channi Himmat"] },
+      { "name": "Anantnag", "areas": [] }
+    ] },
+    { "id": "jh", "name": "Jharkhand", "cities": [
+      { "name": "Ranchi", "areas": ["Lalpur", "Harmu", "Doranda", "Kanke Road", "Bariatu"] },
+      { "name": "Jamshedpur", "areas": ["Bistupur", "Sakchi", "Kadma", "Sonari"] },
+      { "name": "Dhanbad", "areas": [] },
+      { "name": "Bokaro", "areas": [] }
+    ] },
+    { "id": "ka", "name": "Karnataka", "cities": [
+      { "name": "Bengaluru", "areas": ["Indiranagar", "Koramangala", "HSR Layout", "Whitefield", "Jayanagar", "JP Nagar", "Malleshwaram", "Electronic City", "Marathahalli", "BTM Layout", "Hebbal", "Yelahanka", "Rajajinagar", "Bellandur", "Banashankari", "Sarjapur Road"] },
+      { "name": "Mysuru", "areas": ["Vijayanagar", "Kuvempunagar", "Gokulam", "Jayalakshmipuram"] },
+      { "name": "Mangaluru", "areas": ["Hampankatta", "Kadri", "Bejai", "Surathkal"] },
+      { "name": "Hubballi-Dharwad", "areas": [] },
+      { "name": "Belagavi", "areas": [] }
+    ] },
+    { "id": "kl", "name": "Kerala", "cities": [
+      { "name": "Kochi", "areas": ["Kakkanad", "Edappally", "Fort Kochi", "Vyttila", "Kaloor", "Palarivattom", "Marine Drive"] },
+      { "name": "Thiruvananthapuram", "areas": ["Kowdiar", "Pattom", "Vazhuthacaud", "Technopark", "Kazhakoottam"] },
+      { "name": "Kozhikode", "areas": ["Mavoor Road", "Nadakkavu", "Beach Road"] },
+      { "name": "Thrissur", "areas": [] },
+      { "name": "Kannur", "areas": [] }
+    ] },
+    { "id": "la", "name": "Ladakh", "cities": [
+      { "name": "Leh", "areas": [] },
+      { "name": "Kargil", "areas": [] }
+    ] },
+    { "id": "ld", "name": "Lakshadweep", "cities": [
+      { "name": "Kavaratti", "areas": [] }
+    ] },
+    { "id": "mp", "name": "Madhya Pradesh", "cities": [
+      { "name": "Indore", "areas": ["Vijay Nagar", "Palasia", "Rau", "Bhawarkuan", "Sudama Nagar", "Nipania"] },
+      { "name": "Bhopal", "areas": ["Arera Colony", "MP Nagar", "Kolar Road", "Bairagarh", "Shahpura", "Hoshangabad Road"] },
+      { "name": "Jabalpur", "areas": [] },
+      { "name": "Gwalior", "areas": [] },
+      { "name": "Ujjain", "areas": [] }
+    ] },
+    { "id": "mh", "name": "Maharashtra", "cities": [
+      { "name": "Mumbai", "areas": ["Andheri", "Bandra", "Powai", "Dadar", "Borivali", "Malad", "Goregaon", "Kandivali", "Juhu", "Colaba", "Chembur", "Ghatkopar", "Kurla", "Lower Parel", "Santacruz", "Vile Parle", "Worli", "Mulund"] },
+      { "name": "Pune", "areas": ["Kothrud", "Baner", "Hinjewadi", "Viman Nagar", "Koregaon Park", "Wakad", "Aundh", "Hadapsar", "Kharadi", "Shivajinagar", "Magarpatta", "Pimpri-Chinchwad"] },
+      { "name": "Thane", "areas": ["Ghodbunder Road", "Majiwada", "Vartak Nagar", "Naupada", "Kolshet"] },
+      { "name": "Navi Mumbai", "areas": ["Vashi", "Nerul", "Kharghar", "Belapur", "Airoli", "Panvel"] },
+      { "name": "Nagpur", "areas": ["Dharampeth", "Sadar", "Manish Nagar", "Civil Lines", "Wardha Road"] },
+      { "name": "Nashik", "areas": ["College Road", "Gangapur Road", "Indira Nagar", "Nashik Road"] },
+      { "name": "Aurangabad", "areas": [] },
+      { "name": "Kolhapur", "areas": [] }
+    ] },
+    { "id": "mn", "name": "Manipur", "cities": [
+      { "name": "Imphal", "areas": ["Thangal Bazar", "Singjamei", "Lamphel", "Uripok"] }
+    ] },
+    { "id": "ml", "name": "Meghalaya", "cities": [
+      { "name": "Shillong", "areas": ["Police Bazar", "Laitumkhrah", "Laban", "Nongthymmai"] },
+      { "name": "Tura", "areas": [] }
+    ] },
+    { "id": "mz", "name": "Mizoram", "cities": [
+      { "name": "Aizawl", "areas": ["Zarkawt", "Chanmari", "Dawrpui", "Bawngkawn"] }
+    ] },
+    { "id": "nl", "name": "Nagaland", "cities": [
+      { "name": "Kohima", "areas": [] },
+      { "name": "Dimapur", "areas": [] }
+    ] },
+    { "id": "or", "name": "Odisha", "cities": [
+      { "name": "Bhubaneswar", "areas": ["Saheed Nagar", "Patia", "Nayapalli", "Jaydev Vihar", "Chandrasekharpur", "Old Town", "Khandagiri"] },
+      { "name": "Cuttack", "areas": ["Buxi Bazaar", "College Square", "CDA", "Badambadi"] },
+      { "name": "Rourkela", "areas": [] },
+      { "name": "Puri", "areas": [] },
+      { "name": "Sambalpur", "areas": [] }
+    ] },
+    { "id": "py", "name": "Puducherry", "cities": [
+      { "name": "Puducherry", "areas": ["White Town", "Lawspet", "Muthialpet", "Reddiarpalayam"] },
+      { "name": "Karaikal", "areas": [] }
+    ] },
+    { "id": "pb", "name": "Punjab", "cities": [
+      { "name": "Ludhiana", "areas": ["Sarabha Nagar", "Model Town", "BRS Nagar", "Dugri", "Civil Lines"] },
+      { "name": "Amritsar", "areas": ["Ranjit Avenue", "Lawrence Road", "Green Avenue", "Hall Bazaar"] },
+      { "name": "Mohali", "areas": ["Phase 7", "Phase 3B2", "Sector 70", "Kharar", "Zirakpur"] },
+      { "name": "Jalandhar", "areas": ["Model Town", "Urban Estate", "Civil Lines"] },
+      { "name": "Patiala", "areas": [] },
+      { "name": "Bathinda", "areas": [] }
+    ] },
+    { "id": "rj", "name": "Rajasthan", "cities": [
+      { "name": "Jaipur", "areas": ["Malviya Nagar", "Vaishali Nagar", "C-Scheme", "Mansarovar", "Raja Park", "Jagatpura", "Tonk Road", "Bani Park"] },
+      { "name": "Jodhpur", "areas": ["Sardarpura", "Shastri Nagar", "Ratanada", "Paota"] },
+      { "name": "Udaipur", "areas": ["Fatehpura", "Hiran Magri", "Sector 14", "Ambamata"] },
+      { "name": "Kota", "areas": ["Talwandi", "Mahaveer Nagar", "Vigyan Nagar"] },
+      { "name": "Ajmer", "areas": [] },
+      { "name": "Bikaner", "areas": [] }
+    ] },
+    { "id": "sk", "name": "Sikkim", "cities": [
+      { "name": "Gangtok", "areas": ["MG Marg", "Tadong", "Development Area", "Deorali"] }
+    ] },
+    { "id": "tn", "name": "Tamil Nadu", "cities": [
+      { "name": "Chennai", "areas": ["T. Nagar", "Adyar", "Anna Nagar", "Velachery", "Mylapore", "Besant Nagar", "OMR", "Tambaram", "Porur", "Nungambakkam", "Kodambakkam", "Guindy", "Perungudi", "Chromepet"] },
+      { "name": "Coimbatore", "areas": ["RS Puram", "Gandhipuram", "Peelamedu", "Saibaba Colony", "Singanallur"] },
+      { "name": "Madurai", "areas": ["Anna Nagar", "KK Nagar", "Tallakulam", "Simmakkal"] },
+      { "name": "Tiruchirappalli", "areas": [] },
+      { "name": "Salem", "areas": [] },
+      { "name": "Vellore", "areas": [] }
+    ] },
+    { "id": "tg", "name": "Telangana", "cities": [
+      { "name": "Hyderabad", "areas": ["Banjara Hills", "Jubilee Hills", "Gachibowli", "Madhapur", "Kondapur", "Hitech City", "Kukatpally", "Begumpet", "Secunderabad", "Ameerpet", "Dilsukhnagar", "Miyapur", "Manikonda", "LB Nagar", "Uppal", "Tolichowki"] },
+      { "name": "Warangal", "areas": [] },
+      { "name": "Karimnagar", "areas": [] },
+      { "name": "Nizamabad", "areas": [] }
+    ] },
+    { "id": "tr", "name": "Tripura", "cities": [
+      { "name": "Agartala", "areas": ["Krishnanagar", "Banamalipur", "Dhaleswar", "Abhoynagar"] }
+    ] },
+    { "id": "up", "name": "Uttar Pradesh", "cities": [
+      { "name": "Lucknow", "areas": ["Gomti Nagar", "Hazratganj", "Aliganj", "Indira Nagar", "Alambagh", "Mahanagar", "Jankipuram", "Aminabad"] },
+      { "name": "Noida", "areas": ["Sector 18", "Sector 62", "Sector 50", "Sector 137", "Sector 76", "Greater Noida West"] },
+      { "name": "Ghaziabad", "areas": ["Indirapuram", "Vaishali", "Raj Nagar Extension", "Vasundhara", "Kaushambi"] },
+      { "name": "Kanpur", "areas": ["Swaroop Nagar", "Kakadeo", "Civil Lines", "Kidwai Nagar"] },
+      { "name": "Varanasi", "areas": ["Lanka", "Sigra", "Mahmoorganj", "Assi", "Cantonment"] },
+      { "name": "Agra", "areas": ["Kamla Nagar", "Sanjay Place", "Dayal Bagh", "Sikandra"] },
+      { "name": "Prayagraj", "areas": [] },
+      { "name": "Meerut", "areas": [] },
+      { "name": "Greater Noida", "areas": ["Pari Chowk", "Alpha 1", "Knowledge Park", "Gamma 2"] }
+    ] },
+    { "id": "ut", "name": "Uttarakhand", "cities": [
+      { "name": "Dehradun", "areas": ["Rajpur Road", "Clement Town", "Prem Nagar", "Sahastradhara Road", "Ballupur"] },
+      { "name": "Haridwar", "areas": [] },
+      { "name": "Rishikesh", "areas": [] },
+      { "name": "Haldwani", "areas": [] },
+      { "name": "Nainital", "areas": [] }
+    ] },
+    { "id": "wb", "name": "West Bengal", "cities": [
+      { "name": "Kolkata", "areas": ["Salt Lake", "New Town", "Park Street", "Ballygunge", "Gariahat", "Behala", "Dum Dum", "Jadavpur", "Howrah", "Tollygunge", "Esplanade", "Rajarhat", "Lake Town"] },
+      { "name": "Siliguri", "areas": ["Sevoke Road", "Pradhan Nagar", "Hakimpara"] },
+      { "name": "Durgapur", "areas": [] },
+      { "name": "Asansol", "areas": [] },
+      { "name": "Darjeeling", "areas": [] }
+    ] }
+  ]
+}

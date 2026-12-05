@@ -107,7 +107,7 @@ export function DealsView() {
   );
 }
 
-function DealRow({ deal, uid, now }: { deal: Deal; uid: string; now: number }) {
+export function DealRow({ deal, uid, now }: { deal: Deal; uid: string; now: number }) {
   const status = effectiveStatus(deal, now);
   const other = otherParty(deal, uid);
   const photos = deal.kind === "swap" ? [deal.listing.photo, deal.offered?.photo ?? null] : [deal.listing.photo];

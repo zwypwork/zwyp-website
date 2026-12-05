@@ -37,7 +37,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
   if (!member) {
     return (
       <>
-        <BackLink href="/feed" label="Back to home" />
+        <BackLink href="/dashboard" label="Back to home" />
         <EmptyState title="Member not found" body="This profile doesn't exist or has been closed." />
       </>
     );
@@ -59,7 +59,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
 
   return (
     <>
-      <BackLink href="/feed" label="Back to home" />
+      <BackLink href="/dashboard" label="Back to home" />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
         <section className="flex flex-col gap-6 lg:sticky lg:top-28 lg:self-start">
           <Avatar name={member.displayName} src={member.photoUrl} size={112} />

@@ -14,7 +14,7 @@ import { useProfile, useSessionStatus, useSessionUser } from "@/stores/session-s
  */
 function useMemberLink() {
   const status = useSessionStatus();
-  if (status === "ready") return { href: "/feed", label: "Open Zwyp" };
+  if (status === "ready") return { href: "/dashboard", label: "Go to dashboard" };
   if (status === "onboarding") return { href: "/onboarding", label: "Finish setting up" };
   return null;
 }
@@ -51,9 +51,16 @@ export function HeroActions() {
 
   if (member) {
     return (
-      <Link href={member.href} className={buttonStyles("primary")}>
-        {member.label === "Open Zwyp" ? "Browse items near you" : member.label}
-      </Link>
+      <>
+        <Link href={member.href} className={buttonStyles("primary")}>
+          {member.label}
+        </Link>
+        {member.href === "/dashboard" && (
+          <Link href="/feed" className={buttonStyles("secondary")}>
+            Browse items near you
+          </Link>
+        )}
+      </>
     );
   }
 
@@ -75,7 +82,7 @@ export function ClosingActions() {
   if (member) {
     return (
       <Link href={member.href} className={buttonStyles("inverse")}>
-        {member.label === "Open Zwyp" ? "Browse items near you" : member.label}
+        {member.label}
       </Link>
     );
   }

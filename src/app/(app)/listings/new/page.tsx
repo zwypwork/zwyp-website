@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "List an item" };
 export default function NewListingPage() {
   return (
     <>
-      <BackLink href="/feed" label="Back to home" />
+      <BackLink href="/dashboard" label="Back to home" />
       <PageTitle title="List an item" />
       <ListingForm />
     </>

@@ -32,7 +32,7 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!listing || (listing.status === "removed" && listing.ownerId !== profile.uid)) {
     return (
       <>
-        <BackLink href="/feed" label="Back to home" />
+        <BackLink href="/dashboard" label="Back to home" />
         <EmptyState title="This listing isn't available" body="The owner may have removed it." />
       </>
     );

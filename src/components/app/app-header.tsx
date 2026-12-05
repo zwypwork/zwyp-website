@@ -46,7 +46,8 @@ export function AppHeader() {
   const badges = useBadges();
 
   const items: NavItem[] = [
-    { href: "/feed", label: "Home", icon: "home" },
+    { href: "/dashboard", label: "Home", icon: "home" },
+    { href: "/feed", label: "Browse", icon: "search" },
     { href: "/deals", label: "Deals", icon: "swap", badge: badges.deals },
     { href: "/notifications", label: "Alerts", icon: "bell", badge: badges.alerts },
   ];
@@ -55,7 +56,7 @@ export function AppHeader() {
     <>
       <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/feed" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
+          <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
             <LogoMark className="size-8" />
             <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
           </Link>
@@ -123,8 +124,8 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-md grid-cols-4 items-center">
-        {[items[0], items[1], { href: "/listings/new", label: "List", icon: "plus" as IconName }, items[2]].map((item) => {
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center">
+        {[items[0], items[1], { href: "/listings/new", label: "List", icon: "plus" as IconName }, items[2], items[3]].map((item) => {
           const current = isCurrent(pathname, item.href);
           return (
             <Link

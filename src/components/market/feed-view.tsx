@@ -8,7 +8,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { CATEGORIES } from "@/lib/data/categories";
 import { fetchActiveListings } from "@/lib/firebase/listings";
 import { CLOSENESS_LABEL, closeness } from "@/lib/market/format";
-import { useBlocked } from "@/stores/market-store";
+import { useBlocked, useMyListings } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
 import { ListingCard } from "./listing-card";
@@ -25,6 +25,8 @@ const RANGE_LIMIT: Record<Range, number> = { area: 0, city: 1, state: 2, anywher
 export function FeedView() {
   const profile = useProfile();
   const blocked = useBlocked();
+  const myListings = useMyListings();
+  const myLive = myListings?.filter((item) => item.status === "active").length ?? 0;
   const [listings, setListings] = useState<Listing[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [kind, setKind] = useState<Kind>("all");
@@ -158,6 +160,16 @@ export function FeedView() {
         <EmptyState title="The feed didn't load" body="Check your connection, then reload the page." />
       ) : !listings ? (
         <PageLoader label="Loading listings" />
+      ) : results.length === 0 && !filtered && myLive > 0 ? (
+        <EmptyState
+          title="Nothing from other members yet"
+          body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items will show up in this feed as they list them.`}
+          action={
+            <Link href="/dashboard" className={buttonStyles("primary", "sm")}>
+              Go to your dashboard
+            </Link>
+          }
+        />
       ) : results.length === 0 ? (
         <EmptyState
           title={filtered ? "Nothing matches" : "No listings yet"}

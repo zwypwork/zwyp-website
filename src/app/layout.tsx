@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
+import { ServiceWorker } from "@/components/app/service-worker";
 import { SessionProvider } from "@/components/session/session-provider";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${youngSerif.variable} ${schibsted.variable} h-full`}>
       <body className="min-h-full">
         <SessionProvider>{children}</SessionProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf8ff" />
+    <title>You're offline · Zwyp</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #faf8ff;
+        color: #2e1065;
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main {
+        max-width: 22rem;
+        padding: 2rem 1.5rem;
+      }
+      svg {
+        width: 56px;
+        height: 56px;
+      }
+      h1 {
+        margin: 1.5rem 0 0.5rem;
+        font: 400 2rem/1.1 Georgia, "Times New Roman", serif;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        color: #6b6380;
+      }
+      button {
+        height: 48px;
+        padding: 0 1.5rem;
+        border: 0;
+        border-radius: 14px;
+        background: #5b21b6;
+        color: #fff;
+        font: 600 15px system-ui, sans-serif;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #c4b5fd;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <rect width="100" height="100" rx="22" fill="#5B21B6" />
+        <g fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 33.5H81.5M61 18L81.5 33.5L61 49" />
+          <path d="M81.5 66.5H19M39 51L19 66.5L39 82" />
+        </g>
+      </svg>
+      <h1>You're offline</h1>
+      <p>Zwyp needs a connection to show listings and deals. Check your Wi-Fi or mobile data, then try again.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ARROW_BOTTOM, ARROW_TOP, LogoMark } from "@/components/brand/logo-mark";
 import { Icon, type IconName } from "@/components/icons/icon";
 import { ItemShelf } from "@/components/landing/item-shelf";
+import { SiteFooter } from "@/components/landing/site-footer";
 import { ClosingActions, HeaderActions, HeroActions } from "@/components/landing/session-actions";
 import { SwapStage } from "@/components/landing/swap-stage";
 
@@ -19,7 +20,7 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "check",
     title: "Meet and swap",
-    body: "Agree the details in chat, meet up, and both confirm the swap. No money changes hands.",
+    body: "Agree the details in chat, meet up, and both confirm the swap. Buying instead? Pay the seller when you meet.",
   },
 ];
 
@@ -37,7 +38,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted text-pretty">
               Zwyp finds people nearby who want the things you&apos;re done with and have the things you&apos;re
-              after. No money changes hands.
+              after. Swap one thing for another, or buy it outright.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <HeroActions />
@@ -101,18 +102,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-8">
-        <span className="flex items-center gap-2">
-          <LogoMark className="size-6" />
-          <span>Zwyp: have, want, swap.</span>
-        </span>
-        <span>
-          Item photos from{" "}
-          <a href="https://unsplash.com" className="underline decoration-line underline-offset-4 hover:text-violet">
-            Unsplash
-          </a>
-        </span>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

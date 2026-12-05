@@ -71,6 +71,17 @@ export function SignUpForm() {
         <Button type="submit" block loading={isSubmitting} loadingLabel="Creating your account" disabled={socialBusy}>
           Create account
         </Button>
+        <p className="text-center text-[13px] leading-relaxed text-muted">
+          By creating an account you agree to the{" "}
+          <Link href="/terms" className="font-semibold text-ink underline underline-offset-4 hover:text-violet">
+            Terms of service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4 hover:text-violet">
+            Privacy policy
+          </Link>
+          .
+        </p>
       </form>
 
       <p className="text-center text-[15px] text-muted">

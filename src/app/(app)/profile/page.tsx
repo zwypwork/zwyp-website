@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProfileView } from "@/components/profile/profile-view";
 
-export const metadata: Metadata = { title: "My swaps" };
+export const metadata: Metadata = { title: "My profile" };
 
 export default function ProfilePage() {
   return <ProfileView />;

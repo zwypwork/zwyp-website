@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "zwyp-d05d5"
+    "default": "zwyp-4b2cb",
+    "client": "zwyp-d05d5"
   }
 }

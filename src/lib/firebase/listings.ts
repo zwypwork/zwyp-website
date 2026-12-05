@@ -1,0 +1,137 @@
+import {
+  addDoc,
+  collection,
+  doc,
+  getDocs,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+  type DocumentData,
+} from "firebase/firestore";
+import { categoryLabel } from "@/lib/data/categories";
+import type { Listing, ListingDraft, ListingSnapshot, ListingStatus } from "@/types/market";
+import type { UserProfile } from "@/types/user";
+import { firebase } from "./client";
+import { toDate } from "./convert";
+
+const LISTINGS = "listings";
+
+/** How many recent listings the feed loads before filtering on the device. */
+const FEED_SIZE = 200;
+
+function listingsCol() {
+  return collection(firebase().db, LISTINGS);
+}
+
+export function listingRef(id: string) {
+  return doc(firebase().db, LISTINGS, id);
+}
+
+export function toListing(id: string, data: DocumentData): Listing {
+  return {
+    id,
+    ownerId: data.ownerId,
+    owner: { displayName: data.owner?.displayName ?? "", photoUrl: data.owner?.photoUrl ?? null },
+    title: data.title ?? "",
+    description: data.description ?? "",
+    categoryId: data.categoryId ?? "other",
+    condition: data.condition ?? "good",
+    photos: data.photos ?? [],
+    type: data.type ?? "swap",
+    wantInReturn: data.wantInReturn ?? null,
+    price: data.price ?? null,
+    location: data.location,
+    status: data.status ?? "active",
+    dealId: data.dealId ?? null,
+    createdAt: toDate(data.createdAt),
+    updatedAt: toDate(data.updatedAt),
+  };
+}
+
+/** Lower-case words used for search on the device. */
+function searchText(draft: ListingDraft) {
+  return [draft.title, categoryLabel(draft.categoryId), draft.wantInReturn ?? ""]
+    .join(" ")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .slice(0, 400);
+}
+
+/** Keeps only the fields that match the listing type. */
+function normalise(draft: ListingDraft): ListingDraft {
+  return {
+    ...draft,
+    title: draft.title.trim(),
+    description: draft.description.trim(),
+    wantInReturn: draft.type === "sell" ? null : (draft.wantInReturn?.trim() ?? null),
+    price: draft.type === "swap" ? null : draft.price === null ? null : Math.round(draft.price),
+  };
+}
+
+export function snapshotOf(listing: Listing): ListingSnapshot {
+  return { id: listing.id, title: listing.title, photo: listing.photos[0] ?? null, price: listing.price };
+}
+
+export async function createListing(owner: UserProfile, draft: ListingDraft, status: "active" | "draft") {
+  const clean = normalise(draft);
+  const ref = await addDoc(listingsCol(), {
+    ...clean,
+    ownerId: owner.uid,
+    owner: { displayName: owner.displayName, photoUrl: owner.photoUrl },
+    status,
+    dealId: null,
+    searchText: searchText(clean),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateListing(id: string, owner: UserProfile, draft: ListingDraft, status?: ListingStatus) {
+  const clean = normalise(draft);
+  await updateDoc(listingRef(id), {
+    ...clean,
+    owner: { displayName: owner.displayName, photoUrl: owner.photoUrl },
+    searchText: searchText(clean),
+    ...(status ? { status } : {}),
+    updatedAt: serverTimestamp(),
+  });
+}
+
+/** Publish, pause or remove. Reserved and finished listings change through their deal. */
+export async function setListingStatus(id: string, status: "draft" | "active" | "paused" | "removed") {
+  await updateDoc(listingRef(id), { status, updatedAt: serverTimestamp() });
+}
+
+export function subscribeListing(id: string, onChange: (listing: Listing | null) => void, onError: (error: Error) => void) {
+  return onSnapshot(
+    listingRef(id),
+    (snapshot) => onChange(snapshot.exists() ? toListing(snapshot.id, snapshot.data()) : null),
+    onError,
+  );
+}
+
+/** Newest active listings; the feed filters and ranks them on the device. */
+export async function fetchActiveListings() {
+  const snapshot = await getDocs(
+    query(listingsCol(), where("status", "==", "active"), orderBy("createdAt", "desc"), limit(FEED_SIZE)),
+  );
+  return snapshot.docs.map((item) => toListing(item.id, item.data()));
+}
+
+/** All of one member's listings, newest first. */
+export function subscribeMemberListings(
+  uid: string,
+  onChange: (listings: Listing[]) => void,
+  onError: (error: Error) => void,
+) {
+  return onSnapshot(
+    query(listingsCol(), where("ownerId", "==", uid), orderBy("createdAt", "desc")),
+    (snapshot) => onChange(snapshot.docs.map((item) => toListing(item.id, item.data()))),
+    onError,
+  );
+}

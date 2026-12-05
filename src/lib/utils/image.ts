@@ -32,3 +32,25 @@ export async function prepareAvatar(file: File): Promise<PreparedImage> {
 function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
   return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
 }
+
+const LISTING_PHOTO_EDGE = 1600;
+
+/** Scales a listing photo so its longest edge is at most 1600px, preferring WebP. */
+export async function prepareListingPhoto(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, LISTING_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas is not available");
+  context.imageSmoothingQuality = "high";
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+
+  const webp = await toBlob(canvas, "image/webp", 0.85);
+  if (webp?.type === "image/webp") return webp;
+  const jpeg = await toBlob(canvas, "image/jpeg", 0.86);
+  if (!jpeg) throw new Error("Could not encode image");
+  return jpeg;
+}

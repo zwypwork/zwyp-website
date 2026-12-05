@@ -3,6 +3,7 @@
 import { clsx } from "clsx";
 import Image from "next/image";
 import { useState } from "react";
+import { cloudinarySquare } from "@/lib/media/cloudinary";
 
 type AvatarProps = {
   name: string;
@@ -13,12 +14,14 @@ type AvatarProps = {
 };
 
 /**
- * Google account photos come at 96px by default; ask for one sharp enough for
- * the rendered size. Other URLs are returned unchanged.
+ * Requests a photo sharp enough for the rendered size: Cloudinary photos are
+ * cropped and resized on delivery, and Google account photos default to 96px.
+ * Other URLs (local previews, Firebase Storage) are returned unchanged.
  */
 function sizedPhotoUrl(src: string, size: number) {
-  if (!src.includes("googleusercontent.com")) return src;
-  return src.replace(/=s\d+(-c)?$/, "") + `=s${Math.min(size * 2, 512)}-c`;
+  const pixels = Math.min(size * 2, 512);
+  if (src.includes("googleusercontent.com")) return src.replace(/=s\d+(-c)?$/, "") + `=s${pixels}-c`;
+  return cloudinarySquare(src, pixels);
 }
 
 /** Profile photo with an initials fallback, shaped as a soft squircle. */

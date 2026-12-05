@@ -1,6 +1,7 @@
 import { FirebaseError } from "firebase/app";
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   GoogleAuthProvider,
   OAuthProvider,
   sendPasswordResetEmail,
@@ -32,6 +33,8 @@ export async function signUpWithEmail(name: string, email: string, password: str
   const credential = await createUserWithEmailAndPassword(auth, email, password);
   // Stored on the auth account so onboarding can prefill the name.
   await updateProfile(credential.user, { displayName: name });
+  // Confirms the address belongs to them; a failure here shouldn't block sign-up.
+  sendEmailVerification(credential.user).catch((error) => console.warn("Verification email failed", error));
   return credential.user;
 }
 
@@ -86,7 +89,9 @@ const AUTH_MESSAGES: Record<string, string> = {
   "auth/network-request-failed": "Can't reach Zwyp. Check your connection and try again.",
   "auth/account-exists-with-different-credential":
     "This email is linked to another sign-in method. Use the one you signed up with.",
-  "auth/operation-not-allowed": "This sign-in method isn't turned on yet.",
+  "auth/operation-not-allowed": "This sign-in method isn't available right now. Try another one.",
+  "auth/user-disabled": "This account has been suspended. Contact support if you think that's a mistake.",
+  "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
   "auth/unauthorized-domain": "Sign-in isn't allowed from this address yet.",
 };
 

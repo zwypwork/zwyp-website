@@ -1,0 +1,314 @@
+/**
+ * End-to-end check of the swap and buy flows against firestore.rules, using
+ * the local emulators (no real project is touched):
+ *
+ *   cd firebase
+ *   firebase emulators:exec --only auth,firestore --project demo-zwyp "node ../scripts/test-flow.mjs"
+ *
+ * Three members list items, offer, counter, accept, chat, complete, rate,
+ * buy and cancel; it also checks that the rules refuse what they should.
+ */
+import { initializeApp } from "firebase/app";
+import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signInAnonymously } from "firebase/auth";
+import {
+  addDoc,
+  arrayUnion,
+  collection,
+  connectFirestoreEmulator,
+  doc,
+  getDoc,
+  getDocs,
+  getFirestore,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
+
+const config = { apiKey: "demo-api-key", projectId: "demo-zwyp", authDomain: "demo-zwyp.firebaseapp.com" };
+const place = {
+  countryCode: "IN",
+  stateId: "ka",
+  stateName: "Karnataka",
+  cityId: "ka-bengaluru",
+  cityName: "Bengaluru",
+  areaId: "ka-bengaluru-indiranagar",
+  areaName: "Indiranagar",
+};
+
+let failures = 0;
+async function expectOk(label, action) {
+  try {
+    await action();
+    console.log(`  ok    ${label}`);
+  } catch (error) {
+    failures += 1;
+    console.log(`  FAIL  ${label}: ${error.code ?? error.message}`);
+  }
+}
+async function expectDenied(label, action) {
+  try {
+    await action();
+    failures += 1;
+    console.log(`  FAIL  ${label}: was allowed`);
+  } catch (error) {
+    if (error.code === "permission-denied") console.log(`  ok    ${label} (denied)`);
+    else {
+      failures += 1;
+      console.log(`  FAIL  ${label}: ${error.code ?? error.message}`);
+    }
+  }
+}
+
+async function member(name) {
+  const app = initializeApp(config, name);
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  const db = getFirestore(app);
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  const { user } = await createUserWithEmailAndPassword(auth, `${name}@example.test`, "test-password-1");
+  await setDoc(doc(db, "users", user.uid), {
+    uid: user.uid,
+    displayName: name,
+    photoUrl: null,
+    bio: null,
+    location: place,
+    wants: { categoryIds: [], keywords: [] },
+    stats: { itemsListed: 0, swapsCompleted: 0 },
+    onboarding: { completed: true, completedAt: serverTimestamp() },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return { name, uid: user.uid, db };
+}
+
+function listing(m, title, type, extra = {}) {
+  return addDoc(collection(m.db, "listings"), {
+    ownerId: m.uid,
+    owner: { displayName: m.name, photoUrl: null },
+    title,
+    description: "",
+    categoryId: "music",
+    condition: "good",
+    photos: ["https://images.unsplash.com/photo-1"],
+    type,
+    wantInReturn: type === "sell" ? null : "anything nice",
+    price: type === "swap" ? null : 5000,
+    location: place,
+    status: "active",
+    dealId: null,
+    searchText: title.toLowerCase(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...extra,
+  }).then((ref) => ref.id);
+}
+
+const snap = (id, title, price = null) => ({ id, title, photo: null, price });
+const in48h = () => Timestamp.fromMillis(Date.now() + 48 * 3600 * 1000);
+
+function newDeal(requester, owner, kind, target, offered, price = null) {
+  return {
+    kind,
+    status: "pending",
+    listing: target,
+    ownerId: owner.uid,
+    requesterId: requester.uid,
+    participants: [requester.uid, owner.uid],
+    people: {
+      [requester.uid]: { displayName: requester.name, photoUrl: null },
+      [owner.uid]: { displayName: owner.name, photoUrl: null },
+    },
+    offered,
+    listingIds: offered ? [target.id, offered.id] : [target.id],
+    note: "Hi!",
+    counter: null,
+    price,
+    doneBy: [],
+    ratedBy: [],
+    cancelledBy: null,
+    lastMessage: null,
+    expiresAt: in48h(),
+    firstDoneAt: null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+}
+
+const aarav = await member("Aarav");
+const meera = await member("Meera");
+const kabir = await member("Kabir");
+
+console.log("Listings");
+let guitar, cycle, books, chair;
+await expectOk("Aarav lists a guitar", async () => (guitar = await listing(aarav, "Guitar", "swap")));
+await expectOk("Aarav lists books", async () => (books = await listing(aarav, "Books", "swap")));
+await expectOk("Meera lists a cycle (swap or sell)", async () => (cycle = await listing(meera, "Cycle", "both")));
+await expectOk("Meera lists a chair for sale", async () => (chair = await listing(meera, "Chair", "sell")));
+await expectDenied("Kabir can't list as Aarav", () => listing(kabir, "Fake", "swap", { ownerId: aarav.uid }));
+await expectDenied("A swap listing can't carry a price", () => listing(aarav, "Bad", "swap", { price: 10 }));
+await expectDenied("Kabir can't edit Aarav's guitar", () =>
+  updateDoc(doc(kabir.db, "listings", guitar), { title: "Mine now", updatedAt: serverTimestamp() }),
+);
+await expectOk("Aarav pauses and resumes his books", async () => {
+  await updateDoc(doc(aarav.db, "listings", books), { status: "paused", updatedAt: serverTimestamp() });
+  await updateDoc(doc(aarav.db, "listings", books), { status: "active", updatedAt: serverTimestamp() });
+});
+
+console.log("Swap with a counter offer");
+let swapId;
+await expectDenied("Aarav can't offer Meera's own cycle to her", () =>
+  addDoc(collection(aarav.db, "deals"), newDeal(aarav, meera, "swap", snap(cycle, "Cycle"), snap(cycle, "Cycle"))),
+);
+await expectOk("Aarav offers his guitar for Meera's cycle", async () => {
+  swapId = (await addDoc(collection(aarav.db, "deals"), newDeal(aarav, meera, "swap", snap(cycle, "Cycle"), snap(guitar, "Guitar")))).id;
+});
+await expectDenied("Kabir can't read their deal", () => getDoc(doc(kabir.db, "deals", swapId)));
+await expectDenied("Aarav can't accept his own offer", () =>
+  updateDoc(doc(aarav.db, "deals", swapId), { status: "accepted", updatedAt: serverTimestamp() }),
+);
+await expectOk("Meera counters: she'd rather have the books", () =>
+  updateDoc(doc(meera.db, "deals", swapId), {
+    status: "countered",
+    counter: { listing: snap(books, "Books"), note: "Books instead?" },
+    expiresAt: in48h(),
+    updatedAt: serverTimestamp(),
+  }),
+);
+await expectOk("Aarav accepts the counter, reserving cycle and books", async () => {
+  const batch = writeBatch(aarav.db);
+  batch.update(doc(aarav.db, "deals", swapId), {
+    status: "accepted",
+    offered: snap(books, "Books"),
+    listingIds: [cycle, books],
+    updatedAt: serverTimestamp(),
+  });
+  for (const id of [cycle, books]) {
+    batch.update(doc(aarav.db, "listings", id), { status: "reserved", dealId: swapId, updatedAt: serverTimestamp() });
+  }
+  await batch.commit();
+});
+await expectDenied("Kabir can't reserve Aarav's guitar through their deal", () =>
+  updateDoc(doc(kabir.db, "listings", guitar), { status: "reserved", dealId: swapId, updatedAt: serverTimestamp() }),
+);
+await expectOk("Both chat", async () => {
+  for (const m of [aarav, meera]) {
+    const batch = writeBatch(m.db);
+    batch.set(doc(collection(m.db, "deals", swapId, "messages")), { senderId: m.uid, text: `Hi from ${m.name}`, createdAt: serverTimestamp() });
+    batch.update(doc(m.db, "deals", swapId), { lastMessage: { text: "hi", senderId: m.uid, at: serverTimestamp() }, updatedAt: serverTimestamp() });
+    await batch.commit();
+  }
+});
+await expectDenied("Kabir can't read the chat", () => getDocs(collection(kabir.db, "deals", swapId, "messages")));
+await expectDenied("Meera can't complete before Aarav marks done", () =>
+  updateDoc(doc(meera.db, "deals", swapId), { status: "completed", doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() }),
+);
+await expectOk("Aarav marks done", () =>
+  updateDoc(doc(aarav.db, "deals", swapId), { doneBy: arrayUnion(aarav.uid), firstDoneAt: serverTimestamp(), updatedAt: serverTimestamp() }),
+);
+await expectDenied("Aarav can't mark Meera as done", () =>
+  updateDoc(doc(aarav.db, "deals", swapId), { doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() }),
+);
+await expectOk("Meera marks done: deal completes, both items swapped", async () => {
+  const batch = writeBatch(meera.db);
+  batch.update(doc(meera.db, "deals", swapId), { status: "completed", doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() });
+  for (const id of [cycle, books]) batch.update(doc(meera.db, "listings", id), { status: "swapped", updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectOk("Each rates the other", async () => {
+  for (const [rater, ratee] of [
+    [aarav, meera],
+    [meera, aarav],
+  ]) {
+    const batch = writeBatch(rater.db);
+    batch.set(doc(rater.db, "ratings", `${swapId}_${rater.uid}`), {
+      dealId: swapId,
+      raterId: rater.uid,
+      rateeId: ratee.uid,
+      raterName: rater.name,
+      stars: 5,
+      review: "Smooth swap",
+      createdAt: serverTimestamp(),
+    });
+    batch.update(doc(rater.db, "deals", swapId), { ratedBy: arrayUnion(rater.uid), updatedAt: serverTimestamp() });
+    await batch.commit();
+  }
+});
+await expectDenied("Aarav can't rate twice", () =>
+  setDoc(doc(aarav.db, "ratings", `${swapId}_${aarav.uid}`), {
+    dealId: swapId, raterId: aarav.uid, rateeId: meera.uid, raterName: "Aarav", stars: 1, review: null, createdAt: serverTimestamp(),
+  }),
+);
+await expectDenied("Kabir can't rate a deal he wasn't in", () =>
+  setDoc(doc(kabir.db, "ratings", `${swapId}_${kabir.uid}`), {
+    dealId: swapId, raterId: kabir.uid, rateeId: meera.uid, raterName: "Kabir", stars: 1, review: null, createdAt: serverTimestamp(),
+  }),
+);
+const cycleAfter = (await getDoc(doc(kabir.db, "listings", cycle))).data();
+console.log(`  ${cycleAfter.status === "swapped" ? "ok   " : "FAIL "} cycle reads as swapped`);
+if (cycleAfter.status !== "swapped") failures += 1;
+
+console.log("Buy, then cancel");
+let buyId;
+await expectDenied("Kabir can't buy at a lower price", () =>
+  addDoc(collection(kabir.db, "deals"), newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 100)),
+);
+await expectOk("Kabir asks to buy Meera's chair", async () => {
+  buyId = (await addDoc(collection(kabir.db, "deals"), newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 5000))).id;
+});
+await expectOk("Meera confirms, reserving the chair", async () => {
+  const batch = writeBatch(meera.db);
+  batch.update(doc(meera.db, "deals", buyId), { status: "accepted", updatedAt: serverTimestamp() });
+  batch.update(doc(meera.db, "listings", chair), { status: "reserved", dealId: buyId, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectDenied("Meera can't relist the reserved chair directly", () =>
+  updateDoc(doc(meera.db, "listings", chair), { status: "active", dealId: null, updatedAt: serverTimestamp() }),
+);
+await expectOk("Kabir cancels; the chair goes back to active", async () => {
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", buyId), { status: "cancelled", cancelledBy: kabir.uid, updatedAt: serverTimestamp() });
+  batch.update(doc(kabir.db, "listings", chair), { status: "active", dealId: null, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectOk("Kabir's inbox query works", () => getDocs(query(collection(kabir.db, "deals"), where("requesterId", "==", kabir.uid))));
+
+console.log("Notifications, blocks and reports");
+await expectOk("Kabir notifies Meera", () =>
+  addDoc(collection(kabir.db, "users", meera.uid, "notifications"), {
+    type: "deal_new", title: "Hi", body: "Offer", link: `/deals/${buyId}`, fromUid: kabir.uid, read: false, createdAt: serverTimestamp(),
+  }),
+);
+await expectDenied("Kabir can't read Meera's notifications", () => getDocs(collection(kabir.db, "users", meera.uid, "notifications")));
+await expectDenied("Kabir can't send a link off the site", () =>
+  addDoc(collection(kabir.db, "users", meera.uid, "notifications"), {
+    type: "deal_new", title: "Hi", body: "x", link: "https://evil.example", fromUid: kabir.uid, read: false, createdAt: serverTimestamp(),
+  }),
+);
+await expectOk("Meera blocks Kabir", () => setDoc(doc(meera.db, "users", meera.uid, "blocks", kabir.uid), { createdAt: serverTimestamp() }));
+await expectOk("Meera reports Kabir", () =>
+  addDoc(collection(meera.db, "reports"), {
+    reporterId: meera.uid, targetType: "user", targetId: kabir.uid, targetLabel: "Kabir", reason: "no_show", details: null, status: "open", createdAt: serverTimestamp(),
+  }),
+);
+await expectDenied("Members can't read reports", () => getDocs(collection(meera.db, "reports")));
+
+console.log("Anonymous sessions");
+{
+  const app = initializeApp(config, "anon");
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  const db = getFirestore(app);
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  const { user } = await signInAnonymously(auth);
+  await expectDenied("An anonymous session can't read listings", () => getDocs(collection(db, "listings")));
+  await expectDenied("An anonymous session can't create a profile", () =>
+    setDoc(doc(db, "users", user.uid), { uid: user.uid, displayName: "Anon" }),
+  );
+}
+
+console.log(failures === 0 ? "\nAll checks passed." : `\n${failures} check(s) failed.`);
+process.exit(failures === 0 ? 0 : 1);

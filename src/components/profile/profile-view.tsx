@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/icons/icon";
+import { useRatings } from "@/components/market/hooks";
+import { MemberStats } from "@/components/market/member-stats";
+import { MyListings } from "@/components/market/my-listings";
+import { Reviews } from "@/components/market/reviews";
+import { SignOutButton } from "@/components/session/sign-out-button";
 import { Avatar } from "@/components/ui/avatar";
 import { formatLocation } from "@/lib/data/locations";
+import { useIsAdmin, useMyListings } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import { WantsRack } from "./wants-rack";
 
@@ -12,10 +18,12 @@ const memberSince = new Intl.DateTimeFormat("en-IN", { month: "long", year: "num
 /** The signed-in member's own profile and swap shelf. */
 export function ProfileView() {
   const profile = useProfile();
+  const listings = useMyListings();
+  const ratings = useRatings(profile?.uid ?? null);
+  const isAdmin = useIsAdmin();
   if (!profile) return null;
 
   const location = formatLocation(profile.location);
-  const { itemsListed, swapsCompleted } = profile.stats;
 
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
@@ -45,16 +53,7 @@ export function ProfileView() {
           </Link>
         )}
 
-        <dl className="flex gap-8 border-y border-line py-4">
-          <div>
-            <dt className="text-[13px] text-muted">Swaps done</dt>
-            <dd className="text-2xl font-semibold tabular-nums text-ink-violet">{swapsCompleted}</dd>
-          </div>
-          <div>
-            <dt className="text-[13px] text-muted">Items listed</dt>
-            <dd className="text-2xl font-semibold tabular-nums text-ink-violet">{itemsListed}</dd>
-          </div>
-        </dl>
+        <MemberStats listings={listings ?? []} ratings={ratings ?? []} />
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link
@@ -64,10 +63,16 @@ export function ProfileView() {
             <Icon name="pencil" className="size-[18px]" />
             Edit profile
           </Link>
-          {profile.createdAt && (
-            <span className="text-[13px] text-muted">Member since {memberSince.format(profile.createdAt)}</span>
+          <SignOutButton variant="secondary" />
+          {isAdmin && (
+            <Link href="/admin" className="text-sm font-semibold text-violet underline-offset-4 hover:underline">
+              Reports
+            </Link>
           )}
         </div>
+        {profile.createdAt && (
+          <p className="text-[13px] text-muted">Member since {memberSince.format(profile.createdAt)}</p>
+        )}
       </section>
 
       <div className="flex flex-col gap-14">
@@ -85,36 +90,17 @@ export function ProfileView() {
 
         <section aria-labelledby="haves-heading" className="flex flex-col gap-5">
           <h2 id="haves-heading" className="font-display text-[1.75rem] text-ink-violet">
-            Up for swap
+            My listings
           </h2>
-          <EmptyShelf />
+          <MyListings listings={listings} />
         </section>
-      </div>
-    </div>
-  );
-}
 
-/** Empty state for the member's listed items, drawn as an unwritten tag. */
-function EmptyShelf() {
-  return (
-    <div className="flex flex-col items-start gap-5 rounded-(--radius-panel) border-2 border-dashed border-lilac/70 px-6 py-8 sm:flex-row sm:items-center sm:px-8">
-      <svg viewBox="0 0 120 64" className="h-16 w-30 shrink-0 text-lilac" aria-hidden>
-        <path
-          d="M14 4h88a14 14 0 0 1 14 14v28a14 14 0 0 1-14 14H14L4 46V18Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
-          strokeLinejoin="round"
-        />
-        <circle cx="18" cy="32" r="5" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        <path d="M36 26h50M36 38h30" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold text-ink">Nothing listed yet</p>
-        <p className="max-w-[48ch] text-pretty text-[15px] leading-relaxed text-muted">
-          Things you put up for swap will appear here, along with the people who want them.
-        </p>
+        <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
+          <h2 id="reviews-heading" className="font-display text-[1.75rem] text-ink-violet">
+            Reviews
+          </h2>
+          <Reviews ratings={ratings ?? []} />
+        </section>
       </div>
     </div>
   );

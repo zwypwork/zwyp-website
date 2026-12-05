@@ -1,6 +1,6 @@
 # Zwyp data model
 
-The website and the Flutter app share one Firebase project. This file is the single reference for how data is stored. Security rules (`firestore.rules`, `storage.rules`) enforce the shapes below, so update them together.
+The website and the Flutter app share one Firebase project. This file is the single reference for how data is stored. Security rules (`firestore.rules`, and `storage.rules` once Storage is back) enforce the shapes below, so update them together.
 
 Conventions:
 
@@ -19,7 +19,7 @@ Readable by any signed-in member; writable by the owner only.
 | --- | --- | --- |
 | `uid` | string | Same as the document ID. |
 | `displayName` | string | 2–40 characters. |
-| `photoUrl` | string \| null | Download URL of the avatar in Storage. |
+| `photoUrl` | string \| null | HTTPS URL of the avatar (Cloudinary for now; see **Photos**). |
 | `bio` | string \| null | Up to 160 characters. |
 | `location` | map \| null | See **Location** below. `null` until onboarding sets it. |
 | `wants` | map | What the member is looking for. See **Wants**. |
@@ -50,7 +50,7 @@ Example:
 {
   "uid": "Yx3…",
   "displayName": "Aarav Mehta",
-  "photoUrl": "https://firebasestorage.googleapis.com/…",
+  "photoUrl": "https://res.cloudinary.com/…/image/upload/…/avatar.jpg",
   "bio": null,
   "location": {
     "countryCode": "IN",
@@ -77,7 +77,96 @@ Readable and writable by the owner only. Never shown to other members.
 | `createdAt` | timestamp | |
 | `updatedAt` | timestamp | |
 
-## Cloud Storage
+### `listings/{id}`: things members offer
+
+Readable by any signed-in member. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. Listings are never deleted, so past deals still read correctly.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `ownerId` | string | Auth uid of the owner. |
+| `owner` | map | `{ displayName, photoUrl }` copied so feed cards need no lookups. |
+| `title` | string | 3–80 characters. |
+| `description` | string | Up to 1000 characters. |
+| `categoryId` | string | From `data/categories.json`. |
+| `condition` | string | `new`, `like_new`, `good`, `fair`. |
+| `photos` | string[] | 1–6 Cloudinary URLs. The first is the cover. |
+| `type` | string | `swap`, `sell` or `both`. |
+| `wantInReturn` | string \| null | What the owner would swap for. `null` when `type` is `sell`. |
+| `price` | int \| null | Whole rupees, 1–10,000,000. `null` when `type` is `swap`. |
+| `location` | map | Same shape as the profile **Location**. |
+| `status` | string | `draft`, `active`, `paused`, `reserved`, `swapped`, `sold`, `removed`. |
+| `dealId` | string \| null | The deal that reserved it. |
+| `searchText` | string | Lower-case title for search. |
+| `createdAt` / `updatedAt` | timestamp | |
+
+### `deals/{id}`: swap offers and buy requests
+
+One collection holds both kinds, which share a lifecycle. Only the two participants can read a deal.
+
+```
+pending ──owner──▶ accepted ──both mark done──▶ completed
+   │  └─owner──▶ countered ──requester──▶ accepted / declined
+   ├─owner──▶ declined
+   ├─requester──▶ cancelled        accepted ──either──▶ cancelled (listings go back to active)
+   └─after 48 h──▶ expired
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `kind` | string | `swap` or `buy`. |
+| `status` | string | See the diagram above. |
+| `listing` | map | Snapshot of the asked-for listing: `{ id, title, photo, price }`. |
+| `ownerId` / `requesterId` | string | Owner of `listing`, and the member asking. |
+| `participants` | string[] | `[requesterId, ownerId]`. |
+| `people` | map | uid → `{ displayName, photoUrl }`. |
+| `offered` | map \| null | Swaps: snapshot of the requester's item. |
+| `listingIds` | string[] | Every listing the deal reserves. |
+| `note` | string \| null | Message sent with the offer. |
+| `counter` | map \| null | `{ listing, note }`: the owner asking for a different item of the requester's. |
+| `price` | int \| null | Buys: the listing price, paid at the meet-up in version 1. |
+| `doneBy` / `ratedBy` | string[] | uids that marked done / rated. Each member can only add themselves. |
+| `cancelledBy` | string \| null | |
+| `lastMessage` | map \| null | `{ text, senderId, at }` for the deals list. |
+| `expiresAt` | timestamp | 48 hours after the offer (or counter). Expiry is recorded by whoever opens the deal next. |
+| `firstDoneAt` | timestamp \| null | Starts the 7-day "raise an issue" nudge. |
+| `createdAt` / `updatedAt` | timestamp | |
+
+`deals/{id}/messages/{id}`: chat, open once a deal is accepted. `{ senderId, text (1–1000), createdAt }`. Messages can't be edited or deleted.
+
+### `ratings/{dealId}_{raterId}`
+
+One per member per completed deal. `{ dealId, raterId, rateeId, raterName, stars (1–5), review, createdAt }`. Readable by signed-in members. Profile stats (swaps done, average rating) are computed from listings and ratings.
+
+### `users/{uid}/notifications/{id}`
+
+Written by the member who acted (there is no server yet). `{ type, title, body, link, fromUid, read, createdAt }`. `link` is an in-site path. Only the recipient reads them, and can only change `read` or delete.
+
+### `users/{uid}/blocks/{blockedUid}`
+
+`{ createdAt }`. Owner only. Blocked members' listings are hidden from the feed.
+
+### `reports/{id}`
+
+`{ reporterId, targetType (listing | user), targetId, targetLabel, reason, details, status (open | resolved | dismissed), createdAt }`. Any member can create; only admins can read and update.
+
+### `admins/{uid}`
+
+Marks a member as an admin, which opens `/admin`. Add the document by hand in the Firebase console (any fields, e.g. `{ note: "founder" }`). Clients can't write it.
+
+## Photos
+
+Photos are stored on **Cloudinary** while the Firebase project stays on the free Spark plan. Both clients upload with an unsigned upload preset and save the returned `secure_url` as `photoUrl`; Cloudinary resizes and crops on delivery.
+
+| Cloudinary folder | Contents |
+| --- | --- |
+| `zwyp/users/{uid}/avatar` | Profile photos. JPEG, PNG or WebP under 5 MB (limits set on the upload preset). |
+| `zwyp/listings/{uid}` | Listing photos, resized in the browser to at most 1600 px before upload. |
+
+Unsigned uploads can't delete, so replaced photos stay in Cloudinary until removed in its console.
+
+### Cloud Storage (switched off)
+
+Not deployed for now (`firebase.json` has no `storage` entry). To move back, add `"storage": { "rules": "storage.rules" }` and the storage emulator (port 9199) to `firebase.json`, upgrade the project to Blaze, deploy the rules, and point both clients' uploaders back at Storage. Existing Cloudinary URLs keep working, or can be copied into Storage and `photoUrl` rewritten.
 
 | Path | Contents |
 | --- | --- |
@@ -106,4 +195,10 @@ Run the emulators from this folder (requires Java 11+):
 
 ```bash
 firebase emulators:start --project demo-zwyp
+```
+
+Check the rules against the whole deal flow (about 40 checks):
+
+```bash
+firebase emulators:exec --only auth,firestore --project demo-zwyp "node ../scripts/test-flow.mjs"
 ```

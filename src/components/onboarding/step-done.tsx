@@ -16,7 +16,7 @@ export function StepDone() {
   const firstName = profile?.displayName.split(" ")[0];
 
   function openProfile() {
-    router.replace("/profile");
+    router.replace("/feed");
     setJustCompleted(false);
   }
 
@@ -70,7 +70,7 @@ export function StepDone() {
         className="w-full sm:w-auto"
       >
         <Button block onClick={openProfile} className="sm:min-w-56">
-          See my profile
+          Browse items near you
         </Button>
       </motion.div>
     </div>

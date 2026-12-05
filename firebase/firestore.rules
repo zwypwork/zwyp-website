@@ -5,8 +5,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Real accounts only: anonymous sessions can't read or write anything.
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function isOwner(uid) {
@@ -88,6 +90,293 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
         allow delete: if false;
       }
+    }
+
+    // Expiry set by the client: 48 hours from now, allowing for clock drift.
+    function in48Hours(t) {
+      return t is timestamp
+        && t > request.time + duration.value(47, 'h')
+        && t < request.time + duration.value(49, 'h');
+    }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---------------------------------------------------------------- listings
+
+    function validListing(d) {
+      return d.keys().hasOnly([
+          'ownerId', 'owner', 'title', 'description', 'categoryId', 'condition', 'photos',
+          'type', 'wantInReturn', 'price', 'location', 'status', 'dealId', 'searchText',
+          'createdAt', 'updatedAt'
+        ])
+        && d.owner is map && d.owner.keys().hasOnly(['displayName', 'photoUrl'])
+        && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
+        && d.description is string && d.description.size() <= 1000
+        && d.categoryId is string && d.categoryId.size() <= 40
+        && d.condition in ['new', 'like_new', 'good', 'fair']
+        && d.photos is list && d.photos.size() >= 1 && d.photos.size() <= 6
+        && d.type in ['swap', 'sell', 'both']
+        && (d.type == 'sell'
+              ? d.wantInReturn == null
+              : d.wantInReturn is string && d.wantInReturn.size() >= 2 && d.wantInReturn.size() <= 200)
+        && (d.type == 'swap'
+              ? d.price == null
+              : d.price is int && d.price >= 1 && d.price <= 10000000)
+        && d.location != null && validLocation(d.location)
+        && d.searchText is string && d.searchText.size() <= 400
+        && d.updatedAt == request.time;
+    }
+
+    // Status changes the owner makes directly (publish, pause, remove).
+    function ownerStatusChange(before, after) {
+      return after.status == before.status
+        || (before.status in ['draft', 'active', 'paused']
+            && after.status in ['draft', 'active', 'paused', 'removed']);
+    }
+
+    // Status changes driven by a deal, made in the same batch as the deal update.
+    function dealStatusChange(listingId, before, after) {
+      let changedOnly = after.diff(before).affectedKeys().hasOnly(['status', 'dealId', 'updatedAt'])
+        && after.updatedAt == request.time;
+      let dealId = before.status == 'active' ? after.dealId : before.dealId;
+      let deal = getAfter(/databases/$(database)/documents/deals/$(dealId)).data;
+      let related = request.auth.uid in deal.participants && listingId in deal.listingIds;
+      return changedOnly && related && (
+        (before.status == 'active' && after.status == 'reserved' && deal.status == 'accepted')
+        || (before.status == 'reserved' && after.status == 'active' && after.dealId == null
+            && deal.status == 'cancelled')
+        || (before.status == 'reserved' && after.status in ['swapped', 'sold']
+            && after.dealId == before.dealId && deal.status == 'completed')
+      );
+    }
+
+    match /listings/{listingId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validListing(request.resource.data)
+        && request.resource.data.status in ['draft', 'active']
+        && request.resource.data.dealId == null
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if (
+          isOwner(resource.data.ownerId)
+          && validListing(request.resource.data)
+          && request.resource.data.ownerId == resource.data.ownerId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.dealId == resource.data.dealId
+          && ownerStatusChange(resource.data, request.resource.data)
+        )
+        || (signedIn() && dealStatusChange(listingId, resource.data, request.resource.data))
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status == 'removed');
+
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------- deals
+
+    function snapshot(s) {
+      return s is map && s.keys().hasOnly(['id', 'title', 'photo', 'price'])
+        && s.id is string && s.title is string;
+    }
+
+    // Fields fixed when a deal is created.
+    function dealCoreUnchanged(after, before) {
+      return after.kind == before.kind && after.listing == before.listing
+        && after.ownerId == before.ownerId && after.requesterId == before.requesterId
+        && after.participants == before.participants && after.people == before.people
+        && after.price == before.price && after.note == before.note
+        && after.createdAt == before.createdAt;
+    }
+
+    // `after` may only add the caller to `before`.
+    function addsOnlyMe(after, before) {
+      return after.hasAll(before) && after.toSet().difference(before.toSet()).hasOnly([request.auth.uid]);
+    }
+
+    function dealTransition(before, after) {
+      let me = request.auth.uid;
+      let from = before.status;
+      let to = after.status;
+      return (from == 'pending' && to in ['accepted', 'declined', 'countered'] && me == before.ownerId)
+        || (from == 'countered' && to in ['accepted', 'declined'] && me == before.requesterId)
+        || (from in ['pending', 'countered'] && to == 'cancelled' && me == before.requesterId)
+        || (from in ['pending', 'countered'] && to == 'expired' && request.time > before.expiresAt)
+        || (from == 'accepted' && to in ['accepted', 'cancelled'])
+        || (from == 'accepted' && to == 'completed' && after.doneBy.hasAll(before.participants))
+        || (from == 'completed' && to == 'completed');
+    }
+
+    match /deals/{dealId} {
+      // Owner and requester filters keep inbox queries provable by these rules.
+      allow read: if signedIn()
+        && (request.auth.uid == resource.data.ownerId || request.auth.uid == resource.data.requesterId);
+
+      allow create: if signedIn()
+        && dealCreateValid(request.resource.data,
+             get(/databases/$(database)/documents/listings/$(request.resource.data.listing.id)).data);
+
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.keys().hasOnly(resource.data.keys())
+        && dealCoreUnchanged(request.resource.data, resource.data)
+        && dealTransition(resource.data, request.resource.data)
+        && addsOnlyMe(request.resource.data.doneBy, resource.data.doneBy)
+        && addsOnlyMe(request.resource.data.ratedBy, resource.data.ratedBy)
+        // The offered item changes only when the requester takes a counter.
+        && ((resource.data.status == 'countered' && request.resource.data.status == 'accepted')
+            || (request.resource.data.offered == resource.data.offered
+                && request.resource.data.listingIds == resource.data.listingIds))
+        // A counter is set only when making one, and restarts the 48-hour clock.
+        && (request.resource.data.status == 'countered' && resource.data.status == 'pending'
+              ? request.resource.data.counter.keys().hasOnly(['listing', 'note'])
+                && snapshot(request.resource.data.counter.listing)
+                && in48Hours(request.resource.data.expiresAt)
+              : request.resource.data.counter == resource.data.counter
+                && request.resource.data.expiresAt == resource.data.expiresAt)
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function deal() {
+          return get(/databases/$(database)/documents/deals/$(dealId)).data;
+        }
+
+        allow read: if signedIn() && request.auth.uid in deal().participants;
+
+        allow create: if signedIn()
+          && request.auth.uid in deal().participants
+          && deal().status in ['accepted', 'completed']
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
+    function dealCreateValid(d, target) {
+      let me = request.auth.uid;
+      return d.keys().hasOnly([
+          'kind', 'status', 'listing', 'ownerId', 'requesterId', 'participants', 'people',
+          'offered', 'listingIds', 'note', 'counter', 'price', 'doneBy', 'ratedBy',
+          'cancelledBy', 'lastMessage', 'expiresAt', 'firstDoneAt', 'createdAt', 'updatedAt'
+        ])
+        && d.requesterId == me
+        && d.ownerId == target.ownerId && d.ownerId != me
+        && d.participants == [me, d.ownerId]
+        && d.people is map && d.people.keys().hasOnly(d.participants)
+        && target.status == 'active'
+        && snapshot(d.listing)
+        && d.status == 'pending'
+        && d.counter == null && d.cancelledBy == null && d.lastMessage == null && d.firstDoneAt == null
+        && d.doneBy == [] && d.ratedBy == []
+        && (d.note == null || (d.note is string && d.note.size() <= 300))
+        && in48Hours(d.expiresAt)
+        && d.createdAt == request.time && d.updatedAt == request.time
+        && (d.kind == 'swap'
+              ? target.type in ['swap', 'both']
+                && snapshot(d.offered)
+                && offeredListingValid(get(/databases/$(database)/documents/listings/$(d.offered.id)).data)
+                && d.listingIds == [d.listing.id, d.offered.id]
+                && d.price == null
+              : d.kind == 'buy'
+                && target.type in ['sell', 'both']
+                && d.offered == null
+                && d.listingIds == [d.listing.id]
+                && d.price == target.price);
+    }
+
+    // The requester's own item, still available.
+    function offeredListingValid(offered) {
+      return offered.ownerId == request.auth.uid && offered.status == 'active';
+    }
+
+    // ----------------------------------------------------------------- ratings
+
+    // ID is `{dealId}_{raterId}`, so each side rates a deal once.
+    match /ratings/{ratingId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && ratingId == request.resource.data.dealId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['dealId', 'raterId', 'rateeId', 'raterName', 'stars', 'review', 'createdAt'])
+        && request.resource.data.raterId == request.auth.uid
+        && request.resource.data.rateeId != request.auth.uid
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && optionalString(request.resource.data.review, 300)
+        && request.resource.data.raterName is string && request.resource.data.raterName.size() <= 40
+        && request.resource.data.createdAt == request.time
+        && ratingDealValid(get(/databases/$(database)/documents/deals/$(request.resource.data.dealId)).data);
+
+      allow update, delete: if false;
+    }
+
+    function ratingDealValid(deal) {
+      return deal.status == 'completed'
+        && request.auth.uid in deal.participants
+        && request.resource.data.rateeId in deal.participants;
+    }
+
+    // ----------------------------------------------- notifications and blocks
+
+    match /users/{uid}/notifications/{notificationId} {
+      allow read, delete: if isOwner(uid);
+
+      // Written by the member whose action caused it (there is no server yet).
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'link', 'fromUid', 'read', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.type is string && request.resource.data.type.size() <= 30
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() <= 300
+        && request.resource.data.link is string && request.resource.data.link.matches('^/[A-Za-z0-9/_-]*$')
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+    }
+
+    match /users/{uid}/blocks/{blockedUid} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && blockedUid != uid
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // ------------------------------------------------------ safety and admin
+
+    match /reports/{reportId} {
+      allow read, update: if isAdmin();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'targetLabel', 'reason', 'details', 'status', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetType in ['listing', 'user']
+        && request.resource.data.targetId is string && request.resource.data.targetId.size() <= 128
+        && request.resource.data.targetLabel is string && request.resource.data.targetLabel.size() <= 120
+        && request.resource.data.reason in ['scam', 'prohibited', 'offensive', 'no_show', 'other']
+        && optionalString(request.resource.data.details, 500)
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Admins are added by hand in the Firebase console: admins/{uid} with any field.
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
     }
 
     // Deny everything not matched above.

@@ -8,7 +8,7 @@ import { Icon } from "@/components/icons/icon";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextField } from "@/components/ui/text-field";
-import { uploadAvatar } from "@/lib/firebase/storage";
+import { uploadAvatar } from "@/lib/media/avatars";
 import { updateProfileFields } from "@/lib/firebase/users";
 import { useProfile, useSessionUser } from "@/stores/session-store";
 import type { UserLocation, UserProfile, UserWants } from "@/types/user";

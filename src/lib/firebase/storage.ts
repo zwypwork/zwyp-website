@@ -1,14 +1,37 @@
-import { deleteObject, getDownloadURL, listAll, ref, uploadBytes } from "firebase/storage";
+import {
+  connectStorageEmulator,
+  deleteObject,
+  getDownloadURL,
+  getStorage,
+  listAll,
+  ref,
+  uploadBytes,
+  type FirebaseStorage,
+} from "firebase/storage";
 import { prepareAvatar } from "@/lib/utils/image";
-import { firebase } from "./client";
+import { firebase, usingEmulators } from "./client";
+
+/*
+ * Firebase Storage is not in use: profile photos go to Cloudinary (see
+ * src/lib/media/avatars.ts) so the project can stay on the free Spark plan.
+ * This module is kept for moving back once Storage is enabled again.
+ */
+
+let storage: FirebaseStorage | null = null;
+
+function firebaseStorage() {
+  if (storage) return storage;
+  storage = getStorage(firebase().app);
+  if (usingEmulators) connectStorageEmulator(storage, "127.0.0.1", 9199);
+  return storage;
+}
 
 /**
  * Resizes and uploads a profile photo to `users/{uid}/avatar/`, removes any
  * previous photo, and returns the new download URL.
  */
 export async function uploadAvatar(uid: string, file: File): Promise<string> {
-  const { storage } = firebase();
-  const folder = ref(storage, `users/${uid}/avatar`);
+  const folder = ref(firebaseStorage(), `users/${uid}/avatar`);
   const image = await prepareAvatar(file);
   const target = ref(folder, `avatar-${Date.now()}.${image.extension}`);
 

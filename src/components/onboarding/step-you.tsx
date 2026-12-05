@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { TextField } from "@/components/ui/text-field";
 import { firebase } from "@/lib/firebase/client";
-import { uploadAvatar } from "@/lib/firebase/storage";
+import { uploadAvatar } from "@/lib/media/avatars";
 import { createProfile, updateProfileFields } from "@/lib/firebase/users";
 import { useProfile, useSessionUser } from "@/stores/session-store";
 import { StepFrame } from "./step-frame";

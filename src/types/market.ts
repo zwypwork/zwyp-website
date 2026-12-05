@@ -1,0 +1,156 @@
+import type { UserLocation } from "./user";
+
+/** What the owner will accept for a listing. */
+export type ListingType = "swap" | "sell" | "both";
+
+export type ListingCondition = "new" | "like_new" | "good" | "fair";
+
+/**
+ * Listing lifecycle. `paused` hides a listing without removing it; `removed`
+ * is a soft delete so past deals still read correctly.
+ */
+export type ListingStatus = "draft" | "active" | "paused" | "reserved" | "swapped" | "sold" | "removed";
+
+/** Owner details copied onto each listing so feed cards need no lookups. */
+export type ListingOwner = {
+  displayName: string;
+  photoUrl: string | null;
+};
+
+/** A thing someone is offering, mirrored from `listings/{id}`. See firebase/SCHEMA.md. */
+export type Listing = {
+  id: string;
+  ownerId: string;
+  owner: ListingOwner;
+  title: string;
+  description: string;
+  categoryId: string;
+  condition: ListingCondition;
+  photos: string[];
+  type: ListingType;
+  wantInReturn: string | null;
+  /** Whole rupees; set when the listing can be bought. */
+  price: number | null;
+  location: UserLocation;
+  status: ListingStatus;
+  /** The deal that has reserved this listing, while reserved or after completion. */
+  dealId: string | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+};
+
+/** Fields the owner edits on the listing form. */
+export type ListingDraft = Pick<
+  Listing,
+  "title" | "description" | "categoryId" | "condition" | "photos" | "type" | "wantInReturn" | "price" | "location"
+>;
+
+/** A swap offer or a buy request. Both share one lifecycle. */
+export type DealKind = "swap" | "buy";
+
+/**
+ * - pending: waiting for the owner (shown as "Requested" for buys)
+ * - countered: the owner asked for a different item; waiting for the requester
+ * - accepted: both listings reserved, chat open
+ * - declined / expired / cancelled: closed without a swap
+ * - completed: both sides marked it done
+ */
+export type DealStatus = "pending" | "countered" | "accepted" | "declined" | "expired" | "cancelled" | "completed";
+
+/** The parts of a listing a deal shows without loading it. */
+export type ListingSnapshot = {
+  id: string;
+  title: string;
+  photo: string | null;
+  price: number | null;
+};
+
+export type DealCounter = {
+  listing: ListingSnapshot;
+  note: string | null;
+};
+
+export type DealPerson = { displayName: string; photoUrl: string | null };
+
+export type Deal = {
+  id: string;
+  kind: DealKind;
+  status: DealStatus;
+  /** The listing that was asked for, owned by `ownerId`. */
+  listing: ListingSnapshot;
+  ownerId: string;
+  requesterId: string;
+  participants: string[];
+  people: Record<string, DealPerson>;
+  /** For swaps: the requester's item offered in return. */
+  offered: ListingSnapshot | null;
+  /** Every listing this deal reserves, for queries and rules. */
+  listingIds: string[];
+  note: string | null;
+  counter: DealCounter | null;
+  /** Agreed price for buys, paid at the meet-up in version 1. */
+  price: number | null;
+  doneBy: string[];
+  ratedBy: string[];
+  cancelledBy: string | null;
+  lastMessage: { text: string; senderId: string; at: Date | null } | null;
+  expiresAt: Date | null;
+  firstDoneAt: Date | null;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+};
+
+export type ChatMessage = {
+  id: string;
+  senderId: string;
+  text: string;
+  createdAt: Date | null;
+};
+
+export type Rating = {
+  id: string;
+  dealId: string;
+  raterId: string;
+  rateeId: string;
+  raterName: string;
+  stars: number;
+  review: string | null;
+  createdAt: Date | null;
+};
+
+export type NotificationType =
+  | "deal_new"
+  | "deal_accepted"
+  | "deal_declined"
+  | "deal_countered"
+  | "deal_cancelled"
+  | "message"
+  | "done_reminder"
+  | "rate_request";
+
+export type AppNotification = {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  link: string;
+  fromUid: string;
+  read: boolean;
+  createdAt: Date | null;
+};
+
+export type ReportTarget = "listing" | "user";
+
+export type ReportReason = "scam" | "prohibited" | "offensive" | "no_show" | "other";
+
+export type Report = {
+  id: string;
+  reporterId: string;
+  targetType: ReportTarget;
+  targetId: string;
+  targetLabel: string;
+  reason: ReportReason;
+  details: string | null;
+  status: "open" | "resolved" | "dismissed";
+  createdAt: Date | null;
+};

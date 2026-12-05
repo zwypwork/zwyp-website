@@ -43,5 +43,5 @@ export const useProfile = () => useSessionStore((state) => state.profile ?? null
 export const STATUS_HOME: Record<Exclude<SessionStatus, "initializing">, string> = {
   signedOut: "/sign-in",
   onboarding: "/onboarding",
-  ready: "/profile",
+  ready: "/feed",
 };

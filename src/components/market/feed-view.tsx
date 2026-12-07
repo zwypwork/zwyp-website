@@ -188,7 +188,7 @@ function FilterBar({ profileHasArea, filters, update, clear }: FilterBarProps) {
     rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
-    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[24px] glass p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
+    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[24px] bg-white/95 p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <label className="relative flex h-11 items-center rounded-[14px] bg-white ring-1 ring-line ring-inset transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
           <span className="sr-only">Search listings</span>

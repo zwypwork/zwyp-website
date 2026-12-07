@@ -72,7 +72,7 @@ export function ListingCard({ listing, showStatus, priority }: ListingCardProps)
             {LISTING_STATUS_LABEL[listing.status]}
           </StatusPill>
         ) : (
-          <span className="glass absolute top-2.5 left-2.5 inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-ink-violet">
+          <span className="chip absolute top-2.5 left-2.5 inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-ink-violet">
             {listing.type !== "sell" && <Icon name="swap" className="size-3" />}
             {TYPE_LABEL[listing.type]}
           </span>

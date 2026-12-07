@@ -40,8 +40,7 @@ export function DashboardView() {
         <section className="relative isolate overflow-hidden rounded-[30px] bg-ink-violet p-6 text-white shadow-lift sm:p-9 lg:col-span-7">
           <div
             aria-hidden
-            className="absolute inset-0 -z-10 opacity-90"
-            style={{ backgroundImage: "url(/field/field-night.svg)", backgroundSize: "520px 520px" }}
+            className="bg-dots-night absolute inset-0 -z-10"
           />
           <div
             aria-hidden

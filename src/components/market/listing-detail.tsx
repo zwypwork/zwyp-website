@@ -131,7 +131,7 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="glass absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronLeft" />
             </button>
@@ -139,11 +139,11 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="glass absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronRight" />
             </button>
-            <span className="glass absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold text-ink-violet tabular-nums">
+            <span className="chip absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold text-ink-violet tabular-nums">
               {index + 1} / {count}
             </span>
           </>

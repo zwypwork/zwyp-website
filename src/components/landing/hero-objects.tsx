@@ -118,8 +118,8 @@ function FloatingToken({
             "grid place-items-center rounded-[28%] ring-1",
             SIZE[token.depth],
             token.depth === 1 && "bg-white text-violet shadow-lift ring-white",
-            token.depth === 2 && "bg-white/80 text-spark shadow-press ring-white/80 backdrop-blur-sm",
-            token.depth === 3 && "bg-mist/70 text-lilac ring-lilac/40 blur-[1px]",
+            token.depth === 2 && "bg-white/80 text-spark shadow-press ring-white/80",
+            token.depth === 3 && "bg-mist/70 text-lilac ring-lilac/40",
           )}
         >
           <Glyph name={token.glyph} className="size-1/2" strokeWidth={token.depth === 1 ? 1.5 : 1.7} />

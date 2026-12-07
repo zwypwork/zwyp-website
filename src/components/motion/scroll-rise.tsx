@@ -13,11 +13,10 @@ export function ScrollRise({ children, className }: { children: ReactNode; class
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 55%"] });
   const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [90, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.93, 1]);
   const opacity = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [0.25, 1]);
 
   return (
-    <motion.div ref={ref} style={{ y, scale, opacity }} className={className}>
+    <motion.div ref={ref} style={{ y, opacity }} className={className}>
       {children}
     </motion.div>
   );
@@ -29,11 +28,10 @@ export function ScrollRecede({ children, className }: { children: ReactNode; cla
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [0, 140]);
-  const scale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [1, 0.94]);
   const opacity = useTransform(scrollYProgress, [0, 0.9], reduceMotion ? [1, 1] : [1, 0.15]);
 
   return (
-    <motion.div ref={ref} style={{ y, scale, opacity }} className={className}>
+    <motion.div ref={ref} style={{ y, opacity }} className={className}>
       {children}
     </motion.div>
   );

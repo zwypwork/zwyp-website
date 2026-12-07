@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
 import { ServiceWorker } from "@/components/app/service-worker";
-import { PageBackground } from "@/components/brand/swap-field";
+import { PageBackground } from "@/components/brand/page-background";
 import { SessionProvider } from "@/components/session/session-provider";
 import "./globals.css";
 

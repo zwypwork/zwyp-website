@@ -120,16 +120,19 @@
 
   /* Frosted surface that lets the swap field show through. */
   .glass {
-    background: rgb(255 255 255 / 0.72);
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
   }
 
   .surface {
-    background: rgb(255 255 255 / 0.86);
+    background: rgb(255 255 255 / 0.92);
     box-shadow: var(--shadow-card);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+  }
+
+  /* Solid stand-in for glass on things that scroll with the page. */
+  .chip {
+    background: rgb(255 255 255 / 0.92);
   }
 
   .text-balance {
@@ -220,7 +223,6 @@
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
   transition: transform 0.5s var(--ease-out-soft), box-shadow 0.4s var(--ease-out-soft);
   transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .tilt[data-active] {
@@ -243,6 +245,78 @@
 
 .tilt[data-active] .tilt-glare {
   opacity: 1;
+}
+
+/*
+ * Page background: dot grid plus colour layers that fade in and out with the
+ * scroll position. Only opacity changes, on the compositor; browsers without
+ * scroll-driven animations simply keep the base colour.
+ */
+.bg-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgb(124 58 237 / 0.17) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.45) 55%, rgb(0 0 0 / 0.8));
+  mask-image: linear-gradient(to bottom, #000, rgb(0 0 0 / 0.45) 55%, rgb(0 0 0 / 0.8));
+}
+
+.bg-dots-night {
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.16) 1px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+
+.wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.wash-blush {
+  background: linear-gradient(160deg, #fbeffb, #f6edff);
+}
+
+.wash-cool {
+  background: linear-gradient(160deg, #eef2ff, #f3eeff);
+}
+
+.wash-deep {
+  background: linear-gradient(170deg, #efe8ff, #e7ddff);
+}
+
+@supports (animation-timeline: scroll()) {
+  .wash {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root block);
+  }
+
+  .wash-blush {
+    animation-name: wash-blush;
+  }
+
+  .wash-cool {
+    animation-name: wash-cool;
+  }
+
+  .wash-deep {
+    animation-name: wash-deep;
+  }
+}
+
+@keyframes wash-blush {
+  0%, 8% { opacity: 0; }
+  35% { opacity: 1; }
+  60%, 100% { opacity: 0; }
+}
+
+@keyframes wash-cool {
+  0%, 40% { opacity: 0; }
+  68% { opacity: 1; }
+  90%, 100% { opacity: 0; }
+}
+
+@keyframes wash-deep {
+  0%, 72% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 /* Swap loader: the two logo arrows slide past each other and trade places. */
@@ -289,5 +363,9 @@
 
   .tilt {
     transform: none !important;
+  }
+
+  .wash {
+    animation: none !important;
   }
 }

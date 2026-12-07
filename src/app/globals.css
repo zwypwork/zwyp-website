@@ -319,6 +319,26 @@
   100% { opacity: 1; }
 }
 
+/* Home page strip of swaps: one seamless loop of two identical halves. */
+.ribbon-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.ribbon-track {
+  animation: ribbon 60s linear infinite;
+}
+
+.ribbon-mask:hover .ribbon-track {
+  animation-play-state: paused;
+}
+
+@keyframes ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* Swap loader: the two logo arrows slide past each other and trade places. */
 @keyframes swap-top {
   0%, 12% { transform: translateX(0); opacity: 1; }
@@ -365,7 +385,8 @@
     transform: none !important;
   }
 
-  .wash {
+  .wash,
+  .ribbon-track {
     animation: none !important;
   }
 }

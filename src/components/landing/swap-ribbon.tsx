@@ -1,8 +1,3 @@
-"use client";
-
-import { clsx } from "clsx";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
 import { Icon } from "@/components/icons/icon";
 
 const PAIRS = [
@@ -17,60 +12,30 @@ const PAIRS = [
 ] as const;
 
 /**
- * Two bands of tape crossing the page, printed with swaps people make. They
- * slide in opposite directions as the page scrolls, so the motion follows
- * the reader instead of looping on its own.
+ * A quiet strip of swaps people make, gliding slowly sideways on its own.
+ * It runs as a CSS transform animation (no scroll tracking), pauses under
+ * the pointer and stays still when reduced motion is on.
  */
 export function SwapRibbon() {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const forward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-10%", "-10%"] : ["0%", "-22%"]);
-  const backward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-10%", "-10%"] : ["-22%", "0%"]);
-
   return (
-    <div ref={ref} aria-label="Swaps people make" className="relative overflow-hidden py-16 sm:py-24">
-      <Band x={backward} tone="marigold" className="absolute inset-x-0 top-1/2 -translate-y-1/2 rotate-[2.5deg]" hidden />
-      <Band x={forward} tone="violet" className="relative -rotate-[2.5deg]" />
-    </div>
-  );
-}
-
-function Band({
-  x,
-  tone,
-  className,
-  hidden,
-}: {
-  x: MotionValue<string>;
-  tone: "violet" | "marigold";
-  className?: string;
-  hidden?: boolean;
-}) {
-  const pairs = tone === "violet" ? PAIRS : [...PAIRS].reverse();
-  return (
-    <div
-      aria-hidden={hidden || undefined}
-      className={clsx(
-        "-mx-[5vw] py-4 sm:py-5",
-        tone === "violet" ? "bg-ink-violet text-white shadow-lift" : "bg-marigold text-ink-violet",
-        className,
-      )}
-    >
-      <motion.ul style={{ x }} className="flex w-max items-center">
-        {[...pairs, ...pairs, ...pairs].map(([a, b], index) => (
-          <li key={index} className="flex shrink-0 items-center gap-3 px-6 font-display text-xl whitespace-nowrap sm:gap-4 sm:px-9 sm:text-[1.7rem]">
-            {a}
-            <Icon
-              name="swap"
-              strokeWidth={2.2}
-              className={clsx("size-5 sm:size-6", tone === "violet" ? "text-marigold" : "text-violet")}
-            />
-            {b}
-            <Icon name="sparkle" className={clsx("ml-6 size-4 sm:ml-9", tone === "violet" ? "text-lilac" : "text-ink-violet/50")} />
-          </li>
-        ))}
-      </motion.ul>
-    </div>
+    <section aria-label="Swaps people make" className="py-10 sm:py-14">
+      <div className="ribbon-mask overflow-hidden">
+        <ul className="ribbon-track flex w-max items-center py-3">
+          {[...PAIRS, ...PAIRS].map(([a, b], index) => (
+            <li
+              key={index}
+              aria-hidden={index >= PAIRS.length || undefined}
+              className="mr-3 flex shrink-0 items-center gap-3 rounded-full sm:mr-4 bg-white/90 py-2.5 pr-5 pl-5 shadow-card ring-1 ring-line/70 sm:py-3 sm:pr-6 sm:pl-6"
+            >
+              <span className="font-display text-lg whitespace-nowrap text-ink-violet sm:text-xl">{a}</span>
+              <span className="grid size-8 place-items-center rounded-full bg-mist text-violet">
+                <Icon name="swap" className="size-4" strokeWidth={2.2} />
+              </span>
+              <span className="font-display text-lg whitespace-nowrap text-ink-violet sm:text-xl">{b}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

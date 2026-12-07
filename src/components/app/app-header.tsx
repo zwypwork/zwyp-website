@@ -1,6 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useMemo } from "react";
@@ -54,8 +55,9 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+      <header className="sticky top-0 z-30 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <div className="shell">
+        <div className="glass flex h-16 items-center justify-between gap-4 rounded-[22px] pr-3 pl-4 shadow-float ring-1 ring-white/70">
           <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
             <LogoMark className="size-8" />
             <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
@@ -66,7 +68,7 @@ export function AppHeader() {
           </Suspense>
 
           <div className="flex items-center gap-3">
-            <Link href="/listings/new" className={clsx(buttonStyles("primary", "sm"), "max-sm:hidden")}>
+            <Link href="/listings/new" className={clsx(buttonStyles("primary", "sm"), "max-lg:hidden")}>
               <Icon name="plus" className="size-[18px]" />
               List an item
             </Link>
@@ -76,6 +78,7 @@ export function AppHeader() {
               </Link>
             )}
           </div>
+        </div>
         </div>
       </header>
 
@@ -93,7 +96,7 @@ function WithPath({ render }: { render: (pathname: string) => React.ReactNode })
 
 function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string }) {
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Main" className="hidden items-center gap-1 rounded-2xl bg-mist/50 p-1 lg:flex">
       {items.map((item) => {
         const current = isCurrent(pathname, item.href);
         return (
@@ -102,15 +105,22 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
             href={item.href}
             aria-current={current ? "page" : undefined}
             className={clsx(
-              "flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors",
-              current ? "bg-mist text-ink-violet" : "text-muted hover:bg-mist/60 hover:text-ink-violet",
+              "relative flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200",
+              current ? "text-ink-violet" : "text-muted hover:text-ink-violet",
             )}
           >
+            {current && (
+              <motion.span
+                layoutId="nav-pill"
+                className="absolute inset-0 rounded-xl bg-white shadow-press"
+                transition={{ type: "spring", stiffness: 480, damping: 38 }}
+              />
+            )}
             <span className="relative">
               <Icon name={item.icon} className="size-[19px]" />
               <Badge count={item.badge} />
             </span>
-            {item.label}
+            <span className="relative">{item.label}</span>
           </Link>
         );
       })}
@@ -119,13 +129,26 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
 }
 
 function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const row = [items[0], items[1], null, items[2], items[3]];
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-center">
-        {[items[0], items[1], { href: "/listings/new", label: "List", icon: "plus" as IconName }, items[2], items[3]].map((item) => {
+      <div className="glass mx-auto grid h-16 max-w-md grid-cols-5 items-center rounded-[24px] px-1 shadow-float ring-1 ring-white/70">
+        {row.map((item) => {
+          if (!item) {
+            return (
+              <Link
+                key="new"
+                href="/listings/new"
+                aria-label="List an item"
+                className="mx-auto grid size-13 -translate-y-3 place-items-center rounded-[18px] bg-violet text-white shadow-lift ring-4 ring-paper transition-transform duration-200 active:scale-95"
+              >
+                <Icon name="plus" className="size-6" strokeWidth={2.2} />
+              </Link>
+            );
+          }
           const current = isCurrent(pathname, item.href);
           return (
             <Link
@@ -133,15 +156,22 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
               href={item.href}
               aria-current={current ? "page" : undefined}
               className={clsx(
-                "flex flex-col items-center gap-1 text-[11px] font-semibold",
+                "relative mx-1 flex h-13 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-colors",
                 current ? "text-violet" : "text-muted",
               )}
             >
+              {current && (
+                <motion.span
+                  layoutId="tab-pill"
+                  className="absolute inset-0 rounded-[18px] bg-mist"
+                  transition={{ type: "spring", stiffness: 480, damping: 38 }}
+                />
+              )}
               <span className="relative">
                 <Icon name={item.icon} className="size-[22px]" />
                 <Badge count={item.badge} />
               </span>
-              {item.label}
+              <span className="relative">{item.label}</span>
             </Link>
           );
         })}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
 import { ServiceWorker } from "@/components/app/service-worker";
+import { PageBackground } from "@/components/brand/swap-field";
 import { SessionProvider } from "@/components/session/session-provider";
 import "./globals.css";
 
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf8ff",
+  themeColor: "#f5f2ff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${youngSerif.variable} ${schibsted.variable} h-full`}>
       <body className="min-h-full">
+        <PageBackground />
         <SessionProvider>{children}</SessionProvider>
         <ServiceWorker />
       </body>

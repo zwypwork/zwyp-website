@@ -61,7 +61,7 @@ function OnboardingFlow() {
         </div>
       )}
 
-      <main className="relative mt-8 flex-1 pb-8 sm:mt-12">
+      <main className="relative mt-8 mb-8 flex-1 rounded-[28px] bg-white/80 p-5 pb-8 shadow-card ring-1 ring-white backdrop-blur-md sm:mt-12 sm:p-8">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={step}

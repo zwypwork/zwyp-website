@@ -9,7 +9,7 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
   return (
     <>
       <header className="border-b border-line/70">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-5 sm:px-8">
+        <div className="shell flex h-16 items-center">
           <Link href="/" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
             <LogoMark className="size-8" />
             <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
@@ -17,7 +17,7 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-5 pt-12 pb-20 sm:px-8 lg:pt-16">
+      <main className="shell pt-12 pb-20 lg:pt-16">
         <article className="max-w-[68ch]">
           <h1 className="font-display text-[clamp(2.2rem,6vw,3.4rem)] leading-[1.05] text-ink-violet">{title}</h1>
           <p className="mt-3 text-sm text-muted">In effect from {LEGAL.effectiveDate}</p>

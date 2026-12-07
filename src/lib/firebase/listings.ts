@@ -2,7 +2,6 @@ import {
   addDoc,
   collection,
   doc,
-  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -115,12 +114,16 @@ export function subscribeListing(id: string, onChange: (listing: Listing | null)
   );
 }
 
-/** Newest active listings; the feed filters and ranks them on the device. */
-export async function fetchActiveListings() {
-  const snapshot = await getDocs(
+/**
+ * Newest active listings, kept live: new items appear without a reload. The
+ * feed and dashboard filter and rank them on the device.
+ */
+export function subscribeActiveListings(onChange: (listings: Listing[]) => void, onError: (error: Error) => void) {
+  return onSnapshot(
     query(listingsCol(), where("status", "==", "active"), orderBy("createdAt", "desc"), limit(FEED_SIZE)),
+    (snapshot) => onChange(snapshot.docs.map((item) => toListing(item.id, item.data()))),
+    onError,
   );
-  return snapshot.docs.map((item) => toListing(item.id, item.data()));
 }
 
 /** All of one member's listings, newest first. */

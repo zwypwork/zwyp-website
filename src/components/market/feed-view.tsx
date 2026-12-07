@@ -2,17 +2,18 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { create } from "zustand";
 import { Icon } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
-import { CATEGORIES } from "@/lib/data/categories";
-import { fetchActiveListings } from "@/lib/firebase/listings";
+import { Select } from "@/components/ui/select";
+import { CATEGORIES, categoryLabel } from "@/lib/data/categories";
 import { CLOSENESS_LABEL, closeness } from "@/lib/market/format";
-import { useBlocked, useMyListings } from "@/stores/market-store";
+import { useBlocked, useFeed, useFeedFailed, useMyListings } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
-import { ListingCard } from "./listing-card";
-import { EmptyState, PageLoader } from "./page-bits";
+import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
+import { EmptyState } from "./page-bits";
 import { Segmented } from "./segmented";
 
 type Kind = "all" | "swap" | "buy";
@@ -20,37 +21,42 @@ type Range = "anywhere" | "state" | "city" | "area";
 type Sort = "nearest" | "newest";
 
 const RANGE_LIMIT: Record<Range, number> = { area: 0, city: 1, state: 2, anywhere: 3 };
+const PAGE = 20;
 
-/** Home feed: other members' live listings, nearest first, with filters and search. */
+type Filters = {
+  kind: Kind;
+  categoryId: string | null;
+  range: Range;
+  sort: Sort;
+  search: string;
+  visible: number;
+};
+
+const DEFAULTS: Filters = { kind: "all", categoryId: null, range: "anywhere", sort: "nearest", search: "", visible: PAGE };
+
+/** Kept for the whole visit, so going back to Browse keeps your filters and place. */
+const useFilters = create<Filters & { update: (patch: Partial<Filters>) => void; clear: () => void }>()((set) => ({
+  ...DEFAULTS,
+  update: (patch) => set({ visible: PAGE, ...patch }),
+  clear: () => set(DEFAULTS),
+}));
+
+type Result = { item: Listing; distance: number };
+
+/** Browse: other members' live listings, nearest first, with filters and search. */
 export function FeedView() {
   const profile = useProfile();
   const blocked = useBlocked();
+  const listings = useFeed();
+  const failed = useFeedFailed();
   const myListings = useMyListings();
   const myLive = myListings?.filter((item) => item.status === "active").length ?? 0;
-  const [listings, setListings] = useState<Listing[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [kind, setKind] = useState<Kind>("all");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [range, setRange] = useState<Range>("anywhere");
-  const [sort, setSort] = useState<Sort>("nearest");
-  const [search, setSearch] = useState("");
+  const { kind, categoryId, range, sort, search, visible, update, clear } = useFilters();
+  const query = useDeferredValue(search);
 
-  useEffect(() => {
-    let active = true;
-    fetchActiveListings()
-      .then((items) => active && setListings(items))
-      .catch((error) => {
-        console.error("Feed failed to load", error);
-        if (active) setFailed(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const results = useMemo(() => {
+  const results = useMemo<Result[]>(() => {
     if (!listings || !profile) return [];
-    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return listings
       .filter((item) => item.ownerId !== profile.uid && !blocked.has(item.ownerId))
       .filter((item) => kind === "all" || (kind === "swap" ? item.type !== "sell" : item.type !== "swap"))
@@ -59,7 +65,8 @@ export function FeedView() {
       .filter(({ distance }) => distance <= RANGE_LIMIT[range])
       .filter(({ item }) => {
         if (words.length === 0) return true;
-        const haystack = `${item.title} ${item.description} ${item.wantInReturn ?? ""}`.toLowerCase();
+        const haystack =
+          `${item.title} ${item.description} ${item.wantInReturn ?? ""} ${categoryLabel(item.categoryId)} ${item.location?.areaName ?? ""} ${item.location?.cityName ?? ""}`.toLowerCase();
         return words.every((word) => haystack.includes(word));
       })
       .sort((a, b) =>
@@ -67,103 +74,55 @@ export function FeedView() {
           ? a.distance - b.distance
           : (b.item.createdAt?.getTime() ?? 0) - (a.item.createdAt?.getTime() ?? 0),
       );
-  }, [listings, profile, blocked, kind, categoryId, range, sort, search]);
+  }, [listings, profile, blocked, kind, categoryId, range, sort, query]);
 
+  const shown = results.slice(0, visible);
   const groups = useMemo(() => {
-    if (sort === "newest") return [{ label: null, items: results }];
-    return [0, 1, 2, 3]
-      .map((distance) => ({
-        label: CLOSENESS_LABEL[distance],
-        items: results.filter((result) => result.distance === distance),
-      }))
-      .filter((group) => group.items.length > 0);
-  }, [results, sort]);
+    if (sort === "newest") return [{ label: null as string | null, items: shown.map((result) => result.item) }];
+    const byDistance = new Map<number, Listing[]>();
+    for (const { item, distance } of shown) byDistance.set(distance, [...(byDistance.get(distance) ?? []), item]);
+    return [...byDistance.entries()].map(([distance, items]) => ({
+      label: CLOSENESS_LABEL[distance],
+      count: results.filter((result) => result.distance === distance).length,
+      items,
+    }));
+  }, [shown, results, sort]);
 
   const city = profile?.location?.cityName;
-  const firstName = profile?.displayName.split(" ")[0];
-  const filtered = kind !== "all" || categoryId || range !== "anywhere" || search;
+  const filtered = kind !== "all" || categoryId !== null || range !== "anywhere" || search.trim() !== "";
+  const more = results.length > visible;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-[2.2rem] leading-[1.05] text-ink-violet text-balance sm:text-[2.8rem]">
-          {city ? `Up for grabs around ${city}` : "Up for grabs near you"}
-        </h1>
-        <p className="text-[15px] text-muted">
-          {firstName ? `Hi ${firstName}. ` : ""}Offer something of yours, or buy it outright.
-        </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-display text-[2.3rem] leading-[1.02] text-ink-violet text-balance sm:text-[3.2rem]">
+            {city ? `Up for grabs around ${city}` : "Up for grabs near you"}
+          </h1>
+          <p className="text-[15px] text-muted">Offer something of yours in return, or buy it outright.</p>
+        </div>
+        {listings && (
+          <p className="text-sm font-semibold text-muted tabular-nums" aria-live="polite">
+            {results.length === 1 ? "1 item" : `${results.length} items`}
+          </p>
+        )}
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="relative flex h-12 shrink-0 items-center rounded-(--radius-field) lg:flex-1 bg-white ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-spark">
-            <span className="sr-only">Search listings</span>
-            <Icon name="search" className="pointer-events-none absolute left-4 text-muted" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search guitars, cycles, cameras…"
-              className="h-full w-full rounded-(--radius-field) bg-transparent pr-4 pl-12 text-[15px] outline-none placeholder:text-muted/70"
-            />
-          </label>
-          <div className="flex flex-wrap gap-3">
-            <Segmented
-              label="Listing type"
-              value={kind}
-              onChange={setKind}
-              options={[
-                { id: "all", label: "All" },
-                { id: "swap", label: "Swap" },
-                { id: "buy", label: "Buy" },
-              ]}
-            />
-            <select
-              aria-label="How far"
-              value={range}
-              onChange={(event) => setRange(event.target.value as Range)}
-              className="h-11 rounded-[14px] bg-mist/70 px-3 text-sm font-semibold text-ink-violet outline-none focus-visible:ring-2 focus-visible:ring-spark"
-            >
-              <option value="anywhere">Anywhere</option>
-              <option value="state">In my state</option>
-              <option value="city">In my city</option>
-              <option value="area" disabled={!profile?.location?.areaId}>
-                In my area
-              </option>
-            </select>
-            <select
-              aria-label="Sort by"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as Sort)}
-              className="h-11 rounded-[14px] bg-mist/70 px-3 text-sm font-semibold text-ink-violet outline-none focus-visible:ring-2 focus-visible:ring-spark"
-            >
-              <option value="nearest">Nearest first</option>
-              <option value="newest">Newest first</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none sm:mx-0 sm:px-0">
-          <CategoryChip label="All categories" selected={!categoryId} onClick={() => setCategoryId(null)} />
-          {CATEGORIES.map((category) => (
-            <CategoryChip
-              key={category.id}
-              label={category.label}
-              selected={categoryId === category.id}
-              onClick={() => setCategoryId(categoryId === category.id ? null : category.id)}
-            />
-          ))}
-        </div>
-      </div>
+      <FilterBar
+        profileHasArea={Boolean(profile?.location?.areaId)}
+        filters={{ kind, categoryId, range, sort, search }}
+        update={update}
+        clear={filtered ? clear : undefined}
+      />
 
       {failed ? (
-        <EmptyState title="The feed didn't load" body="Check your connection, then reload the page." />
-      ) : !listings ? (
-        <PageLoader label="Loading listings" />
+        <EmptyState title="Browse didn't load" body="Check your connection, then reload the page." />
+      ) : !listings || !profile ? (
+        <ListingGridSkeleton count={10} />
       ) : results.length === 0 && !filtered && myLive > 0 ? (
         <EmptyState
           title="Nothing from other members yet"
-          body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items will show up in this feed as they list them.`}
+          body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items appear on this page the moment they list them.`}
           action={
             <Link href="/dashboard" className={buttonStyles("primary", "sm")}>
               Go to your dashboard
@@ -179,7 +138,11 @@ export function FeedView() {
               : "Be the first near you. List something you no longer use and say what you'd want for it."
           }
           action={
-            filtered ? undefined : (
+            filtered ? (
+              <button type="button" onClick={clear} className={buttonStyles("secondary", "sm")}>
+                Clear filters
+              </button>
+            ) : (
               <Link href="/listings/new" className={buttonStyles("primary", "sm")}>
                 <Icon name="plus" className="size-[18px]" />
                 List an item
@@ -192,22 +155,141 @@ export function FeedView() {
           {groups.map((group, groupIndex) => (
             <section key={group.label ?? "all"} aria-label={group.label ?? "Listings"} className="flex flex-col gap-5">
               {group.label && (
-                <h2 className="flex items-baseline gap-3 font-display text-[1.5rem] text-ink-violet">
+                <h2 className="flex items-baseline gap-3 font-display text-[1.6rem] text-ink-violet">
                   {group.label}
-                  <span className="font-sans text-sm text-muted tabular-nums">{group.items.length}</span>
+                  <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-sans text-xs font-bold text-muted tabular-nums ring-1 ring-line">
+                    {"count" in group ? group.count : group.items.length}
+                  </span>
                 </h2>
               )}
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
-                {group.items.map(({ item }, index) => (
-                  <li key={item.id}>
-                    <ListingCard listing={item} priority={groupIndex === 0 && index < 4} />
-                  </li>
-                ))}
-              </ul>
+              <ListingGrid listings={group.items} priorityCount={groupIndex === 0 ? 5 : 0} />
             </section>
           ))}
+          {more && <LoadMore onMore={() => useFilters.setState({ visible: visible + PAGE })} left={results.length - visible} />}
         </div>
       )}
+    </div>
+  );
+}
+
+type FilterBarProps = {
+  profileHasArea: boolean;
+  filters: Omit<Filters, "visible">;
+  update: (patch: Partial<Filters>) => void;
+  clear?: () => void;
+};
+
+/** Search and filters; sticks under the header while you scroll the results. */
+function FilterBar({ profileHasArea, filters, update, clear }: FilterBarProps) {
+  const { kind, categoryId, range, sort, search } = filters;
+  const rail = useRef<HTMLDivElement>(null);
+
+  const scrollRail = (direction: 1 | -1) =>
+    rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
+
+  return (
+    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[24px] glass p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <label className="relative flex h-11 items-center rounded-[14px] bg-white ring-1 ring-line ring-inset transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
+          <span className="sr-only">Search listings</span>
+          <Icon name="search" className="pointer-events-none absolute left-3.5 size-[18px] text-muted" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => update({ search: event.target.value })}
+            placeholder="Search guitars, cycles, cameras, or an area…"
+            className="h-full w-full rounded-[14px] bg-transparent pr-4 pl-11 text-[15px] outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => update({ search: "" })}
+              className="absolute right-2 grid size-7 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink-violet"
+            >
+              <Icon name="close" className="size-4" />
+            </button>
+          )}
+        </label>
+        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+          <Segmented
+            className="col-span-2 sm:col-span-1"
+            label="Listing type"
+            value={kind}
+            onChange={(value) => update({ kind: value })}
+            options={[
+              { id: "all", label: "All" },
+              { id: "swap", label: "Swap" },
+              { id: "buy", label: "Buy" },
+            ]}
+          />
+          <Select
+            label="How far"
+            icon="pin"
+            value={range}
+            onChange={(value) => update({ range: value })}
+            className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
+            options={[
+              { value: "anywhere", label: "Anywhere" },
+              { value: "state", label: "In my state" },
+              { value: "city", label: "In my city" },
+              { value: "area", label: "In my area", disabled: !profileHasArea },
+            ]}
+          />
+          <Select
+            label="Sort by"
+            icon="sliders"
+            value={sort}
+            onChange={(value) => update({ sort: value })}
+            className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
+            options={[
+              { value: "nearest", label: "Nearest first" },
+              { value: "newest", label: "Newest first" },
+            ]}
+          />
+          {clear && (
+            <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[14px] px-3 text-sm font-semibold text-violet hover:bg-mist">
+              Reset
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="relative">
+        <div
+          ref={rail}
+          className="flex gap-2 overflow-x-auto scroll-smooth scrollbar-none [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-40px),transparent)]"
+        >
+          <CategoryChip label="Everything" selected={!categoryId} onClick={() => update({ categoryId: null })} />
+          {CATEGORIES.map((category) => (
+            <CategoryChip
+              key={category.id}
+              label={category.label}
+              selected={categoryId === category.id}
+              onClick={() => update({ categoryId: categoryId === category.id ? null : category.id })}
+            />
+          ))}
+          <span className="w-8 shrink-0" />
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden items-center gap-1 lg:flex">
+          <button
+            type="button"
+            aria-label="Earlier categories"
+            onClick={() => scrollRail(-1)}
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet shadow-press ring-1 ring-line hover:bg-mist"
+          >
+            <Icon name="chevronLeft" className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="More categories"
+            onClick={() => scrollRail(1)}
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet shadow-press ring-1 ring-line hover:bg-mist"
+          >
+            <Icon name="chevronRight" className="size-4" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -219,11 +301,35 @@ function CategoryChip({ label, selected, onClick }: { label: string; selected: b
       onClick={onClick}
       aria-pressed={selected}
       className={clsx(
-        "h-9 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors",
-        selected ? "bg-violet text-white" : "bg-white text-ink ring-1 ring-line ring-inset hover:ring-lilac",
+        "h-9 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 active:scale-95",
+        selected ? "bg-violet text-white shadow-press" : "bg-white/90 text-ink ring-1 ring-line ring-inset hover:ring-lilac",
       )}
     >
       {label}
+    </button>
+  );
+}
+
+/** Loads the next page when it scrolls near view; the button is there for keyboards. */
+function LoadMore({ onMore, left }: { onMore: () => void; left: number }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const latest = useRef(onMore);
+  useEffect(() => {
+    latest.current = onMore;
+  });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && latest.current(), {
+      rootMargin: "600px 0px",
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <button ref={ref} type="button" onClick={onMore} className={clsx(buttonStyles("secondary", "sm"), "mx-auto")}>
+      Show more ({left})
     </button>
   );
 }

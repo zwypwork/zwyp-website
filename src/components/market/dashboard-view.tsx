@@ -2,20 +2,17 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { effectiveStatus, OPEN_STATUSES } from "@/lib/firebase/deals";
-import { fetchActiveListings } from "@/lib/firebase/listings";
 import { needsMe } from "@/lib/market/deal-actions";
 import { closeness } from "@/lib/market/format";
-import { useBlocked, useDeals, useMyListings, useNotifications } from "@/stores/market-store";
+import { useBlocked, useDeals, useFeed, useMyListings, useNotifications } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
-import type { Listing } from "@/types/market";
 import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
-import { ListingCard } from "./listing-card";
-import { PageLoader } from "./page-bits";
+import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 
 /** Signed-in home: what needs the member's attention, their items, and what's new nearby. */
 export function DashboardView() {
@@ -26,7 +23,7 @@ export function DashboardView() {
   const nearby = useNearby();
   const now = useNow();
 
-  if (!profile || !deals || !myListings) return <PageLoader label="Loading your dashboard" />;
+  if (!profile || !deals || !myListings) return <DashboardSkeleton />;
 
   const waiting = deals.filter((deal) => needsMe(deal, profile.uid, now));
   const open = deals.filter((deal) => OPEN_STATUSES.includes(effectiveStatus(deal, now)));
@@ -35,42 +32,63 @@ export function DashboardView() {
   const drafts = myListings.filter((item) => item.status === "draft" || item.status === "paused").length;
   const unread = notifications?.filter((item) => !item.read).length ?? 0;
   const firstName = profile.displayName.split(" ")[0];
+  const place = profile.location?.areaName ?? profile.location?.cityName;
 
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[2.2rem] leading-[1.05] text-ink-violet text-balance sm:text-[2.8rem]">
-            Hi {firstName}
-          </h1>
-          <p className="text-[15px] text-muted">
+    <div className="flex flex-col gap-12 sm:gap-16">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
+        <section className="relative isolate overflow-hidden rounded-[30px] bg-ink-violet p-6 text-white shadow-lift sm:p-9 lg:col-span-7">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 opacity-90"
+            style={{ backgroundImage: "url(/field/field-night.svg)", backgroundSize: "520px 520px" }}
+          />
+          <div
+            aria-hidden
+            className="absolute -top-24 -right-16 -z-10 size-80 rounded-full bg-spark/60 blur-3xl"
+          />
+          <p className="text-sm font-semibold text-lilac">{place ? `Swapping around ${place}` : "Welcome back"}</p>
+          <h1 className="mt-2 font-display text-[2.6rem] leading-[1.02] text-balance sm:text-[3.4rem]">Hi {firstName}</h1>
+          <p className="mt-3 max-w-[40ch] text-[15px] leading-relaxed text-white/75">
             {waiting.length > 0
-              ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you.`
-              : "Nothing is waiting on you right now."}
+              ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, offers expire after 48 hours.`
+              : live.length > 0
+                ? "Nothing is waiting on you right now. Your listings are live for people nearby."
+                : "List something you no longer use, and say what you'd take for it."}
           </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/listings/new" className={buttonStyles("primary", "sm")}>
-            <Icon name="plus" className="size-[18px]" />
-            List an item
-          </Link>
-          <Link href="/feed" className={buttonStyles("secondary", "sm")}>
-            <Icon name="search" className="size-[18px]" />
-            Browse items near you
-          </Link>
-        </div>
-      </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {waiting.length > 0 ? (
+              <Link href="/deals" className={buttonStyles("inverse", "sm")}>
+                <Icon name="swap" className="size-[18px]" />
+                Open your deals
+              </Link>
+            ) : (
+              <Link href="/listings/new" className={buttonStyles("inverse", "sm")}>
+                <Icon name="plus" className="size-[18px]" />
+                List an item
+              </Link>
+            )}
+            <Link
+              href="/feed"
+              className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
+            >
+              <Icon name="search" className="size-[18px]" />
+              Browse items near you
+            </Link>
+          </div>
+        </section>
 
-      <ul aria-label="At a glance" className="grid grid-cols-2 gap-px overflow-hidden rounded-[22px] bg-line ring-1 ring-line lg:grid-cols-4">
-        <li className="flex"><Count href="/deals" icon="swap" label="Waiting on you" value={waiting.length} highlight={waiting.length > 0} /></li>
-        <li className="flex"><Count href="/deals" icon="chat" label="Open deals" value={open.length} /></li>
-        <li className="flex"><Count href="/profile" icon="tag" label="Live listings" value={live.length} /></li>
-        <li className="flex"><Count href="/notifications" icon="bell" label="Unread alerts" value={unread} highlight={unread > 0} /></li>
-      </ul>
+        <ul aria-label="At a glance" className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-5">
+          <li className="flex"><Count href="/deals" icon="swap" label="Waiting on you" value={waiting.length} highlight={waiting.length > 0} /></li>
+          <li className="flex"><Count href="/deals" icon="chat" label="Open deals" value={open.length} /></li>
+          <li className="flex"><Count href="/profile" icon="tag" label="Live listings" value={live.length} /></li>
+          <li className="flex"><Count href="/notifications" icon="bell" label="Unread alerts" value={unread} highlight={unread > 0} /></li>
+        </ul>
+      </div>
 
       {waiting.length > 0 && (
         <Section title="Your move" link={{ href: "/deals", label: "All deals" }}>
-          <ul className="flex flex-col gap-3">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {waiting.slice(0, 4).map((deal) => (
               <li key={deal.id}>
                 <DealRow deal={deal} uid={profile.uid} now={now} />
@@ -95,49 +113,59 @@ export function DashboardView() {
             }
           />
         ) : (
-          <ListingGrid listings={shelf.slice(0, 4)} />
+          <ListingGrid listings={shelf.slice(0, 5)} showStatus className={FIT_ROWS[4]} />
         )}
       </Section>
 
       <Section title="New near you" link={{ href: "/feed", label: "Browse all" }}>
         {nearby === null ? (
-          <PageLoader label="Loading listings" />
+          <ListingGridSkeleton count={5} />
         ) : nearby.length === 0 ? (
-          <Empty body="No one else near you has listed anything yet. New items will show up here as people list them." />
+          <Empty body="No one else near you has listed anything yet. New items appear here the moment people list them." />
         ) : (
-          <ListingGrid listings={nearby} />
+          <ListingGrid listings={nearby} className={FIT_ROWS[8]} />
         )}
       </Section>
     </div>
   );
 }
 
-/** The newest four listings from other members, closest first. */
+/** Hides the last cards below the widest screens so rows end evenly (4 columns, then 5). */
+const FIT_ROWS = {
+  4: "[&>li:nth-child(n+5)]:hidden 2xl:[&>li:nth-child(n+5)]:block",
+  8: "[&>li:nth-child(n+9)]:hidden 2xl:[&>li:nth-child(n+9)]:block",
+} as const;
+
+function DashboardSkeleton() {
+  return (
+    <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="skeleton h-64 rounded-[30px] lg:col-span-7" />
+        <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="skeleton h-30 rounded-[24px]" />
+          ))}
+        </div>
+      </div>
+      <ListingGridSkeleton count={5} />
+    </div>
+  );
+}
+
+/** The newest listings from other members, closest first. */
 function useNearby() {
   const profile = useProfile();
   const blocked = useBlocked();
-  const [listings, setListings] = useState<Listing[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchActiveListings()
-      .then((items) => active && setListings(items))
-      .catch((error) => {
-        console.error("Nearby listings failed to load", error);
-        if (active) setListings([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (!listings || !profile) return listings;
-  return listings
-    .filter((item) => item.ownerId !== profile.uid && !blocked.has(item.ownerId))
-    .map((item, index) => ({ item, index, distance: closeness(profile.location, item.location) }))
-    .sort((a, b) => a.distance - b.distance || a.index - b.index)
-    .slice(0, 4)
-    .map(({ item }) => item);
+  const listings = useFeed();
+  return useMemo(() => {
+    if (!listings || !profile) return null;
+    return listings
+      .filter((item) => item.ownerId !== profile.uid && !blocked.has(item.ownerId))
+      .map((item, index) => ({ item, index, distance: closeness(profile.location, item.location) }))
+      .sort((a, b) => a.distance - b.distance || a.index - b.index)
+      .slice(0, 10)
+      .map(({ item }) => item);
+  }, [listings, profile, blocked]);
 }
 
 function Count({
@@ -154,17 +182,23 @@ function Count({
   highlight?: boolean;
 }) {
   return (
-    <Link href={href} className="group flex w-full flex-col gap-3 bg-white p-4 transition-colors hover:bg-mist/40 sm:p-5">
-      <span
-        className={clsx(
-          "grid size-10 place-items-center rounded-xl",
-          highlight ? "bg-marigold/25 text-ink-violet" : "bg-mist text-violet",
-        )}
-      >
-        <Icon name={icon} className="size-5" />
+    <Link
+      href={href}
+      className="group surface flex w-full flex-col justify-between gap-4 rounded-[24px] p-4 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+    >
+      <span className="flex items-center justify-between">
+        <span
+          className={clsx(
+            "grid size-10 place-items-center rounded-xl transition-transform duration-300 group-hover:rotate-[-8deg]",
+            highlight ? "bg-marigold/25 text-ink-violet" : "bg-mist text-violet",
+          )}
+        >
+          <Icon name={icon} className="size-5" />
+        </span>
+        <Icon name="arrowRight" className="size-4 text-muted opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
       </span>
       <span className="flex flex-col">
-        <span className="text-[1.75rem] leading-tight font-semibold tabular-nums text-ink-violet">{value}</span>
+        <span className="font-display text-[2.2rem] leading-none tabular-nums text-ink-violet">{value}</span>
         <span className="text-[13px] text-muted">{label}</span>
       </span>
     </Link>
@@ -175,9 +209,13 @@ function Section({ title, link, children }: { title: string; link: { href: strin
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-[1.6rem] text-ink-violet">{title}</h2>
-        <Link href={link.href} className="text-sm font-semibold text-violet underline-offset-4 hover:underline">
+        <h2 className="font-display text-[1.75rem] text-ink-violet sm:text-[2rem]">{title}</h2>
+        <Link
+          href={link.href}
+          className="group inline-flex items-center gap-1 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-violet ring-1 ring-line transition-colors hover:bg-white"
+        >
           {link.label}
+          <Icon name="arrowRight" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
       {children}
@@ -185,21 +223,9 @@ function Section({ title, link, children }: { title: string; link: { href: strin
   );
 }
 
-function ListingGrid({ listings }: { listings: Listing[] }) {
-  return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
-      {listings.map((item) => (
-        <li key={item.id}>
-          <ListingCard listing={item} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Empty({ body, action }: { body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[22px] border border-dashed border-lilac/70 p-5 sm:p-6">
+    <div className="flex flex-col items-start gap-4 rounded-[24px] border border-dashed border-lilac bg-white/70 p-5 backdrop-blur-sm sm:p-6">
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-muted">{body}</p>
       {action}
     </div>

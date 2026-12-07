@@ -1,28 +1,12 @@
 import Link from "next/link";
 import { ARROW_BOTTOM, ARROW_TOP, LogoMark } from "@/components/brand/logo-mark";
-import { Icon, type IconName } from "@/components/icons/icon";
+import { HeroObjects } from "@/components/landing/hero-objects";
+import { HowItWorks } from "@/components/landing/how-it-works";
 import { ItemShelf } from "@/components/landing/item-shelf";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { ClosingActions, HeaderActions, HeroActions } from "@/components/landing/session-actions";
+import { SwapRibbon } from "@/components/landing/swap-ribbon";
 import { SwapStage } from "@/components/landing/swap-stage";
-
-const STEPS: { icon: IconName; title: string; body: string }[] = [
-  {
-    icon: "tag",
-    title: "Put up what you have",
-    body: "Add a photo, say what it is, and list what you'd take for it.",
-  },
-  {
-    icon: "swap",
-    title: "Find your match",
-    body: "See people nearby who want your thing and have something on your list.",
-  },
-  {
-    icon: "check",
-    title: "Meet and swap",
-    body: "Agree the details in chat, meet up, and both confirm the swap. Buying instead? Pay the seller when you meet.",
-  },
-];
 
 /** Public home page. Members see links back into their account instead of sign-up prompts. */
 export default function HomePage() {
@@ -31,70 +15,63 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pt-8 pb-20 sm:px-8 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:pt-16 lg:pb-28">
-          <div className="max-w-xl">
-            <h1 className="font-display text-[clamp(2.6rem,8vw,4.6rem)] leading-[1.04] tracking-[-0.015em] text-ink-violet text-balance">
-              Swap what you have for what you want.
-            </h1>
-            <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-muted text-pretty">
-              Zwyp finds people nearby who want the things you&apos;re done with and have the things you&apos;re
-              after. Swap one thing for another, or buy it outright.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <HeroActions />
+        <section className="relative isolate">
+          <HeroObjects />
+          <div className="shell grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:pt-20 lg:pb-24">
+            <div className="max-w-2xl">
+              <h1 className="font-display text-[clamp(2.9rem,8vw,5.6rem)] leading-[0.98] tracking-[-0.02em] text-ink-violet text-balance">
+                Swap what you have for what you want.
+              </h1>
+              <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-muted text-pretty sm:text-xl">
+                Zwyp finds people nearby who want the things you&apos;re done with and have the things you&apos;re
+                after. Swap one thing for another, or buy it outright.
+              </p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <HeroActions />
+              </div>
+            </div>
+            <div className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-8">
+              <SwapStage />
             </div>
           </div>
-          <SwapStage />
         </section>
 
-        <section aria-labelledby="shelf-heading" className="border-t border-line/70 bg-white/60">
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-            <div className="mb-12 max-w-2xl">
-              <h2 id="shelf-heading" className="font-display text-[clamp(2rem,5vw,3rem)] leading-tight text-ink-violet">
+        <SwapRibbon />
+
+        <section aria-labelledby="shelf-heading" className="shell py-16 lg:py-24">
+          <div className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-10 lg:p-14">
+            <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <h2 id="shelf-heading" className="max-w-xl font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] text-ink-violet">
                 The kind of things people swap
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-muted">
-                Everyday things that still have plenty of life in them, from the guitar you stopped playing to
-                the chair that no longer fits the room.
+              <p className="max-w-md text-lg leading-relaxed text-muted">
+                Everyday things that still have plenty of life in them, from the guitar you stopped playing to the
+                chair that no longer fits the room.
               </p>
             </div>
             <ItemShelf />
           </div>
         </section>
 
-        <section aria-labelledby="how-heading" className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
-          <h2 id="how-heading" className="font-display text-[clamp(2rem,5vw,3rem)] leading-tight text-ink-violet">
-            How a swap works
-          </h2>
-          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="relative">
-                <div className="flex items-center gap-4">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-mist text-violet">
-                    <Icon name={step.icon} className="size-6" />
-                  </span>
-                  <span className="font-display text-2xl text-lilac" aria-hidden>
-                    {index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-xl font-semibold text-ink">{step.title}</h3>
-                <p className="mt-2 max-w-[34ch] leading-relaxed text-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <HowItWorks />
 
-        <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-          <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-(--radius-panel) bg-ink-violet px-6 py-16 text-white sm:px-12 lg:py-20">
+        <section className="shell pb-6">
+          <div className="relative isolate overflow-hidden rounded-[36px] bg-ink-violet px-6 py-16 text-white shadow-lift sm:px-14 lg:py-24">
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 opacity-90"
+              style={{ backgroundImage: "url(/field/field-night.svg)", backgroundSize: "520px 520px" }}
+            />
+            <div aria-hidden className="absolute -top-32 -left-24 -z-10 size-[28rem] rounded-full bg-spark/50 blur-3xl" />
             <LogoArrows />
-            <div className="relative max-w-xl">
-              <h2 className="font-display text-[clamp(2rem,5vw,3.2rem)] leading-[1.1] text-balance">
+            <div className="relative max-w-2xl">
+              <h2 className="font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[1.05] text-balance">
                 That thing in your cupboard is on someone&apos;s wish list.
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-lilac">
                 Set up your profile in a couple of minutes and tell us what you&apos;re after.
               </p>
-              <div className="mt-9 flex flex-wrap gap-3">
+              <div className="mt-10 flex flex-wrap gap-3">
                 <ClosingActions />
               </div>
             </div>
@@ -109,8 +86,9 @@ export default function HomePage() {
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-transparent bg-paper/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:h-18 sm:px-8">
+    <header className="sticky top-0 z-30 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <div className="shell">
+      <div className="glass flex h-16 items-center justify-between rounded-[22px] pr-2.5 pl-4 shadow-float ring-1 ring-white/70">
         <Link href="/" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
           <LogoMark className="size-8" />
           <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
@@ -118,6 +96,7 @@ function SiteHeader() {
         <nav className="flex items-center gap-1.5 sm:gap-2">
           <HeaderActions />
         </nav>
+      </div>
       </div>
     </header>
   );
@@ -129,7 +108,7 @@ function LogoArrows() {
     <svg
       viewBox="0 0 100 100"
       aria-hidden
-      className="pointer-events-none absolute -right-28 -bottom-32 size-[440px] text-violet/80 sm:-right-20 lg:size-[600px]"
+      className="pointer-events-none absolute -right-28 -bottom-32 -z-10 size-[440px] text-violet/70 sm:-right-20 lg:size-[640px]"
     >
       <g fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
         <path d={ARROW_TOP} />

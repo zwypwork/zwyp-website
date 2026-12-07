@@ -9,7 +9,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <MarketProvider>
         <div className="flex min-h-dvh flex-col">
           <AppHeader />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 sm:pt-12 md:pb-16">
+          <main className="shell flex-1 pt-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:pt-10 lg:pb-20">
             {children}
           </main>
         </div>

@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons/icon";
+import { Select } from "@/components/ui/select";
 import { LocationPicker } from "@/components/profile/location-picker";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -169,9 +170,12 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         event.preventDefault();
         save("active");
       }}
-      className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
+      className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
     >
-      <section aria-labelledby="photos-heading" className="flex flex-col gap-4">
+      <section
+        aria-labelledby="photos-heading"
+        className="surface flex flex-col gap-4 self-start rounded-[28px] p-5 ring-1 ring-white sm:p-7 lg:sticky lg:top-28"
+      >
         <div>
           <h2 id="photos-heading" className="font-semibold text-ink">
             Photos
@@ -190,7 +194,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
                 <button
                   type="button"
                   onClick={() => makeCover(photo.key)}
-                  className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-violet opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-violet transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 >
                   Make cover
                 </button>
@@ -235,7 +239,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         {errors.photos && <p className="text-[13px] text-danger">{errors.photos}</p>}
       </section>
 
-      <div className="flex flex-col gap-7">
+      <div className="surface flex flex-col gap-7 rounded-[28px] p-5 ring-1 ring-white sm:p-7">
         {editingLocked && (
           <p className="rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
             This item is part of a deal, so its status can&apos;t change here. You can still fix its details.
@@ -252,27 +256,17 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="category" className="text-sm font-medium text-ink">
-            Category
-          </label>
-          <select
+          <Select
             id="category"
+            label="Category"
+            showLabel
+            size="md"
+            placeholder="Choose a category"
             value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            className={clsx(
-              "h-13 rounded-(--radius-field) bg-white px-4 text-[15px] text-ink ring-1 ring-inset outline-none focus:ring-2 focus:ring-spark",
-              errors.categoryId ? "ring-danger/60" : "ring-line hover:ring-lilac",
-            )}
-          >
-            <option value="" disabled>
-              Choose a category
-            </option>
-            {CATEGORIES.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.label}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryId}
+            invalid={Boolean(errors.categoryId)}
+            options={CATEGORIES.map((category) => ({ value: category.id, label: category.label }))}
+          />
           {errors.categoryId && <p className="text-[13px] text-danger">{errors.categoryId}</p>}
         </div>
 
@@ -294,7 +288,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1.5 text-sm font-medium text-ink">How do you want to trade it?</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {LISTING_TYPES.map((item) => (
               <ChoiceCard
                 key={item.id}

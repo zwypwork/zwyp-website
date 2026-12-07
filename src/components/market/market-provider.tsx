@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { checkIsAdmin } from "@/lib/firebase/admin";
 import { subscribeMemberDeals } from "@/lib/firebase/deals";
-import { subscribeMemberListings } from "@/lib/firebase/listings";
+import { subscribeActiveListings, subscribeMemberListings } from "@/lib/firebase/listings";
 import { subscribeNotifications } from "@/lib/firebase/notifications";
 import { subscribeBlocks } from "@/lib/firebase/safety";
 import { useMarketStore } from "@/stores/market-store";
@@ -25,6 +25,13 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     const unsubscribers = [
       subscribeMemberDeals(uid, (deals) => set({ deals }), logError("Deals")),
       subscribeMemberListings(uid, (myListings) => set({ myListings }), logError("Listings")),
+      subscribeActiveListings(
+        (feed) => set({ feed, feedFailed: false }),
+        (error) => {
+          logError("Feed")(error);
+          set({ feedFailed: true });
+        },
+      ),
       subscribeNotifications(uid, (notifications) => set({ notifications }), logError("Notifications")),
       subscribeBlocks(uid, (blocked) => set({ blocked }), logError("Blocks")),
     ];

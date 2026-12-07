@@ -1,5 +1,8 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element -- photos are sized by their own CDNs */
 import { clsx } from "clsx";
+import { useCallback, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { sizedPhoto } from "@/lib/media/photos";
 
@@ -14,8 +17,20 @@ type ListingPhotoProps = {
   priority?: boolean;
 };
 
-/** An item photo cropped on its CDN, with a plain placeholder when missing. */
+/**
+ * An item photo cropped on its CDN. It fades in sharp once loaded, over a
+ * soft placeholder of the same shape, so the layout never jumps.
+ */
 export function ListingPhoto({ src, alt, width, ratio, className, priority }: ListingPhotoProps) {
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  // A photo already in the browser cache may finish before React attaches onLoad.
+  const watch = useCallback(
+    (image: HTMLImageElement | null) => {
+      if (image?.complete && image.naturalWidth > 0) setLoadedSrc(src);
+    },
+    [src],
+  );
+
   if (!src) {
     return (
       <div className={clsx("grid place-items-center bg-mist text-lilac", className)} style={ratio ? { aspectRatio: ratio } : undefined}>
@@ -26,11 +41,15 @@ export function ListingPhoto({ src, alt, width, ratio, className, priority }: Li
   const height = ratio ? width / ratio : undefined;
   return (
     <img
+      ref={watch}
       src={sizedPhoto(src, width * 2, height ? height * 2 : undefined)}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
-      className={clsx("bg-mist object-cover", className)}
+      onLoad={() => setLoadedSrc(src)}
+      data-loaded={loadedSrc === src ? "" : undefined}
+      className={clsx("photo-in bg-mist object-cover", className)}
       style={ratio ? { aspectRatio: ratio } : undefined}
     />
   );

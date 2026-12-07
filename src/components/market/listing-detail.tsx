@@ -3,12 +3,14 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { use, useEffect, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { categoryLabel } from "@/lib/data/categories";
+import { sizedPhoto } from "@/lib/media/photos";
 import { formatLocation } from "@/lib/data/locations";
 import { effectiveStatus, findMyOpenDeal } from "@/lib/firebase/deals";
 import { setListingStatus } from "@/lib/firebase/listings";
@@ -19,7 +21,7 @@ import type { Deal, Listing } from "@/types/market";
 import { Dialog } from "./dialog";
 import { useListing } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
-import { BackLink, EmptyState, PageLoader } from "./page-bits";
+import { BackLink, EmptyState } from "./page-bits";
 import { ReportDialog } from "./report-dialog";
 import { StatusPill } from "./status-pill";
 
@@ -28,7 +30,7 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   const listing = useListing(id);
   const profile = useProfile();
 
-  if (listing === undefined || !profile) return <PageLoader />;
+  if (listing === undefined || !profile) return <DetailSkeleton />;
   if (!listing || (listing.status === "removed" && listing.ownerId !== profile.uid)) {
     return (
       <>
@@ -43,9 +45,9 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <BackLink href={mine ? "/profile" : "/feed"} label={mine ? "My listings" : "Back to home"} />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
         <Gallery listing={listing} />
-        <div className="flex flex-col gap-7">
+        <div className="surface flex flex-col gap-7 self-start rounded-[30px] p-5 ring-1 ring-white sm:p-8">
           <Summary listing={listing} />
           {mine ? <OwnerPanel listing={listing} /> : <VisitorPanel listing={listing} />}
           {listing.description && (
@@ -62,17 +64,93 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
+/**
+ * Photos shown whole (never cropped) over a blurred copy of themselves, with
+ * arrows, swipe and keyboard to move between them.
+ */
+function DetailSkeleton() {
+  return (
+    <div aria-busy aria-label="Loading listing" className="grid grid-cols-1 gap-10 pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div className="skeleton aspect-square rounded-[30px]" />
+      <div className="flex flex-col gap-4">
+        <div className="skeleton h-12 w-3/4 rounded-2xl" />
+        <div className="skeleton h-28 rounded-[24px]" />
+        <div className="skeleton h-40 rounded-[24px]" />
+      </div>
+    </div>
+  );
+}
+
 function Gallery({ listing }: { listing: Listing }) {
   const [index, setIndex] = useState(0);
+  const [touchX, setTouchX] = useState<number | null>(null);
+  const count = listing.photos.length;
   const photo = listing.photos[index] ?? listing.photos[0] ?? null;
+  const go = (step: number) => setIndex((value) => (value + step + count) % count);
 
   return (
     <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
-      <div className="overflow-hidden rounded-[26px]">
-        <ListingPhoto src={photo} alt={listing.title} width={620} ratio={1} priority className="w-full" />
+      <div
+        className="group relative aspect-square overflow-hidden rounded-[30px] bg-mist shadow-card ring-1 ring-white"
+        onTouchStart={(event) => setTouchX(event.touches[0]?.clientX ?? null)}
+        onTouchEnd={(event) => {
+          const end = event.changedTouches[0]?.clientX;
+          if (touchX !== null && end !== undefined && Math.abs(end - touchX) > 40 && count > 1) go(end < touchX ? 1 : -1);
+          setTouchX(null);
+        }}
+        onKeyDown={(event) => {
+          if (count < 2) return;
+          if (event.key === "ArrowRight") go(1);
+          if (event.key === "ArrowLeft") go(-1);
+        }}
+      >
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element -- tiny blurred backdrop from the photo CDN
+          <img
+            src={sizedPhoto(photo, 96, 96)}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-2xl"
+          />
+        )}
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={photo ?? "none"}
+            className="absolute inset-0"
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ListingPhoto src={photo} alt={listing.title} width={720} priority className="size-full !bg-transparent !object-contain" />
+          </motion.div>
+        </AnimatePresence>
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() => go(-1)}
+              className="glass absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            >
+              <Icon name="chevronLeft" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => go(1)}
+              className="glass absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            >
+              <Icon name="chevronRight" />
+            </button>
+            <span className="glass absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold text-ink-violet tabular-nums">
+              {index + 1} / {count}
+            </span>
+          </>
+        )}
       </div>
-      {listing.photos.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto scrollbar-none">
+      {count > 1 && (
+        <ul className="flex gap-2 overflow-x-auto p-1 scrollbar-none">
           {listing.photos.map((url, photoIndex) => (
             <li key={url}>
               <button
@@ -81,11 +159,11 @@ function Gallery({ listing }: { listing: Listing }) {
                 aria-label={`Show photo ${photoIndex + 1}`}
                 aria-current={photoIndex === index}
                 className={clsx(
-                  "block overflow-hidden rounded-xl ring-offset-2 transition",
-                  photoIndex === index ? "ring-2 ring-violet" : "opacity-75 hover:opacity-100",
+                  "block overflow-hidden rounded-2xl ring-offset-2 ring-offset-paper transition",
+                  photoIndex === index ? "ring-2 ring-violet" : "opacity-70 hover:opacity-100",
                 )}
               >
-                <ListingPhoto src={url} alt="" width={72} ratio={1} className="size-18" />
+                <ListingPhoto src={url} alt="" width={76} ratio={1} className="size-19" />
               </button>
             </li>
           ))}
@@ -107,7 +185,7 @@ function Summary({ listing }: { listing: Listing }) {
       )}
       <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.6rem]">{listing.title}</h1>
 
-      <div className="flex flex-col gap-3 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line">
+      <div className="flex flex-col gap-3 rounded-[22px] bg-mist/50 p-5 ring-1 ring-line/70">
         {listing.type !== "sell" && (
           <div className="flex items-start gap-3">
             <Icon name="swap" className="mt-0.5 text-violet" />
@@ -195,7 +273,7 @@ function VisitorPanel({ listing }: { listing: Listing }) {
       ) : listing.status === "active" ? (
         <div className="flex flex-col gap-3 sm:flex-row">
           {listing.type !== "sell" && (
-            <Link href={`/listings/${listing.id}/swap`} className={clsx(buttonStyles("primary", "md"), "flex-1")}>
+            <Link href={`/listings/${listing.id}/swap`} className={clsx(buttonStyles("primary", "md"), "sm:flex-1")}>
               <Icon name="swap" className="size-[18px]" />
               Offer a swap
             </Link>
@@ -203,7 +281,7 @@ function VisitorPanel({ listing }: { listing: Listing }) {
           {listing.type !== "swap" && (
             <Link
               href={`/listings/${listing.id}/buy`}
-              className={clsx(buttonStyles(listing.type === "both" ? "secondary" : "primary", "md"), "flex-1")}
+              className={clsx(buttonStyles(listing.type === "both" ? "secondary" : "primary", "md"), "sm:flex-1")}
             >
               Buy now for {price}
             </Link>

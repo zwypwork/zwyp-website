@@ -6,7 +6,7 @@ const linkStyle = "underline decoration-line underline-offset-4 hover:text-viole
 /** Footer for public pages: brand line, legal links and photo credit. */
 export function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-8">
+    <footer className="shell flex flex-wrap items-center justify-between gap-4 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted">
       <span className="flex items-center gap-2">
         <LogoMark className="size-6" />
         <span>Zwyp: have, want, swap.</span>

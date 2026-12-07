@@ -51,7 +51,7 @@ export function DealComposer({ params, kind }: DealComposerProps) {
     <>
       {back}
       <PageTitle title={kind === "swap" ? "Offer a swap" : "Buy now"} />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-14">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-14">
         <TargetCard listing={listing} kind={kind} />
         {kind === "swap" ? <SwapForm listing={listing} /> : <BuyForm listing={listing} />}
       </div>
@@ -61,7 +61,7 @@ export function DealComposer({ params, kind }: DealComposerProps) {
 
 function TargetCard({ listing, kind }: { listing: Listing; kind: "swap" | "buy" }) {
   return (
-    <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
+    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-4 self-start lg:sticky lg:top-28">
       <div className="overflow-hidden rounded-[22px]">
         <ListingPhoto src={listing.photos[0] ?? null} alt={listing.title} width={340} ratio={4 / 3} className="w-full" />
       </div>
@@ -144,7 +144,7 @@ function SwapForm({ listing }: { listing: Listing }) {
   const offered = options.find((item) => item.id === chosen) ?? null;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium text-ink">What will you give?</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -189,7 +189,7 @@ function BuyForm({ listing }: { listing: Listing }) {
   const { send, sending, error } = useSend("buy", listing);
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
       <div className="flex items-baseline justify-between rounded-(--radius-panel) bg-white p-5 ring-1 ring-line">
         <span className="text-[15px] text-muted">Price</span>
         <span className="text-2xl font-semibold text-ink-violet tabular-nums">{formatPrice(listing.price)}</span>
@@ -228,7 +228,7 @@ function OptionGroup({ legend, options }: { legend: string; options: { label: st
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium text-ink">{legend}</legend>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {options.map((option) => (
           <div
             key={option.label}

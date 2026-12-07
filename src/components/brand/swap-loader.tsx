@@ -34,7 +34,7 @@ export function SwapLoader({ className, label = "Loading" }: SwapLoaderProps) {
 /** Full-screen loader shown while the session is resolving. */
 export function ScreenLoader({ label = "Loading Zwyp" }: { label?: string }) {
   return (
-    <div className="grid min-h-dvh place-items-center bg-paper">
+    <div className="grid min-h-dvh place-items-center">
       <div className="grid size-20 place-items-center rounded-[22px] bg-violet text-white shadow-lift">
         <SwapLoader className="size-10" label={label} />
       </div>

@@ -61,8 +61,8 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <BackLink href="/deals" label="All deals" />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="flex flex-col gap-7">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
           <div className="flex flex-wrap items-center gap-3">
             <StatusPill tone={STATUS_TONE[status]}>{dealStatusLabel(status, deal.kind, deal.ownerId === profile.uid)}</StatusPill>
             <span className="text-sm text-muted">{deal.kind === "swap" ? "Swap" : "Purchase"}, started {timeAgo(deal.createdAt)}</span>

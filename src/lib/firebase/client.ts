@@ -1,6 +1,13 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
 import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore";
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from "firebase/firestore";
 
 const useEmulators = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true";
 
@@ -41,7 +48,7 @@ export function firebase(): FirebaseServices {
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  const db = getFirestore(app);
+  const db = openFirestore(app);
 
   if (useEmulators) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
@@ -50,6 +57,22 @@ export function firebase(): FirebaseServices {
 
   services = { app, auth, db };
   return services;
+}
+
+/**
+ * Firestore with an on-device cache shared by all open tabs, so a returning
+ * member sees their profile, listings and deals at once while fresh data
+ * loads. Falls back to the default in-memory cache if the browser refuses
+ * IndexedDB (private mode in some browsers) or after a hot reload.
+ */
+function openFirestore(app: FirebaseApp): Firestore {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch {
+    return getFirestore(app);
+  }
 }
 
 /** True when running against the local emulator suite. */

@@ -4,6 +4,7 @@ import { HeroObjects } from "@/components/landing/hero-objects";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { ItemShelf } from "@/components/landing/item-shelf";
 import { SiteFooter } from "@/components/landing/site-footer";
+import { ScrollRecede, ScrollRise } from "@/components/motion/scroll-rise";
 import { ClosingActions, HeaderActions, HeroActions } from "@/components/landing/session-actions";
 import { SwapRibbon } from "@/components/landing/swap-ribbon";
 import { SwapStage } from "@/components/landing/swap-stage";
@@ -17,7 +18,7 @@ export default function HomePage() {
       <main>
         <section className="relative isolate">
           <HeroObjects />
-          <div className="shell grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:pt-20 lg:pb-24">
+          <ScrollRecede className="shell grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:pt-20 lg:pb-24">
             <div className="max-w-2xl">
               <h1 className="font-display text-[clamp(2.9rem,8vw,5.6rem)] leading-[0.98] tracking-[-0.02em] text-ink-violet text-balance">
                 Swap what you have for what you want.
@@ -33,13 +34,13 @@ export default function HomePage() {
             <div className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-8">
               <SwapStage />
             </div>
-          </div>
+          </ScrollRecede>
         </section>
 
         <SwapRibbon />
 
         <section aria-labelledby="shelf-heading" className="shell py-16 lg:py-24">
-          <div className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-10 lg:p-14">
+          <ScrollRise className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-10 lg:p-14">
             <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <h2 id="shelf-heading" className="max-w-xl font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] text-ink-violet">
                 The kind of things people swap
@@ -50,13 +51,13 @@ export default function HomePage() {
               </p>
             </div>
             <ItemShelf />
-          </div>
+          </ScrollRise>
         </section>
 
         <HowItWorks />
 
         <section className="shell pb-6">
-          <div className="relative isolate overflow-hidden rounded-[36px] bg-ink-violet px-6 py-16 text-white shadow-lift sm:px-14 lg:py-24">
+          <ScrollRise className="relative isolate overflow-hidden rounded-[36px] bg-ink-violet px-6 py-16 text-white shadow-lift sm:px-14 lg:py-24">
             <div
               aria-hidden
               className="absolute inset-0 -z-10 opacity-90"
@@ -75,7 +76,7 @@ export default function HomePage() {
                 <ClosingActions />
               </div>
             </div>
-          </div>
+          </ScrollRise>
         </section>
       </main>
 

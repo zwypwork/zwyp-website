@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { clsx } from "clsx";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef } from "react";
 import { Icon } from "@/components/icons/icon";
 
@@ -16,52 +17,60 @@ const PAIRS = [
 ] as const;
 
 /**
- * Two bands of real swaps sliding in opposite directions as the page
- * scrolls, so the motion follows the reader instead of looping on its own.
+ * Two bands of tape crossing the page, printed with swaps people make. They
+ * slide in opposite directions as the page scrolls, so the motion follows
+ * the reader instead of looping on its own.
  */
 export function SwapRibbon() {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const forward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["0%", "0%"] : ["-4%", "-30%"]);
-  const backward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-25%", "-25%"] : ["-34%", "-8%"]);
+  const forward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-10%", "-10%"] : ["0%", "-22%"]);
+  const backward = useTransform(scrollYProgress, [0, 1], reduceMotion ? ["-10%", "-10%"] : ["-22%", "0%"]);
 
   return (
-    <div ref={ref} aria-label="Swaps people make" className="relative overflow-hidden py-10 sm:py-14">
-      <div className="flex -rotate-2 flex-col gap-3 sm:gap-4">
-        <motion.ul style={{ x: forward }} className="flex w-max gap-3 sm:gap-4">
-          {[...PAIRS, ...PAIRS].map(([a, b], index) => (
-            <Pair key={index} a={a} b={b} tone={index % 3 === 0 ? "violet" : "white"} />
-          ))}
-        </motion.ul>
-        <motion.ul aria-hidden style={{ x: backward }} className="flex w-max gap-3 sm:gap-4">
-          {[...PAIRS.slice(4), ...PAIRS, ...PAIRS.slice(0, 4)].map(([a, b], index) => (
-            <Pair key={index} a={b} b={a} tone={index % 4 === 1 ? "marigold" : "white"} />
-          ))}
-        </motion.ul>
-      </div>
+    <div ref={ref} aria-label="Swaps people make" className="relative overflow-hidden py-16 sm:py-24">
+      <Band x={backward} tone="marigold" className="absolute inset-x-0 top-1/2 -translate-y-1/2 rotate-[2.5deg]" hidden />
+      <Band x={forward} tone="violet" className="relative -rotate-[2.5deg]" />
     </div>
   );
 }
 
-const TONES = {
-  white: { bg: "#ffffff", fg: "var(--color-ink-violet)" },
-  violet: { bg: "var(--color-violet)", fg: "#ffffff" },
-  marigold: { bg: "var(--color-marigold)", fg: "var(--color-ink-violet)" },
-} as const;
-
-function Pair({ a, b, tone }: { a: string; b: string; tone: keyof typeof TONES }) {
-  const colours = TONES[tone];
+function Band({
+  x,
+  tone,
+  className,
+  hidden,
+}: {
+  x: MotionValue<string>;
+  tone: "violet" | "marigold";
+  className?: string;
+  hidden?: boolean;
+}) {
+  const pairs = tone === "violet" ? PAIRS : [...PAIRS].reverse();
   return (
-    <li className="flex shrink-0 items-center gap-2 rounded-full bg-white/50 p-1.5 pr-2 shadow-press ring-1 ring-white backdrop-blur-sm">
-      <span
-        className="swap-tag !min-h-0 py-2 text-sm font-semibold whitespace-nowrap sm:text-base"
-        style={{ "--tag-bg": colours.bg, "--tag-fg": colours.fg } as React.CSSProperties}
-      >
-        {a}
-      </span>
-      <Icon name="swap" className="size-5 text-violet" strokeWidth={2} />
-      <span className="pr-2 text-sm font-semibold whitespace-nowrap text-ink-violet sm:text-base">{b}</span>
-    </li>
+    <div
+      aria-hidden={hidden || undefined}
+      className={clsx(
+        "-mx-[5vw] py-4 sm:py-5",
+        tone === "violet" ? "bg-ink-violet text-white shadow-lift" : "bg-marigold text-ink-violet",
+        className,
+      )}
+    >
+      <motion.ul style={{ x }} className="flex w-max items-center">
+        {[...pairs, ...pairs, ...pairs].map(([a, b], index) => (
+          <li key={index} className="flex shrink-0 items-center gap-3 px-6 font-display text-xl whitespace-nowrap sm:gap-4 sm:px-9 sm:text-[1.7rem]">
+            {a}
+            <Icon
+              name="swap"
+              strokeWidth={2.2}
+              className={clsx("size-5 sm:size-6", tone === "violet" ? "text-marigold" : "text-violet")}
+            />
+            {b}
+            <Icon name="sparkle" className={clsx("ml-6 size-4 sm:ml-9", tone === "violet" ? "text-lilac" : "text-ink-violet/50")} />
+          </li>
+        ))}
+      </motion.ul>
+    </div>
   );
 }

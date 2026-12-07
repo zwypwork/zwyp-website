@@ -1,6 +1,6 @@
 "use client";
 
-import { clsx } from "clsx";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
@@ -19,7 +19,18 @@ type SwapFieldProps = {
  * you were rummaging through the pile. Everything moves by transform only, so
  * it never repaints the page.
  */
+const WASH = {
+  bold: ["#f5f2ff", "#fbf0fb", "#f0f2ff", "#ece6ff"],
+  calm: ["#f5f2ff", "#f8f1fd", "#f2f1ff", "#f1edff"],
+} as const;
+
 export function SwapField({ tone = "calm" }: SwapFieldProps) {
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const stops = [0, 0.35, 0.7, 1];
+  const wash = useTransform(scrollYProgress, stops, reduceMotion ? [WASH[tone][0], WASH[tone][0], WASH[tone][0], WASH[tone][0]] : [...WASH[tone]]);
+  // The pattern is strongest at the top and quietens as content takes over.
+  const patternOpacity = useTransform(scrollYProgress, [0, 0.4, 1], tone === "bold" ? [0.7, 0.45, 0.35] : [0.5, 0.4, 0.35]);
   const baseRef = useRef<HTMLDivElement>(null);
   const lensRef = useRef<HTMLDivElement>(null);
   const lensInnerRef = useRef<HTMLDivElement>(null);
@@ -88,6 +99,8 @@ export function SwapField({ tone = "calm" }: SwapFieldProps) {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      {/* Base colour that shifts as the page scrolls: lavender, blush, a cool tint, then deeper violet. */}
+      <motion.div className="absolute inset-0" style={{ backgroundColor: wash }} />
       {/* Colour: a violet glow at the top and a blush one low on the right. */}
       <div
         className="absolute inset-0"
@@ -98,13 +111,14 @@ export function SwapField({ tone = "calm" }: SwapFieldProps) {
               : "radial-gradient(60rem 32rem at 10% -15%, rgb(196 181 253 / 0.4), transparent 60%), radial-gradient(44rem 30rem at 100% 100%, rgb(240 171 252 / 0.22), transparent 60%)",
         }}
       />
-      <div
+      <motion.div
         ref={baseRef}
-        className={clsx("absolute inset-x-0 top-0 will-change-transform", tone === "bold" ? "opacity-90" : "opacity-60")}
+        className="absolute inset-x-0 top-0 will-change-transform"
         style={{
           height: `calc(100% + ${TILE * 2}px)`,
           backgroundImage: "url(/field/field.svg)",
           backgroundSize: `${TILE}px ${TILE}px`,
+          opacity: patternOpacity,
         }}
       />
       <div

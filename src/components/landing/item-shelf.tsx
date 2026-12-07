@@ -2,26 +2,29 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Icon } from "@/components/icons/icon";
+import { revealIndex, useReveal } from "@/components/motion/use-reveal";
 import { SHELF, type ShowcaseItem } from "@/lib/data/showcase";
 import { ShowcasePhoto } from "./showcase-photo";
 
 /** Masonry of example items, each with its tag and what its owner wants. */
 export function ItemShelf() {
+  const ref = useReveal<HTMLUListElement>();
   return (
-    <ul className="columns-2 gap-4 sm:gap-6 lg:columns-4">
-      {SHELF.map((item) => (
-        <ShelfItem key={item.id} item={item} />
+    <ul ref={ref} data-reveal="" className="columns-2 gap-4 sm:gap-6 lg:columns-4">
+      {SHELF.map((item, index) => (
+        <ShelfItem key={item.id} item={item} index={index} />
       ))}
     </ul>
   );
 }
 
-function ShelfItem({ item }: { item: ShowcaseItem }) {
+function ShelfItem({ item, index }: { item: ShowcaseItem; index: number }) {
   const reduceMotion = useReducedMotion();
 
   return (
     <motion.li
       className="group mb-6 break-inside-avoid sm:mb-8"
+      style={revealIndex(index)}
       initial="rest"
       whileHover="hover"
       animate="rest"

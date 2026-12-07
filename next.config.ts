@@ -10,11 +10,27 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/**
+ * Firebase's sign-in helper pages, served from this site so the Google popup
+ * names zwyp.in instead of the project's firebaseapp.com address.
+ */
+const FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+
+/** The sign-in helper runs in a hidden frame on our own pages, so it may be framed by this site only. */
+const authHelperHeaders = securityHeaders.map((header) =>
+  header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" } : header,
+);
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    if (!FIREBASE_PROJECT_ID) return [];
+    return [{ source: "/__/:path*", destination: `https://${FIREBASE_PROJECT_ID}.firebaseapp.com/__/:path*` }];
+  },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
+      { source: "/((?!__/).*)", headers: securityHeaders },
+      { source: "/__/:path*", headers: authHelperHeaders },
       {
         // The browser must always fetch the latest service worker.
         source: "/sw.js",

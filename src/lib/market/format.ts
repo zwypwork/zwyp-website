@@ -69,6 +69,19 @@ export function timeAgo(date: Date | null, now = Date.now()) {
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
+/** Compact age for lists: "now", "28 min", "5 hrs", "3 days", then a date. */
+export function shortAgo(date: Date | null, now = Date.now()) {
+  if (!date) return "now";
+  const minutes = Math.floor((now - date.getTime()) / 60000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? "hr" : "hrs"}`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ${days === 1 ? "day" : "days"}`;
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
 /** Hours and minutes left, e.g. "31 h left". */
 export function timeLeft(date: Date | null, now = Date.now()) {
   if (!date) return null;

@@ -133,11 +133,11 @@ export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
 
   await notify(target.ownerId, me.uid, {
     type: "deal_new",
-    title: kind === "swap" ? `${me.displayName} offered a swap` : `${me.displayName} wants to buy`,
+    title: kind === "swap" ? `${me.displayName} wants to swap` : `${me.displayName} wants to buy`,
     body:
       kind === "swap" && offered
-        ? `${offered.title} for your ${target.title}`
-        : `Your ${target.title} for ₹${target.price?.toLocaleString("en-IN")}`,
+        ? `${offered.title} for ${target.title}`
+        : `${target.title} for ₹${target.price?.toLocaleString("en-IN")}`,
     link: dealLink(ref.id),
   });
 
@@ -165,8 +165,8 @@ export async function acceptDeal(deal: Deal, me: UserProfile) {
   const other = otherParty(deal, me.uid);
   await notify(other.uid, me.uid, {
     type: "deal_accepted",
-    title: `${me.displayName} accepted`,
-    body: `${deal.listing.title} is reserved for you. Agree a time and place in the chat.`,
+    title: "Offer accepted",
+    body: `${deal.listing.title} is reserved for you. Agree a time to meet.`,
     link: dealLink(deal.id),
   });
 }
@@ -261,7 +261,7 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
       : {
           type: "done_reminder",
           title: `${me.displayName} marked it done`,
-          body: `Tap "Mark as done" too once you have ${deal.kind === "swap" ? "swapped" : "handed over"}.`,
+          body: `Tap Mark as done to finish the ${deal.listing.title} deal.`,
           link: dealLink(deal.id),
         },
   );
@@ -356,8 +356,8 @@ export async function sendMessage(deal: Deal, me: UserProfile, text: string) {
   const other = otherParty(deal, me.uid);
   await notify(other.uid, me.uid, {
     type: "message",
-    title: `Message from ${me.displayName}`,
-    body: body.slice(0, 140),
+    title: "New message",
+    body: `${me.displayName}: ${body}`.slice(0, 140),
     link: dealLink(deal.id),
   });
 }

@@ -13,6 +13,7 @@ import { useProfile } from "@/stores/session-store";
 import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
+import { SetupPrompt } from "@/components/session/setup-prompt";
 
 /** Signed-in home: what needs the member's attention, their items, and what's new nearby. */
 export function DashboardView() {
@@ -36,6 +37,7 @@ export function DashboardView() {
 
   return (
     <div className="flex flex-col gap-12 sm:gap-16">
+      <SetupPrompt className="-mb-6 sm:-mb-10" />
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
         <section className="relative isolate overflow-hidden rounded-[30px] bg-ink-violet p-6 text-white shadow-lift sm:p-9 lg:col-span-7">
           <div

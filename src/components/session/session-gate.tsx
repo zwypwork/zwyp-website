@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { ScreenLoader } from "@/components/brand/swap-loader";
+import { rememberReturnTo, takeReturnTo } from "@/lib/navigation/return-to";
 import { STATUS_HOME, useSessionStatus, type SessionStatus } from "@/stores/session-store";
 
 type SessionGateProps = {
@@ -24,9 +25,14 @@ export function SessionGate({ allow, renderHidden = false, children }: SessionGa
   const allowed = allow.includes(status);
 
   useEffect(() => {
-    if (status !== "initializing" && !allowed) {
-      router.replace(STATUS_HOME[status]);
+    if (status === "initializing" || allowed) return;
+    if (status === "signedOut") {
+      // Come back here after signing in.
+      rememberReturnTo(window.location.pathname + window.location.search);
+      router.replace(STATUS_HOME.signedOut);
+      return;
     }
+    router.replace(takeReturnTo() ?? STATUS_HOME[status]);
   }, [status, allowed, router]);
 
   if (renderHidden) {

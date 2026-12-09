@@ -152,8 +152,28 @@ service cloud.firestore {
       );
     }
 
+    // An item still marked reserved although its deal no longer holds it
+    // (cancelled, declined, expired, or gone). Its owner may put it back.
+    function staleReservation(before) {
+      let path = /databases/$(database)/documents/deals/$(before.dealId);
+      return before.status == 'reserved'
+        && (before.dealId == null
+            || !exists(path)
+            || !(get(path).data.status in ['accepted', 'completed']));
+    }
+
+    function ownerReleasesStale(before, after) {
+      return isOwner(before.ownerId)
+        && staleReservation(before)
+        && after.status == 'active' && after.dealId == null
+        && after.diff(before).affectedKeys().hasOnly(['status', 'dealId', 'updatedAt'])
+        && after.updatedAt == request.time;
+    }
+
     match /listings/{listingId} {
-      allow read: if signedIn();
+      // Live items are public so visitors can browse before signing in.
+      // Everything else (drafts, reserved, sold) is for signed-in members.
+      allow read: if signedIn() || resource.data.status == 'active';
 
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
@@ -171,6 +191,7 @@ service cloud.firestore {
           && ownerStatusChange(resource.data, request.resource.data)
         )
         || (signedIn() && dealStatusChange(listingId, resource.data, request.resource.data))
+        || ownerReleasesStale(resource.data, request.resource.data)
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
           && request.resource.data.status == 'removed');

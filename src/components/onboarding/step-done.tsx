@@ -2,9 +2,10 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { ARROW_BOTTOM, ARROW_TOP } from "@/components/brand/logo-mark";
 import { Button } from "@/components/ui/button";
-import { useOnboardingStore } from "@/stores/onboarding-store";
+import { peekReturnTo, takeReturnTo } from "@/lib/navigation/return-to";
 import { useProfile } from "@/stores/session-store";
 
 /** Finish screen: the logo tile lands and its arrows trade places once. */
@@ -12,12 +13,15 @@ export function StepDone() {
   const router = useRouter();
   const profile = useProfile();
   const reduceMotion = useReducedMotion();
-  const setJustCompleted = useOnboardingStore((state) => state.setJustCompleted);
   const firstName = profile?.displayName.split(" ")[0];
 
-  function openProfile() {
-    router.replace("/feed");
-    setJustCompleted(false);
+  // Members sent here by a swap, buy or listing go straight back to it.
+  const [resuming] = useState(() => peekReturnTo() !== null);
+
+  // The flag is cleared when the onboarding screen unmounts; clearing it here
+  // would let the route guard redirect to the dashboard first.
+  function carryOn() {
+    router.replace(takeReturnTo() ?? "/feed");
   }
 
   const arrowTransition = (delay: number) =>
@@ -69,8 +73,8 @@ export function StepDone() {
         transition={{ delay: 0.6 }}
         className="w-full sm:w-auto"
       >
-        <Button block onClick={openProfile} className="sm:min-w-56">
-          Browse items near you
+        <Button block onClick={carryOn} className="sm:min-w-56">
+          {resuming ? "Carry on where you were" : "Browse items near you"}
         </Button>
       </motion.div>
     </div>

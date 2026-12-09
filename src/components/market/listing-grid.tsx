@@ -17,16 +17,17 @@ type ListingGridProps = {
   /** Load the first photos eagerly (above the fold). */
   priorityCount?: number;
   className?: string;
+  onOpen?: (listing: Listing) => void;
 };
 
 /** Responsive grid of listing cards that rise in as it scrolls into view. */
-export function ListingGrid({ listings, columns = "feed", showStatus, priorityCount = 0, className }: ListingGridProps) {
+export function ListingGrid({ listings, columns = "feed", showStatus, priorityCount = 0, className, onOpen }: ListingGridProps) {
   const ref = useReveal<HTMLUListElement>();
   return (
     <ul ref={ref} data-reveal="" className={clsx("grid gap-3 sm:gap-5", COLUMNS[columns], className)}>
       {listings.map((item, index) => (
         <li key={item.id} style={revealIndex(index)}>
-          <ListingCard listing={item} showStatus={showStatus} priority={index < priorityCount} />
+          <ListingCard listing={item} showStatus={showStatus} priority={index < priorityCount} onOpen={onOpen} />
         </li>
       ))}
     </ul>

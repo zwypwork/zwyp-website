@@ -1,11 +1,12 @@
 import { AppHeader } from "@/components/app/app-header";
 import { MarketProvider } from "@/components/market/market-provider";
 import { SessionGate } from "@/components/session/session-gate";
+import { MEMBER_STATUSES } from "@/stores/session-store";
 
-/** Shell for screens that need a signed-in member with a finished profile. */
+/** Shell for signed-in screens. Members who haven't finished setup can use it too; actions that need a full profile check for themselves. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SessionGate allow={["ready"]} renderHidden>
+    <SessionGate allow={MEMBER_STATUSES} renderHidden>
       <MarketProvider>
         <div className="flex min-h-dvh flex-col">
           <AppHeader />

@@ -316,11 +316,10 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
             Mark as done
           </Button>
         )}
-        {!iDone && (
-          <Button variant="ghost" onClick={() => setConfirmCancel(true)} disabled={busy !== null}>
-            Cancel deal
-          </Button>
-        )}
+        {/* Either side can call it off until both confirm, even after marking it done. */}
+        <Button variant="ghost" onClick={() => setConfirmCancel(true)} disabled={busy !== null}>
+          {iDone ? "It didn't happen, cancel the deal" : "Cancel deal"}
+        </Button>
         {(stalled || otherStalled) && (
           <Button variant="secondary" onClick={() => setReporting(true)}>
             Raise an issue

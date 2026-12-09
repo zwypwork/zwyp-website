@@ -276,6 +276,118 @@ await expectOk("Kabir cancels; the chair goes back to active", async () => {
 });
 await expectOk("Kabir's inbox query works", () => getDocs(query(collection(kabir.db, "deals"), where("requesterId", "==", kabir.uid))));
 
+console.log("A swap that falls through after one side marked it done");
+let lamp, fallId;
+await expectOk("Kabir lists a lamp", async () => (lamp = await listing(kabir, "Lamp", "swap")));
+await expectOk("Aarav offers his guitar for the lamp", async () => {
+  fallId = (await addDoc(collection(aarav.db, "deals"), newDeal(aarav, kabir, "swap", snap(lamp, "Lamp"), snap(guitar, "Guitar")))).id;
+});
+await expectOk("Kabir accepts, reserving lamp and guitar", async () => {
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", fallId), { status: "accepted", updatedAt: serverTimestamp() });
+  for (const id of [lamp, guitar]) batch.update(doc(kabir.db, "listings", id), { status: "reserved", dealId: fallId, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectOk("Aarav marks it done", () =>
+  updateDoc(doc(aarav.db, "deals", fallId), { doneBy: arrayUnion(aarav.uid), firstDoneAt: serverTimestamp(), updatedAt: serverTimestamp() }),
+);
+await expectOk("Aarav can still cancel, and both items go back on Browse", async () => {
+  const batch = writeBatch(aarav.db);
+  batch.update(doc(aarav.db, "deals", fallId), { status: "cancelled", cancelledBy: aarav.uid, updatedAt: serverTimestamp() });
+  for (const id of [lamp, guitar]) batch.update(doc(aarav.db, "listings", id), { status: "active", dealId: null, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+for (const [id, label] of [[lamp, "lamp"], [guitar, "guitar"]]) {
+  const status = (await getDoc(doc(meera.db, "listings", id))).data().status;
+  console.log(`  ${status === "active" ? "ok   " : "FAIL "} the ${label} is active again`);
+  if (status !== "active") failures += 1;
+}
+
+console.log("Items left reserved after their deal was cancelled");
+let fan, stuckId;
+await expectOk("Kabir lists a fan", async () => (fan = await listing(kabir, "Fan", "sell")));
+await expectOk("Meera asks to buy it and Kabir confirms", async () => {
+  stuckId = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(fan, "Fan", 5000), null, 5000))).id;
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", stuckId), { status: "accepted", updatedAt: serverTimestamp() });
+  batch.update(doc(kabir.db, "listings", fan), { status: "reserved", dealId: stuckId, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectOk("The deal is cancelled but the fan is left reserved", () =>
+  updateDoc(doc(meera.db, "deals", stuckId), { status: "cancelled", cancelledBy: meera.uid, updatedAt: serverTimestamp() }),
+);
+await expectDenied("Aarav, who isn't in the deal, can't release it", () =>
+  updateDoc(doc(aarav.db, "listings", fan), { status: "active", dealId: null, updatedAt: serverTimestamp() }),
+);
+await expectDenied("Kabir can't sneak other changes into the release", () =>
+  updateDoc(doc(kabir.db, "listings", fan), { status: "active", dealId: null, title: "New fan", updatedAt: serverTimestamp() }),
+);
+await expectOk("Kabir, the owner, puts it back on Browse", () =>
+  updateDoc(doc(kabir.db, "listings", fan), { status: "active", dealId: null, updatedAt: serverTimestamp() }),
+);
+let fan2, stuck2;
+await expectOk("Same again with a second fan", async () => {
+  fan2 = await listing(kabir, "Fan two", "sell");
+  stuck2 = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(fan2, "Fan two", 5000), null, 5000))).id;
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", stuck2), { status: "accepted", updatedAt: serverTimestamp() });
+  batch.update(doc(kabir.db, "listings", fan2), { status: "reserved", dealId: stuck2, updatedAt: serverTimestamp() });
+  await batch.commit();
+  await updateDoc(doc(kabir.db, "deals", stuck2), { status: "cancelled", cancelledBy: kabir.uid, updatedAt: serverTimestamp() });
+});
+await expectOk("Meera, the other person in the deal, can release it too", () =>
+  updateDoc(doc(meera.db, "listings", fan2), { status: "active", dealId: null, updatedAt: serverTimestamp() }),
+);
+
+console.log("Visitors who haven't signed in");
+{
+  const app = initializeApp(config, "visitor");
+  const db = getFirestore(app);
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  await expectOk("A visitor can browse live listings", async () => {
+    const live = await getDocs(query(collection(db, "listings"), where("status", "==", "active")));
+    if (!live.docs.some((item) => item.id === lamp)) throw new Error("the lamp is missing");
+  });
+  await expectOk("A visitor can open a live listing", () => getDoc(doc(db, "listings", lamp)));
+  await expectDenied("A visitor can't list everything, drafts and reserved included", () => getDocs(collection(db, "listings")));
+  await expectDenied("A visitor can't open a reserved or sold listing", () => getDoc(doc(db, "listings", cycle)));
+  await expectDenied("A visitor can't read profiles", () => getDoc(doc(db, "users", kabir.uid)));
+  await expectDenied("A visitor can't read deals", () => getDoc(doc(db, "deals", fallId)));
+  await expectDenied("A visitor can't list an item", () =>
+    addDoc(collection(db, "listings"), { ownerId: "x", title: "Nope", status: "active" }),
+  );
+}
+
+console.log("A new member who skips setup");
+{
+  const app = initializeApp(config, "newcomer");
+  const auth = getAuth(app);
+  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  const db = getFirestore(app);
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  const { user } = await createUserWithEmailAndPassword(auth, "newcomer@example.test", "test-password-1");
+  await expectOk("A starter profile is created without a location", async () => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "users", user.uid), {
+      uid: user.uid, displayName: "newcomer", photoUrl: null, bio: null, location: null,
+      wants: { categoryIds: [], keywords: [] }, stats: { itemsListed: 0, swapsCompleted: 0 },
+      onboarding: { completed: false, completedAt: null }, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, "users", user.uid, "private", "account"), {
+      email: "newcomer@example.test", providers: ["password"], createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  });
+  await expectDenied("Creating it again can't overwrite the profile", () =>
+    setDoc(doc(db, "users", user.uid), {
+      uid: user.uid, displayName: "newcomer", photoUrl: null, bio: null, location: null,
+      wants: { categoryIds: [], keywords: [] }, stats: { itemsListed: 0, swapsCompleted: 0 },
+      onboarding: { completed: false, completedAt: null }, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }),
+  );
+  await expectOk("They can browse", () => getDocs(query(collection(db, "listings"), where("status", "==", "active"))));
+}
+
 console.log("Notifications, blocks and reports");
 await expectOk("Kabir notifies Meera", () =>
   addDoc(collection(kabir.db, "users", meera.uid, "notifications"), {

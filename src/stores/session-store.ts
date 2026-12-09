@@ -5,7 +5,8 @@ import type { SessionUser, UserProfile } from "@/types/user";
  * Where the visitor is in their journey:
  * - initializing: auth or profile still loading
  * - signedOut: no account session
- * - onboarding: signed in but the profile is missing or incomplete
+ * - onboarding: signed in, profile not finished yet. They can browse and use
+ *   the app; swapping, buying and listing ask them to finish setup first.
  * - ready: signed in with a completed profile
  */
 export type SessionStatus = "initializing" | "signedOut" | "onboarding" | "ready";
@@ -42,6 +43,9 @@ export const useProfile = () => useSessionStore((state) => state.profile ?? null
 /** Landing route for each status. */
 export const STATUS_HOME: Record<Exclude<SessionStatus, "initializing">, string> = {
   signedOut: "/sign-in",
-  onboarding: "/onboarding",
+  onboarding: "/dashboard",
   ready: "/dashboard",
 };
+
+/** Signed in, whether or not the profile is finished. */
+export const MEMBER_STATUSES: SessionStatus[] = ["onboarding", "ready"];

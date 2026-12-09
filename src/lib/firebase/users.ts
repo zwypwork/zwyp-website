@@ -49,15 +49,20 @@ function toProfile(uid: string, data: DocumentData): UserProfile {
   };
 }
 
-/** Streams the profile; emits `null` while the document does not exist yet. */
+/**
+ * Streams the profile; emits `null` while the document does not exist yet.
+ * `confirmed` is true when the server has answered, not just the on-device
+ * cache, so a missing profile is really missing.
+ */
 export function subscribeToProfile(
   uid: string,
-  onChange: (profile: UserProfile | null) => void,
+  onChange: (profile: UserProfile | null, confirmed: boolean) => void,
   onError: (error: Error) => void,
 ) {
   return onSnapshot(
     userRef(uid),
-    (snapshot) => onChange(snapshot.exists() ? toProfile(uid, snapshot.data()) : null),
+    { includeMetadataChanges: true },
+    (snapshot) => onChange(snapshot.exists() ? toProfile(uid, snapshot.data()) : null, !snapshot.metadata.fromCache),
     onError,
   );
 }

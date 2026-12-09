@@ -18,12 +18,6 @@ export function SiteFooter() {
         <Link href="/terms" className={linkStyle}>
           Terms of service
         </Link>
-        <span>
-          Item photos from{" "}
-          <a href="https://unsplash.com" className={linkStyle}>
-            Unsplash
-          </a>
-        </span>
       </nav>
     </footer>
   );

@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { create } from "zustand";
 import { Icon } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -43,25 +43,39 @@ const useFilters = create<Filters & { update: (patch: Partial<Filters>) => void;
 
 type Result = { item: Listing; distance: number };
 
+type FeedViewProps = {
+  /** Signed-out visitor: no "near me" filters, and opening a card goes through `onOpen`. */
+  guest?: boolean;
+  /** Replaces the default page heading. */
+  heading?: ReactNode;
+  onOpen?: (listing: Listing) => void;
+};
+
 /** Browse: other members' live listings, nearest first, with filters and search. */
-export function FeedView() {
+export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {}) {
   const profile = useProfile();
+  // Distance needs to know where you are; visitors and members who skipped setup see newest first.
+  const place = guest ? null : (profile?.location ?? null);
   const blocked = useBlocked();
   const listings = useFeed();
   const failed = useFeedFailed();
   const myListings = useMyListings();
   const myLive = myListings?.filter((item) => item.status === "active").length ?? 0;
-  const { kind, categoryId, range, sort, search, visible, update, clear } = useFilters();
+  const filters = useFilters();
+  const { kind, categoryId, search, visible, update, clear } = filters;
+  const range: Range = place ? filters.range : "anywhere";
+  const sort: Sort = place ? filters.sort : "newest";
   const query = useDeferredValue(search);
+  const loaded = Boolean(listings) && (guest || Boolean(profile));
 
   const results = useMemo<Result[]>(() => {
-    if (!listings || !profile) return [];
+    if (!listings || !loaded) return [];
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return listings
-      .filter((item) => item.ownerId !== profile.uid && !blocked.has(item.ownerId))
+      .filter((item) => item.ownerId !== profile?.uid && !blocked.has(item.ownerId))
       .filter((item) => kind === "all" || (kind === "swap" ? item.type !== "sell" : item.type !== "swap"))
       .filter((item) => !categoryId || item.categoryId === categoryId)
-      .map((item) => ({ item, distance: closeness(profile.location, item.location) }))
+      .map((item) => ({ item, distance: closeness(place, item.location) }))
       .filter(({ distance }) => distance <= RANGE_LIMIT[range])
       .filter(({ item }) => {
         if (words.length === 0) return true;
@@ -74,7 +88,7 @@ export function FeedView() {
           ? a.distance - b.distance
           : (b.item.createdAt?.getTime() ?? 0) - (a.item.createdAt?.getTime() ?? 0),
       );
-  }, [listings, profile, blocked, kind, categoryId, range, sort, query]);
+  }, [listings, loaded, profile?.uid, place, blocked, kind, categoryId, range, sort, query]);
 
   const shown = results.slice(0, visible);
   const groups = useMemo(() => {
@@ -88,19 +102,21 @@ export function FeedView() {
     }));
   }, [shown, results, sort]);
 
-  const city = profile?.location?.cityName;
+  const city = place?.cityName;
   const filtered = kind !== "all" || categoryId !== null || range !== "anywhere" || search.trim() !== "";
   const more = results.length > visible;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <h1 className="font-display text-[2.3rem] leading-[1.02] text-ink-violet text-balance sm:text-[3.2rem]">
-            {city ? `Up for grabs around ${city}` : "Up for grabs near you"}
-          </h1>
-          <p className="text-[15px] text-muted">Offer something of yours in return, or buy it outright.</p>
-        </div>
+        {heading ?? (
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-[2.3rem] leading-[1.02] text-ink-violet text-balance sm:text-[3.2rem]">
+              {city ? `Up for grabs around ${city}` : "Up for grabs on Zwyp"}
+            </h1>
+            <p className="text-[15px] text-muted">Offer something of yours in return, or buy it outright.</p>
+          </div>
+        )}
         {listings && (
           <p className="text-sm font-semibold text-muted tabular-nums" aria-live="polite">
             {results.length === 1 ? "1 item" : `${results.length} items`}
@@ -109,7 +125,8 @@ export function FeedView() {
       </div>
 
       <FilterBar
-        profileHasArea={Boolean(profile?.location?.areaId)}
+        hasPlace={Boolean(place)}
+        profileHasArea={Boolean(place?.areaId)}
         filters={{ kind, categoryId, range, sort, search }}
         update={update}
         clear={filtered ? clear : undefined}
@@ -117,9 +134,9 @@ export function FeedView() {
 
       {failed ? (
         <EmptyState title="Browse didn't load" body="Check your connection, then reload the page." />
-      ) : !listings || !profile ? (
+      ) : !loaded ? (
         <ListingGridSkeleton count={10} />
-      ) : results.length === 0 && !filtered && myLive > 0 ? (
+      ) : results.length === 0 && !filtered && !guest && myLive > 0 ? (
         <EmptyState
           title="Nothing from other members yet"
           body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items appear on this page the moment they list them.`}
@@ -143,7 +160,7 @@ export function FeedView() {
                 Clear filters
               </button>
             ) : (
-              <Link href="/listings/new" className={buttonStyles("primary", "sm")}>
+              <Link href={guest ? "/sign-up" : "/listings/new"} className={buttonStyles("primary", "sm")}>
                 <Icon name="plus" className="size-[18px]" />
                 List an item
               </Link>
@@ -162,7 +179,7 @@ export function FeedView() {
                   </span>
                 </h2>
               )}
-              <ListingGrid listings={group.items} priorityCount={groupIndex === 0 ? 5 : 0} />
+              <ListingGrid listings={group.items} priorityCount={groupIndex === 0 ? 5 : 0} onOpen={onOpen} />
             </section>
           ))}
           {more && <LoadMore onMore={() => useFilters.setState({ visible: visible + PAGE })} left={results.length - visible} />}
@@ -173,6 +190,8 @@ export function FeedView() {
 }
 
 type FilterBarProps = {
+  /** Whether "how far" and "nearest first" mean anything for this visitor. */
+  hasPlace: boolean;
   profileHasArea: boolean;
   filters: Omit<Filters, "visible">;
   update: (patch: Partial<Filters>) => void;
@@ -180,7 +199,7 @@ type FilterBarProps = {
 };
 
 /** Search and filters; sticks under the header while you scroll the results. */
-function FilterBar({ profileHasArea, filters, update, clear }: FilterBarProps) {
+function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterBarProps) {
   const { kind, categoryId, range, sort, search } = filters;
   const rail = useRef<HTMLDivElement>(null);
 
@@ -223,30 +242,34 @@ function FilterBar({ profileHasArea, filters, update, clear }: FilterBarProps) {
               { id: "buy", label: "Buy" },
             ]}
           />
-          <Select
-            label="How far"
-            icon="pin"
-            value={range}
-            onChange={(value) => update({ range: value })}
-            className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
-            options={[
-              { value: "anywhere", label: "Anywhere" },
-              { value: "state", label: "In my state" },
-              { value: "city", label: "In my city" },
-              { value: "area", label: "In my area", disabled: !profileHasArea },
-            ]}
-          />
-          <Select
-            label="Sort by"
-            icon="sliders"
-            value={sort}
-            onChange={(value) => update({ sort: value })}
-            className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
-            options={[
-              { value: "nearest", label: "Nearest first" },
-              { value: "newest", label: "Newest first" },
-            ]}
-          />
+          {hasPlace && (
+            <>
+              <Select
+                label="How far"
+                icon="pin"
+                value={range}
+                onChange={(value) => update({ range: value })}
+                className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
+                options={[
+                  { value: "anywhere", label: "Anywhere" },
+                  { value: "state", label: "In my state" },
+                  { value: "city", label: "In my city" },
+                  { value: "area", label: "In my area", disabled: !profileHasArea },
+                ]}
+              />
+              <Select
+                label="Sort by"
+                icon="sliders"
+                value={sort}
+                onChange={(value) => update({ sort: value })}
+                className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
+                options={[
+                  { value: "nearest", label: "Nearest first" },
+                  { value: "newest", label: "Newest first" },
+                ]}
+              />
+            </>
+          )}
           {clear && (
             <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[14px] px-3 text-sm font-semibold text-violet hover:bg-mist">
               Reset

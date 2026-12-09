@@ -28,9 +28,23 @@ function providerFor(kind: SocialProvider): AuthProvider {
   return provider;
 }
 
+/**
+ * The name typed on the sign-up form. The account exists a moment before its
+ * name is saved, so the starter profile reads it from here instead.
+ */
+let signUpName: string | null = null;
+
+export function pendingSignUpName() {
+  return signUpName;
+}
+
 export async function signUpWithEmail(name: string, email: string, password: string) {
   const { auth } = firebase();
-  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  signUpName = name.trim() || null;
+  const credential = await createUserWithEmailAndPassword(auth, email, password).catch((error) => {
+    signUpName = null;
+    throw error;
+  });
   // Stored on the auth account so onboarding can prefill the name.
   await updateProfile(credential.user, { displayName: name });
   // Confirms the address belongs to them; a failure here shouldn't block sign-up.

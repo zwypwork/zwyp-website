@@ -14,6 +14,8 @@ type ListingCardProps = {
   /** Shows the listing status instead of the location (own listings). */
   showStatus?: boolean;
   priority?: boolean;
+  /** Called instead of opening the listing, e.g. to ask a visitor to sign in first. */
+  onOpen?: (listing: Listing) => void;
 };
 
 const TYPE_LABEL = { swap: "Swap", sell: "For sale", both: "Swap or buy" } as const;
@@ -24,7 +26,7 @@ const MAX_TILT = 7;
  * owner wants or the price. On a desktop it tilts toward the pointer with a
  * soft glare, like turning a tagged item over in your hand.
  */
-export function ListingCard({ listing, showStatus, priority }: ListingCardProps) {
+export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCardProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const price = formatPrice(listing.price);
   const location = formatLocation(listing.location);
@@ -55,6 +57,13 @@ export function ListingCard({ listing, showStatus, priority }: ListingCardProps)
       href={`/listings/${listing.id}`}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
+      onClick={
+        onOpen &&
+        ((event) => {
+          event.preventDefault();
+          onOpen(listing);
+        })
+      }
       className="tilt group relative flex h-full flex-col rounded-[26px] bg-white p-2 pb-4 shadow-card ring-1 ring-line/60 hover:shadow-lift focus-visible:outline-offset-4"
     >
       <div className="relative overflow-hidden rounded-[20px] bg-mist">

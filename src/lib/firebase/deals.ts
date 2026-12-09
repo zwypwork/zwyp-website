@@ -3,6 +3,7 @@ import {
   arrayUnion,
   collection,
   doc,
+  getDoc,
   getDocs,
   limit,
   onSnapshot,
@@ -216,6 +217,55 @@ export async function cancelDeal(deal: Deal, me: UserProfile) {
     body: `The deal for ${deal.listing.title} was cancelled.`,
     link: dealLink(deal.id),
   });
+}
+
+// ------------------------------------------------------------ reservations
+
+/** The only deal states that should keep an item off Browse. */
+const HOLDS_ITEMS: DealStatus[] = ["accepted", "completed"];
+
+/**
+ * Puts the member's own items back on Browse when they are still marked
+ * reserved but their deal ended without a swap (cancelled, declined,
+ * expired). Guards against a release that didn't go through when the deal
+ * closed. Items whose deal can't be read are left as they are.
+ */
+export async function releaseStaleReservations(myListings: Listing[]) {
+  for (const item of myListings) {
+    if (item.status !== "reserved") continue;
+    if (item.dealId) {
+      try {
+        const snapshot = await getDoc(dealRef(item.dealId));
+        if (snapshot.exists() && HOLDS_ITEMS.includes(snapshot.data().status)) continue;
+      } catch {
+        continue;
+      }
+    }
+    await updateDoc(listingRef(item.id), { status: "active", dealId: null, updatedAt: serverTimestamp() }).catch((error) =>
+      console.warn("Reserved item not released", item.id, error),
+    );
+  }
+}
+
+/**
+ * For cancelled deals the member took part in: releases the other person's
+ * item too if it is still held for that deal, so it reappears for everyone
+ * without waiting for its owner to come back.
+ */
+export async function releaseCancelledDealItems(deals: Deal[], uid: string) {
+  for (const deal of deals) {
+    if (deal.status !== "cancelled") continue;
+    for (const id of deal.listingIds) {
+      try {
+        const snapshot = await getDoc(listingRef(id));
+        const data = snapshot.data();
+        if (!data || data.ownerId === uid || data.status !== "reserved" || data.dealId !== deal.id) continue;
+        await updateDoc(listingRef(id), { status: "active", dealId: null, updatedAt: serverTimestamp() });
+      } catch (error) {
+        console.warn("Item from a cancelled deal not released", id, error);
+      }
+    }
+  }
 }
 
 /** Records an expiry that has already happened, so lists stay accurate. */

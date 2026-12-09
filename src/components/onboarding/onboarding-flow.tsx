@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { SessionGate } from "@/components/session/session-gate";
-import { SignOutButton } from "@/components/session/sign-out-button";
+import { clearReturnTo } from "@/lib/navigation/return-to";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { useProfile } from "@/stores/session-store";
 import type { UserProfile } from "@/types/user";
@@ -18,13 +19,15 @@ const STEP_LABELS = ["You", "Where", "Wants"];
 
 /** Resumes where the member left off if they return part-way through. */
 function firstIncompleteStep(profile: UserProfile | null) {
-  if (!profile) return 0;
-  if (!profile.location) return 1;
+  // Everyone starts with a starter profile, so begin by checking the name and photo.
+  if (!profile?.location) return 0;
   return 2;
 }
 
 export function OnboardingShell() {
   const justCompleted = useOnboardingStore((state) => state.justCompleted);
+  // Leaving the screen ends the finish moment, so a later visit is guarded again.
+  useEffect(() => () => useOnboardingStore.getState().setJustCompleted(false), []);
   return (
     <SessionGate allow={justCompleted ? ["onboarding", "ready"] : ["onboarding"]}>
       <OnboardingFlow />
@@ -51,7 +54,13 @@ function OnboardingFlow() {
       {!done && (
         <header className="flex items-center justify-between py-2">
           <LogoMark className="size-9" title="Zwyp" />
-          <SignOutButton variant="ghost" />
+          <Link
+            href="/dashboard"
+            onClick={clearReturnTo}
+            className="rounded-full px-4 py-2 text-sm font-semibold text-violet transition-colors hover:bg-mist"
+          >
+            Not now
+          </Link>
         </header>
       )}
 

@@ -79,7 +79,7 @@ Readable and writable by the owner only. Never shown to other members.
 
 ### `listings/{id}`: things members offer
 
-Readable by any signed-in member. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. Listings are never deleted, so past deals still read correctly.
+Live (`active`) listings are readable by anyone, so visitors can browse before signing in; other statuses by signed-in members only. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. An owner can put a `reserved` item back to `active` if its deal no longer holds it (cancelled, declined, expired or missing). Listings are never deleted, so past deals still read correctly.
 
 | Field | Type | Notes |
 | --- | --- | --- |

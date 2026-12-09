@@ -1,57 +1,37 @@
 import Link from "next/link";
 import { ARROW_BOTTOM, ARROW_TOP, LogoMark } from "@/components/brand/logo-mark";
-import { HeroObjects } from "@/components/landing/hero-objects";
 import { HowItWorks } from "@/components/landing/how-it-works";
-import { ItemShelf } from "@/components/landing/item-shelf";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { ScrollRecede, ScrollRise } from "@/components/motion/scroll-rise";
+import { ScrollRise } from "@/components/motion/scroll-rise";
 import { ClosingActions, HeaderActions, HeroActions } from "@/components/landing/session-actions";
-import { SwapRibbon } from "@/components/landing/swap-ribbon";
-import { SwapStage } from "@/components/landing/swap-stage";
+import { PublicMarket } from "@/components/landing/public-market";
 
-/** Public home page. Members see links back into their account instead of sign-up prompts. */
+/** Public home page: everything live on Zwyp, open to browse before signing in. */
 export default function HomePage() {
   return (
     <>
       <SiteHeader />
 
       <main>
-        <section className="relative isolate">
-          <HeroObjects />
-          <ScrollRecede className="shell grid items-center gap-14 pt-10 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:pt-20 lg:pb-24">
-            <div className="max-w-2xl">
-              <h1 className="font-display text-[clamp(2.9rem,8vw,5.6rem)] leading-[0.98] tracking-[-0.02em] text-ink-violet text-balance">
-                Swap what you have for what you want.
-              </h1>
-              <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-muted text-pretty sm:text-xl">
-                Zwyp finds people nearby who want the things you&apos;re done with and have the things you&apos;re
+        <section className="shell pt-8 pb-8 sm:pt-12 sm:pb-10 lg:pt-14">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <h1 className="max-w-[14ch] font-display text-[clamp(2.6rem,6.4vw,4.9rem)] leading-[0.98] tracking-[-0.02em] text-ink-violet text-balance">
+              Swap what you have for what you want.
+            </h1>
+            <div className="flex max-w-[44ch] flex-col gap-6 lg:pb-2">
+              <p className="text-lg leading-relaxed text-muted text-pretty">
+                Zwyp connects you with people who want the things you&apos;re done with and have the things you&apos;re
                 after. Swap one thing for another, or buy it outright.
               </p>
-              <div className="mt-10 flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3">
                 <HeroActions />
               </div>
             </div>
-            <div className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-8">
-              <SwapStage />
-            </div>
-          </ScrollRecede>
+          </div>
         </section>
 
-        <SwapRibbon />
-
-        <section aria-labelledby="shelf-heading" className="shell py-16 lg:py-24">
-          <ScrollRise className="surface rounded-[36px] p-5 ring-1 ring-white sm:p-10 lg:p-14">
-            <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-              <h2 id="shelf-heading" className="max-w-xl font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] text-ink-violet">
-                The kind of things people swap
-              </h2>
-              <p className="max-w-md text-lg leading-relaxed text-muted">
-                Everyday things that still have plenty of life in them, from the guitar you stopped playing to the
-                chair that no longer fits the room.
-              </p>
-            </div>
-            <ItemShelf />
-          </ScrollRise>
+        <section aria-label="Live listings" className="shell pb-20 lg:pb-28">
+          <PublicMarket />
         </section>
 
         <HowItWorks />
@@ -69,7 +49,7 @@ export default function HomePage() {
                 That thing in your cupboard is on someone&apos;s wish list.
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-lilac">
-                Set up your profile in a couple of minutes and tell us what you&apos;re after.
+                Join in a minute and list the first thing you&apos;re done with.
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
                 <ClosingActions />

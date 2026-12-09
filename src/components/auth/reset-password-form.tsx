@@ -50,7 +50,7 @@ export function ResetPasswordForm() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col gap-5"
           >
-            <span className="grid size-14 place-items-center rounded-2xl bg-mist text-violet">
+            <span className="grid size-14 place-items-center rounded-xl bg-mist text-violet">
               <Icon name="mail" className="size-7" draw />
             </span>
             <AuthHeading title="Check your inbox">

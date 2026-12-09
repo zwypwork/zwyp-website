@@ -14,7 +14,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 const SIZES: Record<ButtonSize, string> = {
   md: "h-13 px-6 text-[15px] gap-2.5 rounded-(--radius-field)",
-  sm: "h-10 px-4 text-sm gap-2 rounded-xl",
+  sm: "h-10 px-4 text-sm gap-2 rounded-lg",
 };
 
 /** Button classes, for links that should look like buttons. */

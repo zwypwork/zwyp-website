@@ -207,9 +207,9 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
     rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
-    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[24px] bg-white/95 p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
+    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[16px] bg-white/95 p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <label className="relative flex h-11 items-center rounded-[14px] bg-white ring-1 ring-line ring-inset transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
+        <label className="relative flex h-11 items-center rounded-[10px] bg-white ring-1 ring-line ring-inset transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
           <span className="sr-only">Search listings</span>
           <Icon name="search" className="pointer-events-none absolute left-3.5 size-[18px] text-muted" />
           <input
@@ -217,7 +217,7 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
             value={search}
             onChange={(event) => update({ search: event.target.value })}
             placeholder="Search guitars, cycles, cameras, or an area…"
-            className="h-full w-full rounded-[14px] bg-transparent pr-4 pl-11 text-[15px] outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:hidden"
+            className="h-full w-full rounded-[10px] bg-transparent pr-4 pl-11 text-[15px] outline-none placeholder:text-muted/70 [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
             <button
@@ -271,7 +271,7 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
             </>
           )}
           {clear && (
-            <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[14px] px-3 text-sm font-semibold text-violet hover:bg-mist">
+            <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[10px] px-3 text-sm font-semibold text-violet hover:bg-mist">
               Reset
             </button>
           )}
@@ -324,7 +324,7 @@ function CategoryChip({ label, selected, onClick }: { label: string; selected: b
       onClick={onClick}
       aria-pressed={selected}
       className={clsx(
-        "h-9 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 active:scale-95",
+        "h-9 shrink-0 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 active:scale-95",
         selected ? "bg-violet text-white shadow-press" : "bg-white/90 text-ink ring-1 ring-line ring-inset hover:ring-lilac",
       )}
     >

@@ -61,7 +61,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
     <>
       <BackLink href="/dashboard" label="Back to home" />
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
-        <section className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-6 self-start lg:sticky lg:top-28">
+        <section className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-6 self-start lg:sticky lg:top-28">
           <Avatar name={member.displayName} src={member.photoUrl} size={112} />
           <div className="flex flex-col gap-2">
             <h1 className="font-display text-[2.3rem] leading-[1.05] text-ink-violet">{member.displayName}</h1>

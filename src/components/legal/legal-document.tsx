@@ -10,7 +10,7 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
     <>
       <header className="border-b border-line/70">
         <div className="shell flex h-16 items-center">
-          <Link href="/" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
+          <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Zwyp home">
             <LogoMark className="size-8" />
             <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
           </Link>

@@ -35,7 +35,7 @@ export function StepDone() {
         initial={reduceMotion ? false : { scale: 0.4, rotate: -18, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="grid size-28 place-items-center rounded-[30px] bg-violet shadow-lift"
+        className="grid size-28 place-items-center rounded-[20px] bg-violet shadow-lift"
       >
         <svg viewBox="0 0 100 100" className="size-20 overflow-hidden" aria-hidden>
           <g fill="none" stroke="#fff" strokeWidth="10.5" strokeLinecap="round" strokeLinejoin="round">

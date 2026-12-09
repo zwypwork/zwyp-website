@@ -70,14 +70,14 @@ export function HowItWorks() {
               key={step.title}
               style={revealIndex(index * 2)}
               className={clsx(
-                "surface relative flex flex-col rounded-[28px] p-6 ring-1 ring-white sm:p-8",
+                "surface relative flex flex-col rounded-[18px] p-6 ring-1 ring-white sm:p-8",
                 index === 1 && "md:translate-y-10",
               )}
             >
               <div className="flex items-center justify-between">
                 <span
                   className={clsx(
-                    "grid size-14 place-items-center rounded-[20px] shadow-press",
+                    "grid size-14 place-items-center rounded-[12px] shadow-press",
                     index === 1 ? "bg-marigold text-ink-violet" : "bg-violet text-white",
                   )}
                 >

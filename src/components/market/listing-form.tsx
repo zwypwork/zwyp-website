@@ -174,7 +174,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
     >
       <section
         aria-labelledby="photos-heading"
-        className="surface flex flex-col gap-4 self-start rounded-[28px] p-5 ring-1 ring-white sm:p-7 lg:sticky lg:top-28"
+        className="surface flex flex-col gap-4 self-start rounded-[18px] p-5 ring-1 ring-white sm:p-7 lg:sticky lg:top-28"
       >
         <div>
           <h2 id="photos-heading" className="font-semibold text-ink">
@@ -184,7 +184,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         </div>
         <ul className="grid grid-cols-3 gap-3">
           {photos.map((photo, index) => (
-            <li key={photo.key} className="group relative overflow-hidden rounded-2xl bg-mist">
+            <li key={photo.key} className="group relative overflow-hidden rounded-xl bg-mist">
               <img src={photo.preview} alt={`Photo ${index + 1}`} className="aspect-square w-full object-cover" />
               {index === 0 ? (
                 <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-ink-violet">
@@ -215,7 +215,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 className={clsx(
-                  "flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed text-sm font-semibold transition-colors",
+                  "flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-sm font-semibold transition-colors",
                   errors.photos ? "border-danger/50 text-danger" : "border-lilac text-violet hover:bg-mist/60",
                 )}
               >
@@ -239,7 +239,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         {errors.photos && <p className="text-[13px] text-danger">{errors.photos}</p>}
       </section>
 
-      <div className="surface flex flex-col gap-7 rounded-[28px] p-5 ring-1 ring-white sm:p-7">
+      <div className="surface flex flex-col gap-7 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
         {editingLocked && (
           <p className="rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
             This item is part of a deal, so its status can&apos;t change here. You can still fix its details.
@@ -390,7 +390,7 @@ function ChoiceCard({
   return (
     <label
       className={clsx(
-        "flex cursor-pointer flex-col gap-0.5 rounded-2xl px-3.5 py-3 ring-inset transition-[box-shadow,background-color]",
+        "flex cursor-pointer flex-col gap-0.5 rounded-xl px-3.5 py-3 ring-inset transition-[box-shadow,background-color]",
         selected ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac",
       )}
     >

@@ -24,8 +24,8 @@
   --font-display: var(--font-young-serif), Georgia, serif;
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-field: 14px;
-  --radius-panel: 28px;
+  --radius-field: 10px;
+  --radius-panel: 18px;
 
   --shadow-lift: 0 1px 0 rgb(46 16 101 / 0.04), 0 12px 32px -12px rgb(46 16 101 / 0.28);
   --shadow-press: 0 1px 0 rgb(46 16 101 / 0.06), 0 4px 12px -6px rgb(46 16 101 / 0.35);

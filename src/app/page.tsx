@@ -26,7 +26,7 @@ export default function HomePage() {
         <HowItWorks />
 
         <section className="shell pb-6">
-          <ScrollRise className="relative isolate overflow-hidden rounded-[36px] bg-ink-violet px-6 py-16 text-white shadow-lift sm:px-14 lg:py-24">
+          <ScrollRise className="relative isolate overflow-hidden rounded-[20px] bg-ink-violet px-6 py-16 text-white shadow-lift sm:px-14 lg:py-24">
             <div
               aria-hidden
               className="bg-dots-night absolute inset-0 -z-10"
@@ -57,8 +57,8 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
       <div className="shell">
-      <div className="glass flex h-16 items-center justify-between rounded-[22px] pr-2.5 pl-4 shadow-float ring-1 ring-white/70">
-        <Link href="/" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
+      <div className="glass flex h-16 items-center justify-between rounded-[14px] pr-2.5 pl-4 shadow-float ring-1 ring-white/70">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Zwyp home">
           <LogoMark className="size-8" />
           <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
         </Link>

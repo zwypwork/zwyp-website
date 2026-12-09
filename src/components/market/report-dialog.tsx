@@ -69,7 +69,7 @@ export function ReportDialog({ open, onClose, targetType, targetId, targetLabel,
               <label
                 key={item.id}
                 className={clsx(
-                  "flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-[15px] ring-inset",
+                  "flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-[15px] ring-inset",
                   reason === item.id ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac",
                 )}
               >

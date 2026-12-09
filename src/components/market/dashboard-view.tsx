@@ -39,7 +39,7 @@ export function DashboardView() {
     <div className="flex flex-col gap-12 sm:gap-16">
       <SetupPrompt className="-mb-6 sm:-mb-10" />
       <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-12">
-        <section className="relative isolate overflow-hidden rounded-[30px] bg-ink-violet p-6 text-white shadow-lift sm:p-9 lg:col-span-7">
+        <section className="relative isolate overflow-hidden rounded-[20px] bg-ink-violet p-6 text-white shadow-lift sm:p-9 lg:col-span-7">
           <div
             aria-hidden
             className="bg-dots-night absolute inset-0 -z-10"
@@ -71,7 +71,7 @@ export function DashboardView() {
             )}
             <Link
               href="/feed"
-              className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
+              className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
             >
               <Icon name="search" className="size-[18px]" />
               Browse items near you
@@ -141,10 +141,10 @@ function DashboardSkeleton() {
   return (
     <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-12">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="skeleton h-64 rounded-[30px] lg:col-span-7" />
+        <div className="skeleton h-64 rounded-[20px] lg:col-span-7" />
         <div className="grid grid-cols-2 gap-4 lg:col-span-5">
           {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="skeleton h-30 rounded-[24px]" />
+            <div key={index} className="skeleton h-30 rounded-[16px]" />
           ))}
         </div>
       </div>
@@ -185,12 +185,12 @@ function Count({
   return (
     <Link
       href={href}
-      className="group surface flex w-full flex-col justify-between gap-4 rounded-[24px] p-4 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+      className="group surface flex w-full flex-col justify-between gap-4 rounded-[16px] p-4 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
     >
       <span className="flex items-center justify-between">
         <span
           className={clsx(
-            "grid size-10 place-items-center rounded-xl transition-transform duration-300 group-hover:rotate-[-8deg]",
+            "grid size-10 place-items-center rounded-lg transition-transform duration-300 group-hover:rotate-[-8deg]",
             highlight ? "bg-marigold/25 text-ink-violet" : "bg-mist text-violet",
           )}
         >
@@ -226,7 +226,7 @@ function Section({ title, link, children }: { title: string; link: { href: strin
 
 function Empty({ body, action }: { body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[24px] border border-dashed border-lilac bg-white/70 p-5 backdrop-blur-sm sm:p-6">
+    <div className="flex flex-col items-start gap-4 rounded-[16px] border border-dashed border-lilac bg-white/70 p-5 backdrop-blur-sm sm:p-6">
       <p className="max-w-[52ch] text-[15px] leading-relaxed text-muted">{body}</p>
       {action}
     </div>

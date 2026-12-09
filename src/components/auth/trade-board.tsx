@@ -51,7 +51,7 @@ export function TradeBoard() {
       aria-label="How Zwyp works"
       className="relative flex min-h-[340px] flex-col justify-between overflow-hidden bg-ink-violet px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-14 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:min-h-0 lg:px-14 lg:py-12"
     >
-      <Link href="/" aria-label="Zwyp home" className="flex w-fit items-center gap-3 rounded-xl">
+      <Link href="/" aria-label="Zwyp home" className="flex w-fit items-center gap-3 rounded-lg">
         <LogoMark className="size-9" />
         <span className="font-display text-[26px] leading-none tracking-tight">zwyp</span>
       </Link>

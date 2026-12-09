@@ -13,9 +13,9 @@ export function SetupPrompt({ className }: { className?: string }) {
 
   return (
     <div
-      className={`flex flex-col gap-4 rounded-[24px] bg-white p-5 shadow-card ring-1 ring-line/60 sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${className ?? ""}`}
+      className={`flex flex-col gap-4 rounded-[16px] bg-white p-5 shadow-card ring-1 ring-line/60 sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${className ?? ""}`}
     >
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-violet">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mist text-violet">
         <Icon name="user" className="size-6" />
       </span>
       <div className="flex flex-1 flex-col gap-1">

@@ -30,7 +30,7 @@ export function ProfileView() {
     <>
       <SetupPrompt className="mb-10" />
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
-        <section aria-labelledby="profile-name" className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-6 self-start lg:sticky lg:top-28">
+        <section aria-labelledby="profile-name" className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-6 self-start lg:sticky lg:top-28">
           <Avatar name={profile.displayName} src={profile.photoUrl} size={120} />
 
           <div className="flex flex-col gap-2">
@@ -61,7 +61,7 @@ export function ProfileView() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href="/profile/edit"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-ink ring-1 ring-line ring-inset transition-colors hover:bg-mist/50 hover:ring-lilac"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-ink ring-1 ring-line ring-inset transition-colors hover:bg-mist/50 hover:ring-lilac"
             >
               <Icon name="pencil" className="size-[18px]" />
               Edit profile

@@ -54,7 +54,7 @@ export function AdminView() {
       ) : (
         <ul className="flex flex-col gap-3">
           {reports.map((report) => (
-            <li key={report.id} className="flex flex-col gap-3 rounded-[22px] bg-white p-5 ring-1 ring-line">
+            <li key={report.id} className="flex flex-col gap-3 rounded-[14px] bg-white p-5 ring-1 ring-line">
               <div className="flex flex-wrap items-center gap-3">
                 <StatusPill tone={report.status === "open" ? "marigold" : "muted"}>{report.status}</StatusPill>
                 <span className="text-sm text-muted">{timeAgo(report.createdAt)}</span>

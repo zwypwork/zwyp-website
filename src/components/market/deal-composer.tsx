@@ -61,8 +61,8 @@ export function DealComposer({ params, kind }: DealComposerProps) {
 
 function TargetCard({ listing, kind }: { listing: Listing; kind: "swap" | "buy" }) {
   return (
-    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-4 self-start lg:sticky lg:top-28">
-      <div className="overflow-hidden rounded-[22px]">
+    <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-4 self-start lg:sticky lg:top-28">
+      <div className="overflow-hidden rounded-[14px]">
         <ListingPhoto src={listing.photos[0] ?? null} alt={listing.title} width={340} ratio={4 / 3} className="w-full" />
       </div>
       <div>
@@ -144,7 +144,7 @@ function SwapForm({ listing }: { listing: Listing }) {
   const offered = options.find((item) => item.id === chosen) ?? null;
 
   return (
-    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
+    <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium text-ink">What will you give?</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -154,7 +154,7 @@ function SwapForm({ listing }: { listing: Listing }) {
               <label
                 key={item.id}
                 className={clsx(
-                  "flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ring-inset transition-shadow",
+                  "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset transition-shadow",
                   selected ? "ring-2 ring-violet" : "ring-1 ring-line hover:ring-lilac",
                 )}
               >
@@ -189,7 +189,7 @@ function BuyForm({ listing }: { listing: Listing }) {
   const { send, sending, error } = useSend("buy", listing);
 
   return (
-    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
+    <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
       <div className="flex items-baseline justify-between rounded-(--radius-panel) bg-white p-5 ring-1 ring-line">
         <span className="text-[15px] text-muted">Price</span>
         <span className="text-2xl font-semibold text-ink-violet tabular-nums">{formatPrice(listing.price)}</span>
@@ -234,7 +234,7 @@ function OptionGroup({ legend, options }: { legend: string; options: { label: st
             key={option.label}
             aria-disabled={!option.available || undefined}
             className={clsx(
-              "flex items-start gap-3 rounded-2xl px-4 py-3 ring-inset",
+              "flex items-start gap-3 rounded-xl px-4 py-3 ring-inset",
               option.available ? "bg-mist ring-2 ring-violet" : "bg-white text-muted ring-1 ring-line",
             )}
           >

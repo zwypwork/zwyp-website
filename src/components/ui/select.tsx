@@ -168,7 +168,7 @@ export function Select<T extends string>({
         onKeyDown={(event) => (open ? onListKey(event) : onTriggerKey(event))}
         className={clsx(
           "group flex w-full items-center gap-2 text-left font-semibold text-ink-violet ring-1 ring-inset outline-none transition-[box-shadow,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-spark",
-          size === "sm" ? "h-11 rounded-[14px] px-3.5 text-sm" : "h-13 rounded-(--radius-field) px-4 text-[15px]",
+          size === "sm" ? "h-11 rounded-[10px] px-3.5 text-sm" : "h-13 rounded-(--radius-field) px-4 text-[15px]",
           invalid ? "bg-white ring-danger/60" : open ? "bg-white ring-spark" : "bg-white/90 ring-line hover:ring-lilac",
         )}
       >
@@ -194,7 +194,7 @@ export function Select<T extends string>({
             style={{ transformOrigin: upward ? "bottom" : "top" }}
             onPointerDown={(event) => event.preventDefault()}
             className={clsx(
-              "absolute z-50 max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-2xl bg-white p-1.5 shadow-lift ring-1 ring-line outline-none",
+              "absolute z-50 max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-line outline-none",
               upward ? "bottom-full mb-2" : "top-full mt-2",
             )}
           >
@@ -211,7 +211,7 @@ export function Select<T extends string>({
                   onPointerMove={() => !option.disabled && setActive(index)}
                   onClick={() => choose(index)}
                   className={clsx(
-                    "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm whitespace-nowrap",
+                    "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm whitespace-nowrap",
                     option.disabled && "cursor-not-allowed opacity-40",
                     index === active && !option.disabled ? "bg-mist text-ink-violet" : "text-ink",
                     isSelected && "font-semibold",

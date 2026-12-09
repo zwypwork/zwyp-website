@@ -61,8 +61,8 @@ function SignInPrompt({ listing, onClose }: { listing: Listing | null; onClose: 
   return (
     <Dialog open={listing !== null} onClose={onClose} title="Sign in to see this item">
       {item && (
-        <div className="flex items-center gap-4 rounded-2xl bg-white p-3 ring-1 ring-line">
-          <ListingPhoto src={item.photos[0] ?? null} alt="" width={72} ratio={1} className="size-[72px] shrink-0 rounded-xl" />
+        <div className="flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-line">
+          <ListingPhoto src={item.photos[0] ?? null} alt="" width={72} ratio={1} className="size-[72px] shrink-0 rounded-lg" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="truncate font-semibold text-ink">{item.title}</p>
             <p className="truncate text-sm text-muted">

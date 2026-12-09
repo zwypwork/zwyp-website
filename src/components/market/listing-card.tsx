@@ -64,9 +64,9 @@ export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCa
           onOpen(listing);
         })
       }
-      className="tilt group relative flex h-full flex-col rounded-[26px] bg-white p-2 pb-4 shadow-card ring-1 ring-line/60 hover:shadow-lift focus-visible:outline-offset-4"
+      className="tilt group relative flex h-full flex-col rounded-[16px] bg-white p-2 pb-4 shadow-card ring-1 ring-line/60 hover:shadow-lift focus-visible:outline-offset-4"
     >
-      <div className="relative overflow-hidden rounded-[20px] bg-mist">
+      <div className="relative overflow-hidden rounded-[12px] bg-mist">
         <ListingPhoto
           src={listing.photos[0] ?? null}
           alt={listing.title}
@@ -119,8 +119,8 @@ export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCa
 /** Same shape as a card, shown while listings load. */
 export function ListingCardSkeleton() {
   return (
-    <div aria-hidden className="flex flex-col rounded-[26px] bg-white/80 p-2 pb-4 shadow-card ring-1 ring-line/60">
-      <div className="skeleton aspect-[4/5] rounded-[20px]" />
+    <div aria-hidden className="flex flex-col rounded-[16px] bg-white/80 p-2 pb-4 shadow-card ring-1 ring-line/60">
+      <div className="skeleton aspect-[4/5] rounded-[12px]" />
       <div className="skeleton mt-3 ml-2 h-6 w-3/4 rounded-full" />
       <div className="skeleton mt-3 ml-2 h-3.5 w-1/2 rounded-full" />
       <div className="skeleton mt-2 ml-2 h-3 w-2/5 rounded-full" />

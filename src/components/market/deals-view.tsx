@@ -116,12 +116,12 @@ export function DealRow({ deal, uid, now }: { deal: Deal; uid: string; now: numb
   return (
     <Link
       href={`/deals/${deal.id}`}
-      className="flex items-center gap-4 rounded-[22px] bg-white p-3 pr-4 ring-1 ring-line transition-shadow hover:ring-lilac sm:p-4"
+      className="flex items-center gap-4 rounded-[14px] bg-white p-3 pr-4 ring-1 ring-line transition-shadow hover:ring-lilac sm:p-4"
     >
       <span className="relative flex shrink-0">
         {photos.map((photo, index) => (
-          <span key={index} className={index === 1 ? "-ml-6 mt-4 rounded-[14px] ring-3 ring-white" : ""}>
-            <ListingPhoto src={photo} alt="" width={56} ratio={1} className="size-14 rounded-[14px]" />
+          <span key={index} className={index === 1 ? "-ml-6 mt-4 rounded-[10px] ring-3 ring-white" : ""}>
+            <ListingPhoto src={photo} alt="" width={56} ratio={1} className="size-14 rounded-[10px]" />
           </span>
         ))}
       </span>

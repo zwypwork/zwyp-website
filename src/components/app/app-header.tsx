@@ -57,8 +57,8 @@ export function AppHeader() {
     <>
       <header className="sticky top-0 z-30 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <div className="shell">
-        <div className="glass flex h-16 items-center justify-between gap-4 rounded-[22px] pr-3 pl-4 shadow-float ring-1 ring-white/70">
-          <Link href="/dashboard" className="flex items-center gap-2.5 rounded-xl" aria-label="Zwyp home">
+        <div className="glass flex h-16 items-center justify-between gap-4 rounded-[14px] pr-3 pl-4 shadow-float ring-1 ring-white/70">
+          <Link href="/dashboard" className="flex items-center gap-2.5 rounded-lg" aria-label="Zwyp home">
             <LogoMark className="size-8" />
             <span className="font-display text-[22px] leading-none text-ink-violet">zwyp</span>
           </Link>
@@ -96,7 +96,7 @@ function WithPath({ render }: { render: (pathname: string) => React.ReactNode })
 
 function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string }) {
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 rounded-2xl bg-mist/50 p-1 lg:flex">
+    <nav aria-label="Main" className="hidden items-center gap-1 rounded-xl bg-mist/50 p-1 lg:flex">
       {items.map((item) => {
         const current = isCurrent(pathname, item.href);
         return (
@@ -105,14 +105,14 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
             href={item.href}
             aria-current={current ? "page" : undefined}
             className={clsx(
-              "relative flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200",
+              "relative flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-200",
               current ? "text-ink-violet" : "text-muted hover:text-ink-violet",
             )}
           >
             {current && (
               <motion.span
                 layoutId="nav-pill"
-                className="absolute inset-0 rounded-xl bg-white shadow-press"
+                className="absolute inset-0 rounded-lg bg-white shadow-press"
                 transition={{ type: "spring", stiffness: 480, damping: 38 }}
               />
             )}
@@ -135,7 +135,7 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
       aria-label="Main"
       className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 lg:hidden"
     >
-      <div className="glass mx-auto grid h-16 max-w-md grid-cols-5 items-center rounded-[24px] px-1 shadow-float ring-1 ring-white/70">
+      <div className="glass mx-auto grid h-16 max-w-md grid-cols-5 items-center rounded-[16px] px-1 shadow-float ring-1 ring-white/70">
         {row.map((item) => {
           if (!item) {
             return (
@@ -143,7 +143,7 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
                 key="new"
                 href="/listings/new"
                 aria-label="List an item"
-                className="mx-auto grid size-13 -translate-y-3 place-items-center rounded-[18px] bg-violet text-white shadow-lift ring-4 ring-paper transition-transform duration-200 active:scale-95"
+                className="mx-auto grid size-13 -translate-y-3 place-items-center rounded-[12px] bg-violet text-white shadow-lift ring-4 ring-paper transition-transform duration-200 active:scale-95"
               >
                 <Icon name="plus" className="size-6" strokeWidth={2.2} />
               </Link>
@@ -156,14 +156,14 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
               href={item.href}
               aria-current={current ? "page" : undefined}
               className={clsx(
-                "relative mx-1 flex h-13 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-semibold transition-colors",
+                "relative mx-1 flex h-13 flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px] font-semibold transition-colors",
                 current ? "text-violet" : "text-muted",
               )}
             >
               {current && (
                 <motion.span
                   layoutId="tab-pill"
-                  className="absolute inset-0 rounded-[18px] bg-mist"
+                  className="absolute inset-0 rounded-[12px] bg-mist"
                   transition={{ type: "spring", stiffness: 480, damping: 38 }}
                 />
               )}

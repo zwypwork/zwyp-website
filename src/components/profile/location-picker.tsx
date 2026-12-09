@@ -96,7 +96,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-4 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line"
       >
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-mist text-violet">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mist text-violet">
           <Icon name="pin" className="size-6" draw />
         </span>
         <div className="min-w-0 flex-1">
@@ -173,7 +173,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
                     type="button"
                     onClick={row.onSelect}
                     className={clsx(
-                      "flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left text-[15px] transition-colors hover:bg-mist",
+                      "flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[15px] transition-colors hover:bg-mist",
                       row.id.endsWith("-any") && "text-violet",
                     )}
                   >

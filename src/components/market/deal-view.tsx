@@ -62,7 +62,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
     <>
       <BackLink href="/deals" label="All deals" />
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
+        <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
           <div className="flex flex-wrap items-center gap-3">
             <StatusPill tone={STATUS_TONE[status]}>{dealStatusLabel(status, deal.kind, deal.ownerId === profile.uid)}</StatusPill>
             <span className="text-sm text-muted">{deal.kind === "swap" ? "Swap" : "Purchase"}, started {timeAgo(deal.createdAt)}</span>
@@ -72,7 +72,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
 
           <Link
             href={`/members/${other.uid}`}
-            className="-m-2 flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-mist/50"
+            className="-m-2 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-mist/50"
           >
             <Avatar name={other.displayName} src={other.photoUrl} size={44} />
             <span className="flex flex-col">
@@ -83,7 +83,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           </Link>
 
           {deal.note && (
-            <blockquote className="rounded-2xl bg-mist/60 px-4 py-3 text-[15px] text-ink/85">
+            <blockquote className="rounded-xl bg-mist/60 px-4 py-3 text-[15px] text-ink/85">
               <span className="mb-1 block text-[13px] text-muted">
                 Note from {deal.requesterId === profile.uid ? "you" : deal.people[deal.requesterId]?.displayName}
               </span>
@@ -117,7 +117,7 @@ function ItemTile({ item, label }: { item: ListingSnapshot | null; label: string
   if (!item) return null;
   return (
     <Link href={`/listings/${item.id}`} className="group flex min-w-0 flex-1 flex-col gap-2">
-      <span className="overflow-hidden rounded-[20px]">
+      <span className="overflow-hidden rounded-[12px]">
         <ListingPhoto
           src={item.photo}
           alt={item.title}
@@ -270,8 +270,8 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         body={deal.counter.note ?? `Accept to swap your ${counterItem.title} for their ${deal.listing.title}.`}
         aside={left && `${left} to reply`}
       >
-        <div className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-line">
-          <ListingPhoto src={counterItem.photo} alt="" width={48} ratio={1} className="size-12 rounded-xl" />
+        <div className="flex w-full items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-line">
+          <ListingPhoto src={counterItem.photo} alt="" width={48} ratio={1} className="size-12 rounded-lg" />
           <span className="text-sm font-semibold text-ink">{counterItem.title}</span>
         </div>
         <Button onClick={accept} loading={busy === "accept"} disabled={busy !== null}>
@@ -302,12 +302,12 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         }
       >
         {stalled && (
-          <p className="w-full rounded-2xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="w-full rounded-xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
             {other.displayName} marked this done over a week ago. Confirm it, or tell us if something went wrong.
           </p>
         )}
         {otherStalled && (
-          <p className="w-full rounded-2xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="w-full rounded-xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
             It&apos;s been over a week. If the meet-up didn&apos;t happen, report it so the team can help.
           </p>
         )}
@@ -438,14 +438,14 @@ function CounterDialog({ deal, me, open, onClose }: { deal: Deal; me: UserProfil
       {theirListings === undefined ? (
         <PageLoader />
       ) : options.length === 0 ? (
-        <p className="rounded-2xl bg-line/50 px-4 py-3 text-sm text-muted">{requesterName} has nothing else listed right now.</p>
+        <p className="rounded-xl bg-line/50 px-4 py-3 text-sm text-muted">{requesterName} has nothing else listed right now.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {options.map((item) => (
             <label
               key={item.id}
               className={clsx(
-                "flex cursor-pointer flex-col overflow-hidden rounded-2xl bg-white ring-inset",
+                "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset",
                 chosen === item.id ? "ring-2 ring-violet" : "ring-1 ring-line hover:ring-lilac",
               )}
             >
@@ -509,7 +509,7 @@ function RateForm({ deal, me }: { deal: Deal; me: UserProfile }) {
             aria-label={`${value} star${value > 1 ? "s" : ""}`}
             onClick={() => setStars(value)}
             className={clsx(
-              "grid size-11 place-items-center rounded-xl transition-colors hover:bg-mist",
+              "grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist",
               value <= stars ? "text-marigold [&_path]:fill-current" : "text-lilac",
             )}
           >
@@ -583,7 +583,7 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
               <div key={message.id} className={clsx("flex max-w-[80%] flex-col gap-0.5", mine ? "self-end items-end" : "self-start")}>
                 <p
                   className={clsx(
-                    "rounded-[18px] px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap",
+                    "rounded-[12px] px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap",
                     mine ? "rounded-br-md bg-violet text-white" : "rounded-bl-md bg-mist text-ink",
                   )}
                 >
@@ -611,7 +611,7 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
               }
             }}
             placeholder="Write a message"
-            className="max-h-32 min-h-11 w-full resize-none rounded-2xl bg-paper px-4 py-2.5 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+            className="max-h-32 min-h-11 w-full resize-none rounded-xl bg-paper px-4 py-2.5 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
           />
         </label>
         <Button type="submit" size="sm" loading={sending} loadingLabel="Sending" disabled={!text.trim()} aria-label="Send message" className="!h-11 !w-11 !px-0">

@@ -134,11 +134,11 @@ export function NotificationsView() {
                     <Link
                       href={row.link}
                       onClick={() => open(row)}
-                      className="flex items-start gap-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-line/60 transition-shadow hover:shadow-lift sm:p-5"
+                      className="flex items-start gap-4 rounded-xl bg-white p-4 shadow-card ring-1 ring-line/60 transition-shadow hover:shadow-lift sm:p-5"
                     >
                       <span
                         className={clsx(
-                          "grid size-11 shrink-0 place-items-center rounded-xl bg-mist",
+                          "grid size-11 shrink-0 place-items-center rounded-lg bg-mist",
                           row.unread ? "text-violet" : "text-muted",
                         )}
                       >

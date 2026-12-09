@@ -47,7 +47,7 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
       <BackLink href={mine ? "/profile" : "/feed"} label={mine ? "My listings" : "Back to home"} />
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
         <Gallery listing={listing} />
-        <div className="surface flex flex-col gap-7 self-start rounded-[30px] p-5 ring-1 ring-white sm:p-8">
+        <div className="surface flex flex-col gap-7 self-start rounded-[20px] p-5 ring-1 ring-white sm:p-8">
           <Summary listing={listing} />
           {mine ? <OwnerPanel listing={listing} /> : <VisitorPanel listing={listing} />}
           {listing.description && (
@@ -71,11 +71,11 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
 function DetailSkeleton() {
   return (
     <div aria-busy aria-label="Loading listing" className="grid grid-cols-1 gap-10 pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
-      <div className="skeleton aspect-square rounded-[30px]" />
+      <div className="skeleton aspect-square rounded-[20px]" />
       <div className="flex flex-col gap-4">
-        <div className="skeleton h-12 w-3/4 rounded-2xl" />
-        <div className="skeleton h-28 rounded-[24px]" />
-        <div className="skeleton h-40 rounded-[24px]" />
+        <div className="skeleton h-12 w-3/4 rounded-xl" />
+        <div className="skeleton h-28 rounded-[16px]" />
+        <div className="skeleton h-40 rounded-[16px]" />
       </div>
     </div>
   );
@@ -91,7 +91,7 @@ function Gallery({ listing }: { listing: Listing }) {
   return (
     <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
       <div
-        className="group relative aspect-square overflow-hidden rounded-[30px] bg-mist shadow-card ring-1 ring-white"
+        className="group relative aspect-square overflow-hidden rounded-[20px] bg-mist shadow-card ring-1 ring-white"
         onTouchStart={(event) => setTouchX(event.touches[0]?.clientX ?? null)}
         onTouchEnd={(event) => {
           const end = event.changedTouches[0]?.clientX;
@@ -159,7 +159,7 @@ function Gallery({ listing }: { listing: Listing }) {
                 aria-label={`Show photo ${photoIndex + 1}`}
                 aria-current={photoIndex === index}
                 className={clsx(
-                  "block overflow-hidden rounded-2xl ring-offset-2 ring-offset-paper transition",
+                  "block overflow-hidden rounded-xl ring-offset-2 ring-offset-paper transition",
                   photoIndex === index ? "ring-2 ring-violet" : "opacity-70 hover:opacity-100",
                 )}
               >
@@ -185,7 +185,7 @@ function Summary({ listing }: { listing: Listing }) {
       )}
       <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.6rem]">{listing.title}</h1>
 
-      <div className="flex flex-col gap-3 rounded-[22px] bg-mist/50 p-5 ring-1 ring-line/70">
+      <div className="flex flex-col gap-3 rounded-[14px] bg-mist/50 p-5 ring-1 ring-line/70">
         {listing.type !== "sell" && (
           <div className="flex items-start gap-3">
             <Icon name="swap" className="mt-0.5 text-violet" />
@@ -251,7 +251,7 @@ function VisitorPanel({ listing }: { listing: Listing }) {
     <div className="flex flex-col gap-5">
       <Link
         href={`/members/${listing.ownerId}`}
-        className="flex items-center gap-3 rounded-2xl p-2 -m-2 transition-colors hover:bg-mist/50"
+        className="flex items-center gap-3 rounded-xl p-2 -m-2 transition-colors hover:bg-mist/50"
       >
         <Avatar name={listing.owner.displayName} src={listing.owner.photoUrl} size={48} />
         <span className="flex flex-col">
@@ -380,7 +380,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           <ul className="flex flex-col gap-2">
             {related.map((deal) => (
               <li key={deal.id}>
-                <Link href={`/deals/${deal.id}`} className="flex items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-line hover:ring-lilac">
+                <Link href={`/deals/${deal.id}`} className="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-line hover:ring-lilac">
                   <Avatar
                     name={deal.people[deal.requesterId]?.displayName ?? "Member"}
                     src={deal.people[deal.requesterId]?.photoUrl}

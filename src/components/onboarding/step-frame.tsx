@@ -40,7 +40,7 @@ export function StepFrame({
 
       {children}
 
-      <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 rounded-b-[28px] bg-white/90 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 rounded-b-[18px] bg-white/90 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
         <FormAlert message={error} />
         <div className="flex items-center gap-3">
           {onBack && (

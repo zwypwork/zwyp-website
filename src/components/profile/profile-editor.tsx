@@ -71,7 +71,7 @@ function EditorForm({ profile }: { profile: UserProfile }) {
   }
 
   return (
-    <div className="surface rounded-[28px] p-5 ring-1 ring-white sm:p-7 mx-auto flex w-full max-w-[680px] flex-col gap-12 sm:p-10">
+    <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 mx-auto flex w-full max-w-[680px] flex-col gap-12 sm:p-10">
       <div className="flex flex-col gap-4">
         <Link
           href="/profile"

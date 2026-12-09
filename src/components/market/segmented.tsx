@@ -35,7 +35,7 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className={clsx("inline-flex rounded-[14px] bg-mist/80 p-1 ring-1 ring-line/60 ring-inset", className)}
+      className={clsx("inline-flex rounded-[10px] bg-mist/80 p-1 ring-1 ring-line/60 ring-inset", className)}
     >
       {options.map((option) => {
         const selected = option.id === value;
@@ -49,14 +49,14 @@ export function Segmented<T extends string>({ label, options, value, onChange, c
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.id)}
             className={clsx(
-              "relative h-9 flex-1 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
+              "relative h-9 flex-1 rounded-[8px] px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-200",
               selected ? "text-ink-violet" : "text-muted hover:text-ink-violet",
             )}
           >
             {selected && (
               <motion.span
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-[10px] bg-white shadow-press"
+                className="absolute inset-0 rounded-[8px] bg-white shadow-press"
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             )}

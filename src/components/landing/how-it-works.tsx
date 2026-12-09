@@ -37,7 +37,7 @@ export function HowItWorks() {
   const progress = useTransform(eased, (value) => (reduceMotion ? 1 : value));
 
   return (
-    <section ref={sectionRef} aria-labelledby="how-heading" className="shell py-20 lg:py-28">
+    <section ref={sectionRef} aria-labelledby="how-heading" className="shell py-10 lg:py-14">
       <div className="max-w-2xl">
         <h2 id="how-heading" className="font-display text-[clamp(2.2rem,5vw,3.4rem)] leading-[1.05] text-ink-violet">
           How a swap works
@@ -47,7 +47,7 @@ export function HowItWorks() {
         </p>
       </div>
 
-      <div className="relative mt-14">
+      <div className="relative mt-8">
         <svg
           aria-hidden
           viewBox="0 0 1200 120"

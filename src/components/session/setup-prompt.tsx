@@ -13,12 +13,12 @@ export function SetupPrompt({ className }: { className?: string }) {
 
   return (
     <div
-      className={`flex flex-col gap-4 rounded-[16px] bg-white p-5 shadow-card ring-1 ring-line/60 sm:flex-row sm:items-center sm:gap-5 sm:p-6 ${className ?? ""}`}
+      className={`flex flex-col gap-3 rounded-[14px] bg-white p-4 shadow-card ring-1 ring-line/60 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-3.5 ${className ?? ""}`}
     >
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mist text-violet">
-        <Icon name="user" className="size-6" />
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-mist text-violet">
+        <Icon name="user" className="size-5" />
       </span>
-      <div className="flex flex-1 flex-col gap-1">
+      <div className="flex flex-1 flex-col gap-0.5">
         <p className="font-semibold text-ink">Finish your profile to swap, buy or list</p>
         <p className="text-sm text-muted">
           Add where you are and what you&apos;re after, so people nearby know who they&apos;re dealing with. It takes

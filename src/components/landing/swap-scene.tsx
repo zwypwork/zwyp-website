@@ -7,18 +7,45 @@ import { GLYPHS, type GlyphName } from "@/components/landing/object-glyphs";
 type Prop = GlyphName | "cash";
 
 /** One short trade per loop: what each person holds and what they say. */
-const ACTS: { give: Prop; get: Prop; ask: string; reply: string }[] = [
-  { give: "guitar", get: "camera", ask: "Swap my guitar for your camera?", reply: "Deal, it's a swap!" },
-  { give: "cash", get: "headphones", ask: "₹2,000 for those headphones?", reply: "Sold! They're yours." },
-  { give: "book", get: "gamepad", ask: "My books for your controller?", reply: "You're on!" },
-  { give: "cash", get: "bike", ask: "Is the cycle still for sale?", reply: "Yep, ride it home!" },
+const ACTS: { title: string; give: Prop; get: Prop; ask: string; reply: string }[] = [
+  { title: "Swap what you have for what you want.", give: "guitar", get: "camera", ask: "Swap my guitar for your camera?", reply: "Deal, it's a swap!" },
+  { title: "Buy good things from people nearby.", give: "cash", get: "headphones", ask: "₹2,000 for those headphones?", reply: "Sold! They're yours." },
+  { title: "Trade what you're done with for something new.", give: "book", get: "gamepad", ask: "My books for your controller?", reply: "You're on!" },
+  { title: "Sell what you no longer use, fast.", give: "cash", get: "bike", ask: "Is the cycle still for sale?", reply: "Yep, ride it home!" },
 ];
 
 const GROUND = 252;
-const LEFT = 150;
-const RIGHT = 410;
+const WIDTH = 640;
+const LEFT = 170;
+const RIGHT = 470;
 const HAND = 40;
 const GAP = RIGHT - LEFT - HAND * 2;
+
+/**
+ * The top of the home page: a headline that changes with each trade the scene
+ * plays. The page's real heading stays fixed for search engines and screen
+ * readers; the changing lines are decoration.
+ */
+export function HomeHero() {
+  const [act, setAct] = useState(0);
+
+  return (
+    <section className="shell grid items-center gap-4 pt-6 pb-8 sm:pt-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-4 lg:pt-10 lg:pb-10">
+      <h1 className="sr-only">{ACTS[0].title}</h1>
+      <div aria-hidden className="grid font-display text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] tracking-[-0.025em] text-ink-violet text-balance">
+        {ACTS.map((item, index) => (
+          <p
+            key={index === act ? `on-${index}` : index}
+            className={`col-start-1 row-start-1 max-w-[14ch] ${index === act ? "rise-in" : "invisible"}`}
+          >
+            {item.title}
+          </p>
+        ))}
+      </div>
+      <SwapScene act={act} onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className="w-full" />
+    </section>
+  );
+}
 
 /**
  * The home page's opening moment: two people walk in, one makes an offer in a
@@ -26,9 +53,8 @@ const GAP = RIGHT - LEFT - HAND * 2;
  * other's thing. Each loop plays a different trade. Pure CSS animation, paused
  * while off screen and left still for people who prefer less motion.
  */
-export function SwapScene({ className }: { className?: string }) {
+function SwapScene({ act, onLoop, className }: { act: number; onLoop: () => void; className?: string }) {
   const ref = useRef<SVGSVGElement>(null);
-  const [act, setAct] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -40,7 +66,7 @@ export function SwapScene({ className }: { className?: string }) {
   }, []);
 
   function nextAct(event: AnimationEvent<SVGSVGElement>) {
-    if (event.animationName === "scene-clock") setAct((current) => (current + 1) % ACTS.length);
+    if (event.animationName === "scene-clock") onLoop();
   }
 
   const { give, get, ask, reply } = ACTS[act];
@@ -48,7 +74,7 @@ export function SwapScene({ className }: { className?: string }) {
   return (
     <svg
       ref={ref}
-      viewBox="0 0 560 280"
+      viewBox={`0 0 ${WIDTH} 280`}
       className={`scene ${className ?? ""}`}
       data-paused={visible ? undefined : ""}
       onAnimationIteration={nextAct}
@@ -56,7 +82,7 @@ export function SwapScene({ className }: { className?: string }) {
       aria-hidden
     >
       <g data-anim="clock" />
-      <line x1="24" x2="536" y1={GROUND} y2={GROUND} stroke="var(--color-line)" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+      <line x1="24" x2={WIDTH - 24} y1={GROUND} y2={GROUND} stroke="var(--color-line)" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
 
       <g transform={`translate(${LEFT} ${GROUND})`}>
         <g data-anim="walk-a">
@@ -80,7 +106,7 @@ export function SwapScene({ className }: { className?: string }) {
         </g>
       </g>
 
-      <g transform={`translate(280 ${GROUND - 46})`}>
+      <g transform={`translate(${(LEFT + RIGHT) / 2} ${GROUND - 46})`}>
         <g data-anim="badge">
           <circle r="25" fill="var(--color-violet)" />
           <g transform="translate(-17 -17) scale(0.34)" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">

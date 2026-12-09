@@ -4,7 +4,7 @@ import { HowItWorks } from "@/components/landing/how-it-works";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { ScrollRise } from "@/components/motion/scroll-rise";
 import { ClosingActions, HeaderActions } from "@/components/landing/session-actions";
-import { SwapScene } from "@/components/landing/swap-scene";
+import { HomeHero } from "@/components/landing/swap-scene";
 import { PublicMarket } from "@/components/landing/public-market";
 
 /** Public home page: everything live on Zwyp, open to browse before signing in. */
@@ -14,12 +14,7 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        <section className="shell grid items-center gap-6 pt-8 pb-8 sm:pt-12 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pt-14 lg:pb-10">
-          <h1 className="rise-in max-w-[14ch] font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.02] tracking-[-0.025em] text-ink-violet text-balance">
-            Swap what you have for what you want.
-          </h1>
-          <SwapScene className="w-full max-w-[600px] justify-self-center lg:justify-self-end" />
-        </section>
+        <HomeHero />
 
         <section aria-label="Live listings" className="shell pb-10 lg:pb-14">
           <PublicMarket />

@@ -3,7 +3,7 @@ import { ARROW_BOTTOM, ARROW_TOP, LogoMark } from "@/components/brand/logo-mark"
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { ScrollRise } from "@/components/motion/scroll-rise";
-import { ClosingActions, HeaderActions, HeroActions } from "@/components/landing/session-actions";
+import { ClosingActions, HeaderActions } from "@/components/landing/session-actions";
 import { PublicMarket } from "@/components/landing/public-market";
 
 /** Public home page: everything live on Zwyp, open to browse before signing in. */
@@ -13,21 +13,10 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        <section className="shell pt-8 pb-8 sm:pt-12 sm:pb-10 lg:pt-14">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-            <h1 className="max-w-[14ch] font-display text-[clamp(2.6rem,6.4vw,4.9rem)] leading-[0.98] tracking-[-0.02em] text-ink-violet text-balance">
-              Swap what you have for what you want.
-            </h1>
-            <div className="flex max-w-[44ch] flex-col gap-6 lg:pb-2">
-              <p className="text-lg leading-relaxed text-muted text-pretty">
-                Zwyp connects you with people who want the things you&apos;re done with and have the things you&apos;re
-                after. Swap one thing for another, or buy it outright.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <HeroActions />
-              </div>
-            </div>
-          </div>
+        <section className="shell pt-12 pb-10 sm:pt-16 sm:pb-12 lg:pt-20">
+          <h1 className="max-w-[18ch] font-display text-[clamp(2.5rem,5.4vw,4.4rem)] leading-[1.02] tracking-[-0.025em] text-ink-violet text-balance">
+            Swap what you have for what you want.
+          </h1>
         </section>
 
         <section aria-label="Live listings" className="shell pb-20 lg:pb-28">

@@ -45,29 +45,6 @@ export function HeaderActions() {
   );
 }
 
-export function HeroActions() {
-  const member = useMemberLink();
-
-  if (member) {
-    return (
-      <Link href={member.href} className={buttonStyles("primary")}>
-        {member.label}
-      </Link>
-    );
-  }
-
-  return (
-    <>
-      <Link href="/sign-up" className={buttonStyles("primary")}>
-        Get started
-      </Link>
-      <Link href="/sign-in" className={buttonStyles("secondary")}>
-        Sign in
-      </Link>
-    </>
-  );
-}
-
 export function ClosingActions() {
   const member = useMemberLink();
 

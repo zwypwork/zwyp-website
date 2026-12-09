@@ -41,10 +41,7 @@ export function PublicMarket() {
         guest={!member}
         onOpen={member ? undefined : setAsking}
         heading={
-          <div className="flex flex-col gap-2">
-            <h2 className="font-display text-[2rem] leading-[1.05] text-ink-violet sm:text-[2.6rem]">Up for grabs right now</h2>
-            <p className="text-[15px] text-muted">Real items, listed by people on Zwyp. Search, filter, and open anything that catches your eye.</p>
-          </div>
+          <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Up for grabs right now</h2>
         }
       />
       <SignInPrompt listing={asking} onClose={() => setAsking(null)} />

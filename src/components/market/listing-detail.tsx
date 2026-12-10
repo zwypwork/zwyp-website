@@ -347,7 +347,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
   }
 
   if (listing.status === "removed") {
-    return <p className="rounded-(--radius-field) bg-line/50 px-4 py-3 text-sm text-muted">You removed this listing.</p>;
+    return <p className="rounded-(--radius-field) bg-line/50 px-4 py-3 text-sm text-muted">This listing was removed and isn&apos;t shown to anyone.</p>;
   }
 
   return (

@@ -16,10 +16,16 @@ const securityHeaders = [
  */
 const FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
-/** The sign-in helper runs in a hidden frame on our own pages, so it may be framed by this site only. */
-const authHelperHeaders = securityHeaders.map((header) =>
-  header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" } : header,
-);
+/**
+ * Headers for Firebase's sign-in helper pages. The helper runs in a hidden
+ * frame on our own pages, so it may be framed by this site only. It also opens
+ * the Google popup and then hands it to Google; an opener policy here would
+ * cut the popup off from the page that opened it, and Firebase would report
+ * the popup as closed while the person is still choosing an account.
+ */
+const authHelperHeaders = securityHeaders
+  .filter((header) => header.key !== "Cross-Origin-Opener-Policy")
+  .map((header) => (header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" } : header));
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

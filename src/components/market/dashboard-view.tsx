@@ -14,6 +14,7 @@ import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 import { SetupPrompt } from "@/components/session/setup-prompt";
+import { SwapLoop } from "@/components/landing/swap-scene";
 
 /** Signed-in home: what needs the member's attention, their items, and what's new nearby. */
 export function DashboardView() {
@@ -38,8 +39,8 @@ export function DashboardView() {
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
       <SetupPrompt className="-mb-4 sm:-mb-6" />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-        <section className="relative isolate overflow-hidden rounded-[20px] flex flex-col justify-center bg-ink-violet p-5 text-white shadow-lift sm:px-7 sm:py-6 lg:col-span-7">
+      <div className="flex flex-col gap-3">
+        <section className="relative isolate grid items-center gap-2 overflow-hidden rounded-[20px] bg-ink-violet p-5 text-white shadow-lift sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-6">
           <div
             aria-hidden
             className="bg-dots-night absolute inset-0 -z-10"
@@ -48,6 +49,7 @@ export function DashboardView() {
             aria-hidden
             className="absolute -top-24 -right-16 -z-10 size-80 rounded-full bg-spark/60 blur-3xl"
           />
+          <div>
           <p className="text-sm font-semibold text-lilac">{place ? `Swapping around ${place}` : "Welcome back"}</p>
           <h1 className="mt-1 font-display text-[2.1rem] leading-[1.05] text-balance sm:text-[2.6rem]">Hi {firstName}</h1>
           <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-white/75">
@@ -77,9 +79,11 @@ export function DashboardView() {
               Browse items near you
             </Link>
           </div>
+          </div>
+          <SwapLoop tone="dark" className="-mb-3 hidden w-full sm:block md:-my-4" />
         </section>
 
-        <ul aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:col-span-5">
+        <ul aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <li className="flex"><Count href="/deals" icon="swap" label="Waiting on you" value={waiting.length} highlight={waiting.length > 0} /></li>
           <li className="flex"><Count href="/deals" icon="chat" label="Open deals" value={open.length} /></li>
           <li className="flex"><Count href="/profile" icon="tag" label="Live listings" value={live.length} /></li>
@@ -139,12 +143,12 @@ const FIT_ROWS = {
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-12">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="skeleton h-64 rounded-[20px] lg:col-span-7" />
-        <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+    <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-8 sm:gap-10">
+      <div className="flex flex-col gap-3">
+        <div className="skeleton h-56 rounded-[20px]" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="skeleton h-30 rounded-[16px]" />
+            <div key={index} className="skeleton h-20 rounded-[14px]" />
           ))}
         </div>
       </div>
@@ -185,7 +189,7 @@ function Count({
   return (
     <Link
       href={href}
-      className="group surface relative flex w-full items-center gap-3 rounded-[14px] px-4 py-3.5 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
+      className="group surface relative flex w-full items-center justify-center gap-3 rounded-[14px] px-4 py-3.5 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
     >
       <span
           className={clsx(
@@ -195,7 +199,7 @@ function Count({
         >
           <Icon name={icon} className="size-5" />
       </span>
-      <span className="flex min-w-0 flex-col gap-1">
+      <span className="flex min-w-0 flex-col items-center gap-1 text-center">
         <span className="font-display text-[1.75rem] leading-none tabular-nums text-ink-violet">{value}</span>
         <span className="truncate text-[13px] text-muted">{label}</span>
       </span>

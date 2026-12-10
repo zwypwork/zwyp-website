@@ -53,7 +53,23 @@ export function HomeHero() {
  * other's thing. Each loop plays a different trade. Pure CSS animation, paused
  * while off screen and left still for people who prefer less motion.
  */
-function SwapScene({ act, onLoop, className }: { act: number; onLoop: () => void; className?: string }) {
+/** The scene on its own, cycling through every trade. For places without the changing headline. */
+export function SwapLoop({ className, tone }: { className?: string; tone?: "light" | "dark" }) {
+  const [act, setAct] = useState(0);
+  return <SwapScene act={act} tone={tone} onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className={className} />;
+}
+
+function SwapScene({
+  act,
+  onLoop,
+  className,
+  tone = "light",
+}: {
+  act: number;
+  onLoop: () => void;
+  className?: string;
+  tone?: "light" | "dark";
+}) {
   const ref = useRef<SVGSVGElement>(null);
   const [visible, setVisible] = useState(true);
 
@@ -82,7 +98,7 @@ function SwapScene({ act, onLoop, className }: { act: number; onLoop: () => void
       aria-hidden
     >
       <g data-anim="clock" />
-      <line x1="24" x2={WIDTH - 24} y1={GROUND} y2={GROUND} stroke="var(--color-line)" strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+      <line x1="24" x2={WIDTH - 24} y1={GROUND} y2={GROUND} stroke={tone === "dark" ? "rgba(255,255,255,0.28)" : "var(--color-line)"} strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
 
       <g transform={`translate(${LEFT} ${GROUND})`}>
         <g data-anim="walk-a">

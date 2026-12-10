@@ -6,6 +6,7 @@ import {
   OAuthProvider,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  getRedirectResult,
   signInWithPopup,
   signInWithRedirect,
   signOut as firebaseSignOut,
@@ -58,20 +59,73 @@ export async function signInWithEmail(email: string, password: string) {
   return credential.user;
 }
 
-/** Opens the provider popup, falling back to a full-page redirect if popups are blocked. */
+/**
+ * The full-page redirect only works when Firebase's sign-in pages are served
+ * from this site's own address. Browsers now keep a site's storage apart from
+ * other sites, so a redirect through the project's firebaseapp.com address
+ * comes back signed out.
+ */
+function redirectWorks() {
+  const { auth } = firebase();
+  return typeof window !== "undefined" && auth.config.authDomain === window.location.host;
+}
+
+/** Zwyp opened from the home screen on an iPhone or iPad, where popups open outside the app. */
+function iosHomeScreenApp() {
+  return typeof navigator !== "undefined" && "standalone" in navigator && (navigator as { standalone?: boolean }).standalone === true;
+}
+
+/**
+ * Opens the provider popup. Where a popup can't work (blocked, or the home
+ * screen app on iOS) it uses a full-page redirect, but only when that redirect
+ * can actually finish; otherwise it explains what to do.
+ */
 export async function signInWithSocial(kind: SocialProvider) {
   const { auth } = firebase();
   const provider = providerFor(kind);
+  if (iosHomeScreenApp() && redirectWorks()) {
+    await signInWithRedirect(auth, provider);
+    return null;
+  }
   try {
     const credential = await signInWithPopup(auth, provider);
     return credential.user;
   } catch (error) {
-    if (error instanceof FirebaseError && error.code === "auth/popup-blocked") {
+    if (error instanceof FirebaseError && error.code === "auth/popup-blocked" && redirectWorks()) {
       await signInWithRedirect(auth, provider);
       return null;
     }
     throw error;
   }
+}
+
+/** Surfaces an error from a redirect sign-in that came back to this page. */
+export async function finishRedirectSignIn() {
+  const { auth } = firebase();
+  await getRedirectResult(auth);
+}
+
+/**
+ * Apps that open links in their own browser (Instagram, Facebook, LinkedIn,
+ * Snapchat, TikTok, Line and others). Google refuses to sign in there.
+ */
+export function inAppBrowserName(): string | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent;
+  const apps: [RegExp, string][] = [
+    [/Instagram/i, "Instagram"],
+    [/FBAN|FBAV|FB_IAB|FBIOS/i, "Facebook"],
+    [/LinkedInApp/i, "LinkedIn"],
+    [/Snapchat/i, "Snapchat"],
+    [/musical_ly|BytedanceWebview|TikTok/i, "TikTok"],
+    [/\bLine\//i, "Line"],
+    [/Twitter/i, "X"],
+    [/Pinterest/i, "Pinterest"],
+  ];
+  for (const [pattern, name] of apps) if (pattern.test(ua)) return name;
+  // Android WebViews mark themselves with "; wv)".
+  if (/Android.*; wv\)/i.test(ua)) return "this app";
+  return null;
 }
 
 export async function sendPasswordReset(email: string) {
@@ -84,12 +138,9 @@ export async function signOut() {
   await firebaseSignOut(auth);
 }
 
-/** Errors the user caused by closing a popup; these should not show a message. */
+/** A second click while a popup was already open; nothing to tell the user. */
 export function isCancelledSignIn(error: unknown) {
-  return (
-    error instanceof FirebaseError &&
-    ["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"].includes(error.code)
-  );
+  return error instanceof FirebaseError && ["auth/cancelled-popup-request"].includes(error.code);
 }
 
 const AUTH_MESSAGES: Record<string, string> = {
@@ -105,7 +156,13 @@ const AUTH_MESSAGES: Record<string, string> = {
     "This email is linked to another sign-in method. Use the one you signed up with.",
   "auth/operation-not-allowed": "This sign-in method isn't available right now. Try another one.",
   "auth/user-disabled": "This account has been suspended. Contact support if you think that's a mistake.",
-  "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+  "auth/popup-blocked":
+    "Your browser blocked the Google window. Allow pop-ups for zwyp.in and try again, or sign in with email.",
+  "auth/popup-closed-by-user": "The Google window closed before sign-in finished. Try again.",
+  "auth/user-cancelled": "Sign-in was cancelled. Try again when you're ready.",
+  "auth/web-storage-unsupported":
+    "Your browser is blocking the storage sign-in needs. Turn off private mode or allow site data for zwyp.in.",
+  "auth/internal-error": "Google sign-in didn't finish. Try again, or sign in with email.",
   "auth/unauthorized-domain": "Sign-in isn't allowed from this address yet.",
 };
 

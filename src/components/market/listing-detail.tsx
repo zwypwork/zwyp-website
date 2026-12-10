@@ -12,7 +12,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { categoryLabel } from "@/lib/data/categories";
 import { sizedPhoto } from "@/lib/media/photos";
 import { formatLocation } from "@/lib/data/locations";
-import { effectiveStatus, findMyOpenDeal } from "@/lib/firebase/deals";
+import { effectiveStatus, findMyOpenDeal, openOffersFor, removeListingAndCloseOffers } from "@/lib/firebase/deals";
 import { setListingStatus } from "@/lib/firebase/listings";
 import { conditionLabel, dealStatusLabel, formatPrice, LISTING_STATUS_LABEL, timeAgo } from "@/lib/market/format";
 import { useBlocked, useDeals } from "@/stores/market-store";
@@ -318,19 +318,25 @@ function VisitorPanel({ listing }: { listing: Listing }) {
 function OwnerPanel({ listing }: { listing: Listing }) {
   const router = useRouter();
   const deals = useDeals();
+  const profile = useProfile();
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const related = (deals ?? []).filter((deal) => deal.listingIds.includes(listing.id) || deal.listing.id === listing.id);
   const editable = ["draft", "active", "paused"].includes(listing.status);
+  const openOffers = openOffersFor(listing.id, deals ?? []);
 
   async function change(status: "active" | "paused" | "removed") {
     setBusy(status);
     setError(null);
     try {
-      await setListingStatus(listing.id, status);
-      if (status === "removed") router.push("/profile");
+      if (status === "removed" && profile) {
+        await removeListingAndCloseOffers(listing, deals ?? [], profile);
+        router.push("/profile");
+      } else {
+        await setListingStatus(listing.id, status);
+      }
     } catch (cause) {
       console.error("Status change failed", cause);
       setError("That didn't save. Try again.");
@@ -368,6 +374,11 @@ function OwnerPanel({ listing }: { listing: Listing }) {
         )}
       </div>
       {listing.status === "paused" && <p className="text-sm text-muted">Paused listings are hidden from the feed.</p>}
+      {listing.status === "reserved" && (
+        <p className="text-sm text-muted">
+          This item is reserved in a deal. To delete it, cancel the deal first; the other person&apos;s item goes back on Browse.
+        </p>
+      )}
       {error && <p className="text-sm text-danger">{error}</p>}
 
       <section aria-labelledby="deals-heading" className="flex flex-col gap-3">
@@ -408,6 +419,14 @@ function OwnerPanel({ listing }: { listing: Listing }) {
         <p className="text-[15px] leading-relaxed text-ink/85">
           It disappears from the feed and your profile. Offers you&apos;ve already answered stay in your deals.
         </p>
+        {openOffers.length > 0 && (
+          <p className="text-[15px] leading-relaxed text-ink/85">
+            {openOffers.length === 1
+              ? "1 open offer involves this item. It will be closed and the other person told."
+              : `${openOffers.length} open offers involve this item. They will be closed and the other people told.`}{" "}
+            Their items stay listed.
+          </p>
+        )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={() => setConfirmRemove(false)}>
             Keep it

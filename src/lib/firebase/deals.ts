@@ -219,6 +219,48 @@ export async function cancelDeal(deal: Deal, me: UserProfile) {
   });
 }
 
+// ---------------------------------------------------------- deleting items
+
+/** Open offers (not yet accepted, not expired) that involve this item. */
+export function openOffersFor(listingId: string, deals: Deal[], now = Date.now()) {
+  return deals.filter((deal) => {
+    const status = effectiveStatus(deal, now);
+    if (status !== "pending" && status !== "countered") return false;
+    return deal.listingIds.includes(listingId) || deal.listing.id === listingId || deal.counter?.listing.id === listingId;
+  });
+}
+
+/**
+ * Deletes a listing and, in the same write, closes every open offer that
+ * involves it, then tells the other person. Their own items were never
+ * reserved by an open offer, so they stay on Browse.
+ */
+export async function removeListingAndCloseOffers(listing: Listing, deals: Deal[], me: UserProfile) {
+  const offers = openOffersFor(listing.id, deals);
+  const batch = writeBatch(firebase().db);
+  for (const deal of offers) {
+    batch.update(dealRef(deal.id), { status: "cancelled", cancelledBy: me.uid, updatedAt: serverTimestamp() });
+  }
+  batch.update(listingRef(listing.id), { status: "removed", updatedAt: serverTimestamp() });
+  await batch.commit();
+
+  await Promise.all(
+    offers.map((deal) => {
+      const other = otherParty(deal, me.uid);
+      return notify(other.uid, me.uid, {
+        type: "deal_cancelled",
+        title: `${me.displayName} deleted ${listing.title}`,
+        body:
+          deal.ownerId === me.uid
+            ? `Your offer for ${listing.title} was closed because they deleted it. Your items are still listed.`
+            : `Their item ${listing.title} was deleted, so the offer was closed. Your ${deal.listing.title} is still listed.`,
+        link: dealLink(deal.id),
+      });
+    }),
+  );
+  return offers.length;
+}
+
 // ------------------------------------------------------------ reservations
 
 /** The only deal states that should keep an item off Browse. */

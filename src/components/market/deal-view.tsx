@@ -341,7 +341,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
       declined: iOwn ? "You declined this." : `${other.displayName} declined. Your item is still listed.`,
       expired: "No reply in 48 hours, so this expired. Both items stay listed.",
       cancelled:
-        deal.cancelledBy === me.uid ? "You called this off. The items are back in the feed." : `${other.displayName} called this off. The items are back in the feed.`,
+        deal.cancelledBy === me.uid ? "You called this off." : `${other.displayName} called this off. Your items are back on Browse.`,
     };
     panel = <Step title={dealStatusLabel(status, deal.kind)} body={messages[status] ?? ""} />;
   }

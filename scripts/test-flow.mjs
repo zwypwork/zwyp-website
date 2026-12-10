@@ -339,6 +339,50 @@ await expectOk("Meera, the other person in the deal, can release it too", () =>
   updateDoc(doc(meera.db, "listings", fan2), { status: "active", dealId: null, updatedAt: serverTimestamp() }),
 );
 
+console.log("Deleting an item that has an open offer");
+let vase, rug, openId, openId2;
+await expectOk("Kabir lists a vase and Meera lists a rug", async () => {
+  vase = await listing(kabir, "Vase", "swap");
+  rug = await listing(meera, "Rug", "swap");
+});
+await expectOk("Meera offers her rug for the vase", async () => {
+  openId = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "swap", snap(vase, "Vase"), snap(rug, "Rug")))).id;
+});
+await expectOk("Kabir deletes the vase, closing the offer in the same write", async () => {
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", openId), { status: "cancelled", cancelledBy: kabir.uid, updatedAt: serverTimestamp() });
+  batch.update(doc(kabir.db, "listings", vase), { status: "removed", updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+{
+  const rugStatus = (await getDoc(doc(meera.db, "listings", rug)).then((d) => d.data().status));
+  console.log(`  ${rugStatus === "active" ? "ok   " : "FAIL "} Meera's rug is still on Browse`);
+  if (rugStatus !== "active") failures += 1;
+}
+await expectDenied("Aarav, who isn't in the deal, can't close it", async () => {
+  const pot = await listing(kabir, "Pot", "swap");
+  openId2 = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "swap", snap(pot, "Pot"), snap(rug, "Rug")))).id;
+  await updateDoc(doc(aarav.db, "deals", openId2), { status: "cancelled", cancelledBy: aarav.uid, updatedAt: serverTimestamp() });
+});
+await expectOk("Meera deletes her rug, closing her own offer", async () => {
+  const batch = writeBatch(meera.db);
+  batch.update(doc(meera.db, "deals", openId2), { status: "cancelled", cancelledBy: meera.uid, updatedAt: serverTimestamp() });
+  batch.update(doc(meera.db, "listings", rug), { status: "removed", updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+let clock;
+await expectOk("Kabir lists a clock and accepts Meera's request to buy it", async () => {
+  clock = await listing(kabir, "Clock", "sell");
+  const id = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(clock, "Clock", 5000), null, 5000))).id;
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", id), { status: "accepted", updatedAt: serverTimestamp() });
+  batch.update(doc(kabir.db, "listings", clock), { status: "reserved", dealId: id, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectDenied("Kabir can't delete the clock while it's reserved", () =>
+  updateDoc(doc(kabir.db, "listings", clock), { status: "removed", updatedAt: serverTimestamp() }),
+);
+
 console.log("Visitors who haven't signed in");
 {
   const app = initializeApp(config, "visitor");

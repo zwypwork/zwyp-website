@@ -226,7 +226,9 @@ service cloud.firestore {
       let to = after.status;
       return (from == 'pending' && to in ['accepted', 'declined', 'countered'] && me == before.ownerId)
         || (from == 'countered' && to in ['accepted', 'declined'] && me == before.requesterId)
-        || (from in ['pending', 'countered'] && to == 'cancelled' && me == before.requesterId)
+        // Either side may close an open offer: the requester withdraws it, or
+        // the owner deletes an item it involves.
+        || (from in ['pending', 'countered'] && to == 'cancelled')
         || (from in ['pending', 'countered'] && to == 'expired' && request.time > before.expiresAt)
         || (from == 'accepted' && to in ['accepted', 'cancelled'])
         || (from == 'accepted' && to == 'completed' && after.doneBy.hasAll(before.participants))

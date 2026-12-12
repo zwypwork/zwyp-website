@@ -35,6 +35,8 @@ export function DashboardView() {
   const unread = notifications?.filter((item) => !item.read).length ?? 0;
   const firstName = profile.displayName.split(" ")[0];
   const place = profile.location?.areaName ?? profile.location?.cityName;
+  // New members (profile under a day old, or no profile date yet) get a first welcome, not "back".
+  const isNew = !profile.createdAt || now - profile.createdAt.getTime() < 24 * 60 * 60 * 1000;
 
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
@@ -50,7 +52,7 @@ export function DashboardView() {
             className="absolute -top-24 -right-16 -z-10 size-80 rounded-full bg-spark/60 blur-3xl"
           />
           <div>
-          <p className="text-sm font-semibold text-lilac">{place ? `Swapping around ${place}` : "Welcome back"}</p>
+          <p className="text-sm font-semibold text-lilac">{place ? `Swapping around ${place}` : isNew ? "Welcome to Zwyp" : "Welcome back"}</p>
           <h1 className="mt-1 font-display text-[2.1rem] leading-[1.05] text-balance sm:text-[2.6rem]">Hi {firstName}</h1>
           <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-white/75">
             {waiting.length > 0

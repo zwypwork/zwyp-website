@@ -141,7 +141,8 @@ function SwapForm({ listing }: { listing: Listing }) {
     );
   }
 
-  const offered = options.find((item) => item.id === chosen) ?? null;
+  // With a single live item there is nothing to choose, so it starts selected.
+  const offered = options.find((item) => item.id === chosen) ?? (options.length === 1 ? options[0] : null);
 
   return (
     <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
@@ -149,12 +150,12 @@ function SwapForm({ listing }: { listing: Listing }) {
         <legend className="mb-2 text-sm font-medium text-ink">What will you give?</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {options.map((item) => {
-            const selected = item.id === chosen;
+            const selected = item.id === offered?.id;
             return (
               <label
                 key={item.id}
                 className={clsx(
-                  "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset transition-shadow",
+                  "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet",
                   selected ? "ring-2 ring-violet" : "ring-1 ring-line hover:ring-lilac",
                 )}
               >

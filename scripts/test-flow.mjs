@@ -383,6 +383,51 @@ await expectDenied("Kabir can't delete the clock while it's reserved", () =>
   updateDoc(doc(kabir.db, "listings", clock), { status: "removed", updatedAt: serverTimestamp() }),
 );
 
+console.log("Who can read drafts, paused and removed items");
+let draftId, pausedId;
+await expectOk("Kabir saves a draft and pauses a listing", async () => {
+  draftId = await listing(kabir, "Draft drum", "swap", { status: "draft" });
+  pausedId = await listing(kabir, "Paused amp", "swap");
+  await updateDoc(doc(kabir.db, "listings", pausedId), { status: "paused", updatedAt: serverTimestamp() });
+});
+await expectOk("Kabir can read his own draft", () => getDoc(doc(kabir.db, "listings", draftId)));
+await expectDenied("Meera can't read Kabir's draft", () => getDoc(doc(meera.db, "listings", draftId)));
+await expectDenied("Meera can't read Kabir's paused item", () => getDoc(doc(meera.db, "listings", pausedId)));
+await expectDenied("Meera can't read Kabir's removed vase", () => getDoc(doc(meera.db, "listings", vase)));
+await expectOk("Meera can still read a swapped item from a past deal", () => getDoc(doc(meera.db, "listings", cycle)));
+await expectDenied("Meera can't list every Kabir listing", () => getDocs(query(collection(meera.db, "listings"), where("ownerId", "==", kabir.uid))));
+await expectOk("Meera can list the Kabir listings others may see", async () => {
+  const snap = await getDocs(
+    query(collection(meera.db, "listings"), where("ownerId", "==", kabir.uid), where("status", "in", ["active", "reserved", "swapped", "sold"])),
+  );
+  if (snap.docs.some((d) => ["draft", "paused", "removed"].includes(d.data().status))) throw new Error("private item returned");
+});
+await expectOk("Kabir can list all his own listings", () => getDocs(query(collection(kabir.db, "listings"), where("ownerId", "==", kabir.uid))));
+
+console.log("Competing offers on an accepted item");
+let shelf, mug, plate, winId, loseId;
+await expectOk("Kabir lists a shelf; Meera and Aarav each offer for it", async () => {
+  shelf = await listing(kabir, "Shelf", "swap");
+  mug = await listing(meera, "Mug", "swap");
+  plate = await listing(aarav, "Plate", "swap");
+  winId = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "swap", snap(shelf, "Shelf"), snap(mug, "Mug")))).id;
+  loseId = (await addDoc(collection(aarav.db, "deals"), newDeal(aarav, kabir, "swap", snap(shelf, "Shelf"), snap(plate, "Plate")))).id;
+});
+await expectOk("Kabir accepts Meera's offer", async () => {
+  const batch = writeBatch(kabir.db);
+  batch.update(doc(kabir.db, "deals", winId), { status: "accepted", updatedAt: serverTimestamp() });
+  for (const id of [shelf, mug]) batch.update(doc(kabir.db, "listings", id), { status: "reserved", dealId: winId, updatedAt: serverTimestamp() });
+  await batch.commit();
+});
+await expectOk("Kabir closes Aarav's competing offer", () =>
+  updateDoc(doc(kabir.db, "deals", loseId), { status: "cancelled", cancelledBy: kabir.uid, updatedAt: serverTimestamp() }),
+);
+{
+  const plateStatus = (await getDoc(doc(aarav.db, "listings", plate))).data().status;
+  console.log(`  ${plateStatus === "active" ? "ok   " : "FAIL "} Aarav's plate is still on Browse`);
+  if (plateStatus !== "active") failures += 1;
+}
+
 console.log("Visitors who haven't signed in");
 {
   const app = initializeApp(config, "visitor");

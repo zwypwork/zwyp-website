@@ -126,7 +126,26 @@ export function subscribeActiveListings(onChange: (listings: Listing[]) => void,
   );
 }
 
-/** All of one member's listings, newest first. */
+/** Listing states anyone signed in may see on another member's profile. */
+const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "swapped", "sold"];
+
+/**
+ * Another member's listings that others may see, newest first. Their drafts,
+ * paused and removed items are private (the rules refuse them).
+ */
+export function subscribePublicMemberListings(
+  uid: string,
+  onChange: (listings: Listing[]) => void,
+  onError: (error: Error) => void,
+) {
+  return onSnapshot(
+    query(listingsCol(), where("ownerId", "==", uid), where("status", "in", PUBLIC_STATUSES), orderBy("createdAt", "desc")),
+    (snapshot) => onChange(snapshot.docs.map((item) => toListing(item.id, item.data()))),
+    onError,
+  );
+}
+
+/** All of the signed-in member's own listings, newest first. */
 export function subscribeMemberListings(
   uid: string,
   onChange: (listings: Listing[]) => void,

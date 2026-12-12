@@ -172,8 +172,13 @@ service cloud.firestore {
 
     match /listings/{listingId} {
       // Live items are public so visitors can browse before signing in.
-      // Everything else (drafts, reserved, sold) is for signed-in members.
-      allow read: if signedIn() || resource.data.status == 'active';
+      // Reserved and finished items are for signed-in members, so past deals
+      // still show them. Drafts, paused and removed items are the owner's
+      // alone (and admins').
+      allow read: if resource.data.status == 'active'
+        || (signedIn() && resource.data.status in ['reserved', 'swapped', 'sold'])
+        || isOwner(resource.data.ownerId)
+        || isAdmin();
 
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid

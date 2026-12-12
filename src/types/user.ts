@@ -14,6 +14,7 @@ export type UserWants = {
   keywords: string[];
 };
 
+/** Always 0: nothing updates it yet. Work counts out from listings and ratings instead. */
 export type UserStats = {
   itemsListed: number;
   swapsCompleted: number;

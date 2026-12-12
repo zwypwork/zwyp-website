@@ -23,7 +23,7 @@ Readable by any signed-in member; writable by the owner only.
 | `bio` | string \| null | Up to 160 characters. |
 | `location` | map \| null | See **Location** below. `null` until onboarding sets it. |
 | `wants` | map | What the member is looking for. See **Wants**. |
-| `stats` | map | `{ itemsListed: number, swapsCompleted: number }`. Starts at 0; only trusted backend code may change it. |
+| `stats` | map | `{ itemsListed: number, swapsCompleted: number }`. Written as 0 on creation and **never updated** (there is no backend yet, and clients can't change it). Don't display it: work the numbers out from the member's listings and ratings, as the website does. |
 | `onboarding` | map | `{ completed: boolean, completedAt: timestamp \| null }`. |
 | `createdAt` | timestamp | Set once on creation. |
 | `updatedAt` | timestamp | Set on every write. |
@@ -79,7 +79,7 @@ Readable and writable by the owner only. Never shown to other members.
 
 ### `listings/{id}`: things members offer
 
-Live (`active`) listings are readable by anyone, so visitors can browse before signing in; other statuses by signed-in members only. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. An owner can put a `reserved` item back to `active` if its deal no longer holds it (cancelled, declined, expired or missing). Listings are never deleted, so past deals still read correctly.
+Live (`active`) listings are readable by anyone, so visitors can browse before signing in. `reserved`, `swapped` and `sold` are readable by signed-in members (past deals show them). `draft`, `paused` and `removed` are readable by the owner and admins only, so a query for another member's listings must filter on `status in [active, reserved, swapped, sold]`. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. An owner can put a `reserved` item back to `active` if its deal no longer holds it (cancelled, declined, expired or missing). Listings are never deleted, so past deals still read correctly.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -107,9 +107,11 @@ One collection holds both kinds, which share a lifecycle. Only the two participa
 pending ──owner──▶ accepted ──both mark done──▶ completed
    │  └─owner──▶ countered ──requester──▶ accepted / declined
    ├─owner──▶ declined
-   ├─requester──▶ cancelled        accepted ──either──▶ cancelled (listings go back to active)
+   ├─either──▶ cancelled          accepted ──either──▶ cancelled (listings go back to active)
    └─after 48 h──▶ expired
 ```
+
+When an offer is accepted, other open offers involving the same items can never go through. The member who accepts closes the ones they're part of (status `cancelled`, an alert to the other person), and each member's client closes its own remaining ones on next load. An owner deleting an item closes its open offers the same way. Paused items keep their offers.
 
 | Field | Type | Notes |
 | --- | --- | --- |

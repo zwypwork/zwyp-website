@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { subscribeDeal, subscribeMessages } from "@/lib/firebase/deals";
-import { subscribeListing, subscribeMemberListings } from "@/lib/firebase/listings";
+import { subscribeListing, subscribePublicMemberListings } from "@/lib/firebase/listings";
 import { subscribeRatingsFor } from "@/lib/firebase/ratings";
 import { subscribeToProfile } from "@/lib/firebase/users";
 import type { ChatMessage, Deal, Listing, Rating } from "@/types/market";
@@ -42,27 +42,51 @@ export const useDeal = (id: string | null) => useLive<Deal | null>(id, subscribe
 export const useMemberProfile = (uid: string | null) =>
   useLive<UserProfile | null>(uid, (key, onChange, onError) => subscribeToProfile(key, onChange, onError), null);
 
-export const useMemberListings = (uid: string | null) => useLive<Listing[]>(uid, subscribeMemberListings, []);
+/** Another member's listings that others may see (not their drafts, paused or removed items). */
+export const useMemberListings = (uid: string | null) => useLive<Listing[]>(uid, subscribePublicMemberListings, []);
 
 export const useRatings = (uid: string | null) => useLive<Rating[]>(uid, subscribeRatingsFor, []);
 
 export const useMessages = (dealId: string | null) => useLive<ChatMessage[]>(dealId, subscribeMessages, []);
 
-/**
- * Current time, refreshed every minute, for countdowns and expiry checks.
- * Starts at 0 so prerendering never reads the clock; the browser fills it in
- * straight away.
+/*
+ * One shared clock for countdowns and expiry checks. The browser reads the
+ * real time as soon as a screen asks for it, so a countdown never starts from
+ * zero; prerendering gets 0 and never reads the clock. Ticks once a minute
+ * while any screen is listening.
  */
-export function useNow(intervalMs = 60_000) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const first = setTimeout(tick, 0);
-    const timer = setInterval(tick, intervalMs);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [intervalMs]);
-  return now;
+const TICK_MS = 60_000;
+let clockNow = 0;
+let clockTimer: ReturnType<typeof setInterval> | null = null;
+const clockListeners = new Set<() => void>();
+
+function subscribeClock(onChange: () => void) {
+  clockListeners.add(onChange);
+  if (!clockTimer) {
+    clockTimer = setInterval(() => {
+      clockNow = Date.now();
+      clockListeners.forEach((listener) => listener());
+    }, TICK_MS);
+  }
+  return () => {
+    clockListeners.delete(onChange);
+    if (clockListeners.size === 0 && clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+  };
+}
+
+function readClock() {
+  // Refresh when stale, so a screen opened long after the last tick is still right.
+  const actual = Date.now();
+  if (actual - clockNow >= TICK_MS) clockNow = actual;
+  return clockNow;
+}
+
+const serverClock = () => 0;
+
+/** Current time to the minute, for countdowns and expiry checks. */
+export function useNow() {
+  return useSyncExternalStore(subscribeClock, readClock, serverClock);
 }

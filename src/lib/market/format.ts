@@ -84,7 +84,8 @@ export function shortAgo(date: Date | null, now = Date.now()) {
 
 /** Hours and minutes left, e.g. "31 h left". */
 export function timeLeft(date: Date | null, now = Date.now()) {
-  if (!date) return null;
+  // 0 means the clock hasn't been read yet (prerendering); show nothing rather than a wrong figure.
+  if (!date || now <= 0) return null;
   const minutes = Math.round((date.getTime() - now) / 60000);
   if (minutes <= 0) return "Expired";
   if (minutes < 60) return `${minutes} min left`;

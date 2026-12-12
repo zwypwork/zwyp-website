@@ -20,6 +20,7 @@ import {
 } from "@/lib/firebase/deals";
 import { submitRating } from "@/lib/firebase/ratings";
 import { dealStatusLabel, formatPrice, timeAgo, timeLeft } from "@/lib/market/format";
+import { useDeals } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Deal, Listing, ListingSnapshot } from "@/types/market";
 import type { UserProfile } from "@/types/user";
@@ -180,6 +181,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   const [countering, setCountering] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const myDeals = useDeals();
   const now = useNow();
 
   const status = effectiveStatus(deal, now);
@@ -203,7 +205,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   const accept = () =>
     run(
       "accept",
-      () => acceptDeal(deal, me),
+      () => acceptDeal(deal, me, myDeals ?? []),
       "It couldn't be accepted. One of the items may already be reserved in another deal.",
     );
   const decline = () => run("decline", () => declineDeal(deal, me), "That didn't go through. Try again.");

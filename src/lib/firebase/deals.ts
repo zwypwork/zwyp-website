@@ -147,8 +147,12 @@ export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
 
 // --------------------------------------------------------------- answering
 
-/** Accepts a pending deal (owner) or a counter (requester), reserving every listing in it. */
-export async function acceptDeal(deal: Deal, me: UserProfile) {
+/**
+ * Accepts a pending deal (owner) or a counter (requester), reserving every
+ * listing in it. Other open offers on those items can no longer go through,
+ * so the ones this member is part of are closed and the other person told.
+ */
+export async function acceptDeal(deal: Deal, me: UserProfile, myDeals: Deal[] = []) {
   const batch = writeBatch(firebase().db);
   const takingCounter = deal.status === "countered" && deal.counter;
   const listingIds = takingCounter ? [deal.listing.id, deal.counter!.listing.id] : deal.listingIds;
@@ -170,6 +174,10 @@ export async function acceptDeal(deal: Deal, me: UserProfile) {
     body: `${deal.listing.title} is reserved for you. Agree a time to meet.`,
     link: dealLink(deal.id),
   });
+
+  const reserved = new Set(listingIds);
+  const competing = myDeals.filter((other) => other.id !== deal.id && offerItems(other).some((id) => reserved.has(id)));
+  await closeOffers(competing, me, "went to another deal");
 }
 
 export async function declineDeal(deal: Deal, me: UserProfile) {
@@ -217,6 +225,64 @@ export async function cancelDeal(deal: Deal, me: UserProfile) {
     body: `The deal for ${deal.listing.title} was cancelled.`,
     link: dealLink(deal.id),
   });
+}
+
+// ---------------------------------------------------------- closing offers
+
+/** Every listing an offer involves, the counter's item included. */
+function offerItems(deal: Deal) {
+  return [...new Set([deal.listing.id, ...deal.listingIds, ...(deal.counter ? [deal.counter.listing.id] : [])])];
+}
+
+function isOpenOffer(deal: Deal, now = Date.now()) {
+  const status = effectiveStatus(deal, now);
+  return status === "pending" || status === "countered";
+}
+
+/**
+ * Closes open offers that can no longer go through and tells the other person.
+ * `why` finishes "Your offer was closed because an item in it …".
+ */
+async function closeOffers(deals: Deal[], me: UserProfile, why: string) {
+  for (const deal of deals.filter((d) => isOpenOffer(d))) {
+    try {
+      await updateDoc(dealRef(deal.id), { status: "cancelled", cancelledBy: me.uid, updatedAt: serverTimestamp() });
+    } catch (error) {
+      // Already answered, expired or closed by the other side: nothing to do.
+      console.warn("Offer not closed", deal.id, error);
+      continue;
+    }
+    const other = otherParty(deal, me.uid);
+    await notify(other.uid, me.uid, {
+      type: "deal_cancelled",
+      title: `Offer for ${deal.listing.title} closed`,
+      body: `An item in it ${why}, so it can't go through. Your items are still listed.`,
+      link: dealLink(deal.id),
+    });
+  }
+}
+
+/** Item states an open offer can wait on. Paused items keep their offers until resumed. */
+const OFFER_CAN_WAIT = ["active", "paused"];
+
+/**
+ * Closes this member's open offers that involve one of their own items that
+ * is no longer available (in another deal, swapped, sold or removed). Covers
+ * an accept that happened on the other person's side.
+ */
+export async function closeStuckOffers(myDeals: Deal[], myListings: Listing[], me: UserProfile) {
+  const unavailable = new Map(
+    myListings.filter((item) => !OFFER_CAN_WAIT.includes(item.status)).map((item) => [item.id, item]),
+  );
+  const stuck = myDeals.filter(
+    (deal) =>
+      isOpenOffer(deal) &&
+      offerItems(deal).some((id) => {
+        const item = unavailable.get(id);
+        return item && item.dealId !== deal.id;
+      }),
+  );
+  await closeOffers(stuck, me, "is no longer available");
 }
 
 // ---------------------------------------------------------- deleting items

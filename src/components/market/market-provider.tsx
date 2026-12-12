@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { checkIsAdmin } from "@/lib/firebase/admin";
-import { releaseCancelledDealItems, releaseStaleReservations, subscribeMemberDeals } from "@/lib/firebase/deals";
+import { closeStuckOffers, releaseCancelledDealItems, releaseStaleReservations, subscribeMemberDeals } from "@/lib/firebase/deals";
 import { subscribeActiveListings, subscribeMemberListings } from "@/lib/firebase/listings";
 import { subscribeNotifications } from "@/lib/firebase/notifications";
 import { subscribeBlocks } from "@/lib/firebase/safety";
@@ -71,4 +71,15 @@ function useReservationRepair(uid: string | undefined) {
     fresh.forEach((deal) => checked.current.add(`d:${deal.id}`));
     if (fresh.length) releaseCancelledDealItems(fresh, uid);
   }, [uid, deals]);
+
+  // Open offers on this member's items that went elsewhere; checked when either list changes.
+  const profile = useProfile();
+  const closing = useRef(false);
+  useEffect(() => {
+    if (!uid || !deals || !myListings || !profile || closing.current) return;
+    closing.current = true;
+    closeStuckOffers(deals, myListings, profile).finally(() => {
+      closing.current = false;
+    });
+  }, [uid, deals, myListings, profile]);
 }

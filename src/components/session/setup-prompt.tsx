@@ -19,7 +19,7 @@ export function SetupPrompt({ className }: { className?: string }) {
         <Icon name="user" className="size-5" />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
-        <p className="font-semibold text-ink">Finish your profile to swap, buy or list</p>
+        <p className="font-semibold text-ink">Finish your profile to list or respond to items</p>
         <p className="text-sm text-muted">
           Add where you are and what you&apos;re after, so people nearby know who they&apos;re dealing with. It takes
           about a minute.

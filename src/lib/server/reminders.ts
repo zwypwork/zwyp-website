@@ -31,7 +31,7 @@ async function offersEnding(now: number) {
       return alertOnce(to, `ending_${doc.id}_${deal.expiresAt.seconds}`, from, {
         type: "offer_expiring",
         title: `${nameOf(deal, from)} is waiting for your answer`,
-        body: `The offer for ${deal.listing.title} closes in less than a day.`,
+        body: `Their ${deal.kind === "swap" ? "offer" : "request"} for ${deal.listing.title} closes in less than a day.`,
         link: `/deals/${doc.id}`,
       });
     }),
@@ -56,8 +56,8 @@ async function dealsWaiting(now: number) {
             type: "meet_reminder",
             title: otherDone ? `${nameOf(deal, other)} says it's done` : `Have you met ${nameOf(deal, other)} yet?`,
             body: otherDone
-              ? `Mark ${deal.listing.title} as done too, so the deal can finish.`
-              : `Mark ${deal.listing.title} as done if you have, or message them to agree a time.`,
+              ? `Confirm it for ${deal.listing.title} too, so the deal can finish.`
+              : `Confirm the ${deal.listing.title} deal if you have, or message them to agree a time.`,
             link: `/deals/${doc.id}`,
           });
         });

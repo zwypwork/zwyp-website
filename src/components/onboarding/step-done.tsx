@@ -15,7 +15,7 @@ export function StepDone() {
   const reduceMotion = useReducedMotion();
   const firstName = profile?.displayName.split(" ")[0];
 
-  // Members sent here by a swap, buy or listing go straight back to it.
+  // Members sent here by a listing or a response go straight back to it.
   const [resuming] = useState(() => peekReturnTo() !== null);
 
   // The flag is cleared when the onboarding screen unmounts; clearing it here

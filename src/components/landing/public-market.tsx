@@ -8,7 +8,7 @@ import { Dialog } from "@/components/market/dialog";
 import { ListingPhoto } from "@/components/market/listing-photo";
 import { subscribeActiveListings } from "@/lib/firebase/listings";
 import { formatLocation } from "@/lib/data/locations";
-import { formatPrice } from "@/lib/market/format";
+import { askingFor } from "@/lib/market/format";
 import { rememberReturnTo } from "@/lib/navigation/return-to";
 import { useMarketStore } from "@/stores/market-store";
 import { useSessionStatus } from "@/stores/session-store";
@@ -56,7 +56,6 @@ function SignInPrompt({ listing, onClose }: { listing: Listing | null; onClose: 
   const item = listing ?? shown;
 
   const remember = () => item && rememberReturnTo(`/listings/${item.id}`);
-  const price = item ? formatPrice(item.price) : null;
 
   return (
     <Dialog open={listing !== null} onClose={onClose} title="Sign in to see this item">
@@ -66,15 +65,14 @@ function SignInPrompt({ listing, onClose }: { listing: Listing | null; onClose: 
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="truncate font-semibold text-ink">{item.title}</p>
             <p className="truncate text-sm text-muted">
-              {item.type === "sell" ? price : `Wants ${item.wantInReturn}`}
-              {item.type === "both" && price ? `, or ${price}` : ""}
+              {askingFor(item)}
             </p>
             <p className="truncate text-[13px] text-muted">{formatLocation(item.location)}</p>
           </div>
         </div>
       )}
       <p className="text-[15px] leading-relaxed text-ink/85">
-        Sign in to see the full details, offer a swap or buy it. You&apos;ll come straight back to this item.
+        Sign in to see the full details and tell the owner why it should go to you. You&apos;ll come straight back to this item.
       </p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link href="/sign-up" onClick={remember} className={buttonStyles("secondary", "md")}>

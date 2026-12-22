@@ -117,13 +117,12 @@ service cloud.firestore {
         && d.categoryId is string && d.categoryId.size() <= 40
         && d.condition in ['new', 'like_new', 'good', 'fair']
         && d.photos is list && d.photos.size() >= 1 && d.photos.size() <= 6
-        && d.type in ['swap', 'sell', 'both']
-        && (d.type == 'sell'
-              ? d.wantInReturn == null
-              : d.wantInReturn is string && d.wantInReturn.size() >= 2 && d.wantInReturn.size() <= 200)
-        && (d.type == 'swap'
-              ? d.price == null
-              : d.price is int && d.price >= 1 && d.price <= 10000000)
+        && d.type in ['swap', 'give', 'either']
+        && (d.wantInReturn == null
+              || (d.type != 'give' && d.wantInReturn is string
+                  && d.wantInReturn.size() >= 2 && d.wantInReturn.size() <= 200))
+        // Members don't sell to each other. The field stays for older readers.
+        && d.price == null
         && d.location != null && validLocation(d.location)
         && d.searchText is string && d.searchText.size() <= 400
         && d.updatedAt == request.time;
@@ -134,6 +133,23 @@ service cloud.firestore {
       return after.status == before.status
         || (before.status in ['draft', 'active', 'paused']
             && after.status in ['draft', 'active', 'paused', 'removed']);
+    }
+
+    // Items listed while selling was allowed ('sell', 'both') can still be paused
+    // or removed as they are. One listed only for sale can't go live again until
+    // its owner chooses a type; that edit goes through validListing.
+    function oldTypeStatusChange(before, after) {
+      return before.type in ['sell', 'both']
+        && after.diff(before).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && after.updatedAt == request.time
+        && before.status in ['draft', 'active', 'paused']
+        && (after.status in ['draft', 'paused', 'removed']
+            || (after.status == 'active' && before.type == 'both'));
+    }
+
+    // What the items in a finished deal become. 'buy' is only on old requests.
+    function finalStatus(kind) {
+      return kind == 'swap' ? 'swapped' : (kind == 'give' ? 'given' : 'sold');
     }
 
     // Status changes driven by a deal, made in the same batch as the deal update.
@@ -147,7 +163,7 @@ service cloud.firestore {
         (before.status == 'active' && after.status == 'reserved' && deal.status == 'accepted')
         || (before.status == 'reserved' && after.status == 'active' && after.dealId == null
             && deal.status == 'cancelled')
-        || (before.status == 'reserved' && after.status in ['swapped', 'sold']
+        || (before.status == 'reserved' && after.status == finalStatus(deal.kind)
             && after.dealId == before.dealId && deal.status == 'completed')
       );
     }
@@ -176,7 +192,7 @@ service cloud.firestore {
       // still show them. Drafts, paused and removed items are the owner's
       // alone (and admins').
       allow read: if resource.data.status == 'active'
-        || (signedIn() && resource.data.status in ['reserved', 'swapped', 'sold'])
+        || (signedIn() && resource.data.status in ['reserved', 'swapped', 'given', 'sold'])
         || isOwner(resource.data.ownerId)
         || isAdmin();
 
@@ -195,6 +211,7 @@ service cloud.firestore {
           && request.resource.data.dealId == resource.data.dealId
           && ownerStatusChange(resource.data, request.resource.data)
         )
+        || (isOwner(resource.data.ownerId) && oldTypeStatusChange(resource.data, request.resource.data))
         || (signedIn() && dealStatusChange(listingId, resource.data, request.resource.data))
         || ownerReleasesStale(resource.data, request.resource.data)
         || (isAdmin()
@@ -229,7 +246,9 @@ service cloud.firestore {
       let me = request.auth.uid;
       let from = before.status;
       let to = after.status;
-      return (from == 'pending' && to in ['accepted', 'declined', 'countered'] && me == before.ownerId)
+      return (from == 'pending' && to in ['accepted', 'declined'] && me == before.ownerId)
+        // Only a swap has an item to ask for instead.
+        || (from == 'pending' && to == 'countered' && me == before.ownerId && before.kind == 'swap')
         || (from == 'countered' && to in ['accepted', 'declined'] && me == before.requesterId)
         // Either side may close an open offer: the requester withdraws it, or
         // the owner deletes an item it involves.
@@ -307,20 +326,21 @@ service cloud.firestore {
         && d.status == 'pending'
         && d.counter == null && d.cancelledBy == null && d.lastMessage == null && d.firstDoneAt == null
         && d.doneBy == [] && d.ratedBy == []
-        && (d.note == null || (d.note is string && d.note.size() <= 300))
+        // Why the owner should pick them.
+        && d.note is string && d.note.trim().size() >= 10 && d.note.size() <= 300
+        && d.price == null
         && in48Hours(d.expiresAt)
         && d.createdAt == request.time && d.updatedAt == request.time
         && (d.kind == 'swap'
-              ? target.type in ['swap', 'both']
+              // 'both' is an old listing for swap or sale: it carries on as a swap.
+              ? target.type in ['swap', 'either', 'both']
                 && snapshot(d.offered)
                 && offeredListingValid(get(/databases/$(database)/documents/listings/$(d.offered.id)).data)
                 && d.listingIds == [d.listing.id, d.offered.id]
-                && d.price == null
-              : d.kind == 'buy'
-                && target.type in ['sell', 'both']
+              : d.kind == 'give'
+                && target.type in ['give', 'either']
                 && d.offered == null
-                && d.listingIds == [d.listing.id]
-                && d.price == target.price);
+                && d.listingIds == [d.listing.id]);
     }
 
     // The requester's own item, still available.

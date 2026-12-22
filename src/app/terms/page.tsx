@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/config/legal";
 
 export const metadata: Metadata = {
   title: "Terms of service",
-  description: "The rules for listing, swapping and buying on Zwyp.",
+  description: "The rules for listing, swapping and giving things away on Zwyp.",
 };
 
 export default function TermsPage() {
@@ -22,8 +22,8 @@ export default function TermsPage() {
     >
       <Section title="What Zwyp is">
         <p>
-          Zwyp helps people find each other to swap or sell things they own. We provide the listings, offers,
-          chat and ratings. The swap or sale itself is an agreement between the two members. Zwyp is not a party
+          Zwyp helps people find each other to swap or give away things they own. We provide the listings,
+          responses, chat and ratings. The swap or give-away itself is an agreement between the two members. Zwyp is not a party
           to it, does not own, inspect or hold any item, and does not handle payments.
         </p>
       </Section>
@@ -38,7 +38,7 @@ export default function TermsPage() {
 
       <Section title="Listing items">
         <ul>
-          <li>Only list things you own and have the right to swap or sell.</li>
+          <li>Only list things you own and have the right to swap or give away.</li>
           <li>
             Describe them honestly, including their condition, and use your own photos of the actual item.
           </li>
@@ -46,7 +46,7 @@ export default function TermsPage() {
         </ul>
         <p>You must not list:</p>
         <ul>
-          <li>anything illegal to own, sell or give away in India, or stolen, counterfeit or recalled goods;</li>
+          <li>anything illegal to own, swap or give away in India, or stolen, counterfeit or recalled goods;</li>
           <li>weapons, ammunition, explosives, or hazardous materials;</li>
           <li>drugs, medicines, alcohol, tobacco or vaping products;</li>
           <li>live animals, or adult content;</li>
@@ -58,22 +58,24 @@ export default function TermsPage() {
         </ul>
       </Section>
 
-      <Section title="Offers, requests and deals">
+      <Section title="Responses and deals">
         <ul>
           <li>
-            A swap offer or a buy request is an invitation, not a binding contract. The owner can accept, decline
-            or, for swaps, ask for a different item. Offers that get no answer expire after 48 hours.
+            A response to a listing, with or without an item in return, is an invitation and not a binding
+            contract. The owner is free to pick anyone or no one and, for swaps, to ask for a different item.
+            Responses that get no answer close after 48 hours.
           </li>
           <li>
-            When an offer is accepted, the items are reserved and hidden from others while you arrange the swap
-            in chat. Either side can cancel before the swap is done, which puts the items back on the feed.
+            When the owner picks someone, the items are reserved and hidden from others while you arrange the
+            meet-up in chat. Either side can cancel before both confirm, which puts the items back on the feed.
           </li>
           <li>
-            For buys, the price shown is paid directly to the seller when you meet. Zwyp does not collect or
-            refund payments, and is not responsible for them.
+            Members don&apos;t sell to each other on Zwyp. Never ask for money for an item listed to give away. If
+            two items in a swap are not equal in value, any add-on is agreed between the two of you in chat; Zwyp
+            does not collect or refund it, and is not responsible for it.
           </li>
           <li>
-            Both of you mark the deal done after the handover. Only do this once you have the item and are
+            Both of you confirm after the handover. Only do this once you have the item and are
             satisfied with it.
           </li>
           <li>Inspect items before you hand anything over. All items are offered as they are.</li>
@@ -83,7 +85,7 @@ export default function TermsPage() {
       <Section title="Meeting safely">
         <p>
           Meet in a busy public place during the day, bring someone with you if you can, and check the item
-          before you swap or pay. Keep your conversation in Zwyp&apos;s chat so there is a record if something
+          before you hand anything over. Keep your conversation in Zwyp&apos;s chat so there is a record if something
           goes wrong. If something feels off, walk away and report the member.
         </p>
       </Section>
@@ -92,7 +94,7 @@ export default function TermsPage() {
         <ul>
           <li>Be honest and respectful in chat, offers and reviews.</li>
           <li>Rate people fairly, based only on the deal you had with them.</li>
-          <li>Don&apos;t harass, threaten, scam or spam anyone, or ask people to pay outside an agreed deal.</li>
+          <li>Don&apos;t harass, threaten, scam or spam anyone, or ask people for money.</li>
           <li>
             Don&apos;t try to get around our access rules, collect other members&apos; data, or interfere with
             how Zwyp works.

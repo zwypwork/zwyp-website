@@ -4,14 +4,15 @@ import { useEffect, useRef, useState, type AnimationEvent, type ReactNode } from
 import { ARROW_BOTTOM, ARROW_TOP } from "@/components/brand/logo-mark";
 import { GLYPHS, type GlyphName } from "@/components/landing/object-glyphs";
 
-type Prop = GlyphName | "cash";
+/** `null` means empty hands: that person is receiving something free. */
+type Prop = GlyphName | null;
 
 /** One short trade per loop: what each person holds and what they say. */
 const ACTS: { title: string; give: Prop; get: Prop; ask: string; reply: string }[] = [
   { title: "Swap what you have for what you want.", give: "guitar", get: "camera", ask: "Swap my guitar for your camera?", reply: "Deal, it's a swap!" },
-  { title: "Buy good things from people nearby.", give: "cash", get: "headphones", ask: "₹2,000 for those headphones?", reply: "Sold! They're yours." },
+  { title: "Ask for what you need from people nearby.", give: null, get: "headphones", ask: "I need them for my classes.", reply: "Then they're yours, free!" },
   { title: "Trade what you're done with for something new.", give: "book", get: "gamepad", ask: "My books for your controller?", reply: "You're on!" },
-  { title: "Sell what you no longer use, fast.", give: "cash", get: "bike", ask: "Is the cycle still for sale?", reply: "Yep, ride it home!" },
+  { title: "Give away what you no longer use.", give: "bike", get: null, ask: "Want my old cycle? It's free.", reply: "Yes please, thank you!" },
 ];
 
 const GROUND = 252;
@@ -113,22 +114,30 @@ function SwapScene({
 
       <g transform={`translate(${LEFT + HAND} ${GROUND - 70})`}>
         <g data-anim="item-a">
-          <Thing prop={give} />
+          {give && <Thing prop={give} />}
         </g>
       </g>
       <g transform={`translate(${RIGHT - HAND} ${GROUND - 70})`}>
         <g data-anim="item-b">
-          <Thing prop={get} />
+          {get && <Thing prop={get} />}
         </g>
       </g>
 
       <g transform={`translate(${(LEFT + RIGHT) / 2} ${GROUND - 46})`}>
         <g data-anim="badge">
           <circle r="25" fill="var(--color-violet)" />
-          <g transform="translate(-17 -17) scale(0.34)" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
-            <path d={ARROW_TOP} />
-            <path d={ARROW_BOTTOM} />
-          </g>
+          {give && get ? (
+            <g transform="translate(-17 -17) scale(0.34)" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
+              <path d={ARROW_TOP} />
+              <path d={ARROW_BOTTOM} />
+            </g>
+          ) : (
+            <g transform="translate(-15 -15.5) scale(1.25)" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {GLYPHS.gift.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+          )}
         </g>
       </g>
 
@@ -165,18 +174,7 @@ function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
   );
 }
 
-function Thing({ prop }: { prop: Prop }) {
-  if (prop === "cash") {
-    return (
-      <g>
-        <rect x="-26" y="-17" width="52" height="34" rx="6" fill="var(--color-success)" />
-        <rect x="-21" y="-12" width="42" height="24" rx="4" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" />
-        <text y="6" textAnchor="middle" fill="#fff" fontSize="17" fontWeight="700" fontFamily="var(--font-sans)">
-          ₹
-        </text>
-      </g>
-    );
-  }
+function Thing({ prop }: { prop: GlyphName }) {
   return (
     <g>
       <rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fff" stroke="var(--color-line)" strokeWidth="1.5" />

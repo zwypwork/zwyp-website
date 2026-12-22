@@ -1,12 +1,13 @@
 /**
- * End-to-end check of the swap and buy flows against firestore.rules, using
+ * End-to-end check of the swap and give-away flows against firestore.rules, using
  * the local emulators (no real project is touched):
  *
  *   cd firebase
  *   firebase emulators:exec --only auth,firestore --project demo-zwyp "node ../scripts/test-flow.mjs"
  *
- * Three members list items, offer, counter, accept, chat, complete, rate,
- * buy and cancel; it also checks that the rules refuse what they should.
+ * Three members list items, respond, counter, pick, chat, complete, rate and
+ * cancel; it also checks that the rules refuse what they should, and that
+ * items and buy requests from before selling ended still work.
  */
 import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth, signInAnonymously } from "firebase/auth";
@@ -27,6 +28,12 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
+
+process.env.FIRESTORE_EMULATOR_HOST ??= "127.0.0.1:8080";
+const { initializeApp: initializeAdmin } = await import("firebase-admin/app");
+const admin = await import("firebase-admin/firestore");
+initializeAdmin({ projectId: "demo-zwyp" });
+const adminDb = admin.getFirestore();
 
 const config = { apiKey: "demo-api-key", projectId: "demo-zwyp", authDomain: "demo-zwyp.firebaseapp.com" };
 const place = {
@@ -85,8 +92,20 @@ async function member(name) {
   return { name, uid: user.uid, db };
 }
 
+/** Writes a document past the rules, as it was stored when selling was allowed. */
+async function old(collectionName, data) {
+  const now = admin.Timestamp.now();
+  const plain = Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [
+      key,
+      ["createdAt", "updatedAt"].includes(key) ? now : key === "expiresAt" ? admin.Timestamp.fromMillis(value.toMillis()) : value,
+    ]),
+  );
+  return (await adminDb.collection(collectionName).add(plain)).id;
+}
+
 function listing(m, title, type, extra = {}) {
-  return addDoc(collection(m.db, "listings"), {
+  const data = {
     ownerId: m.uid,
     owner: { displayName: m.name, photoUrl: null },
     title,
@@ -95,8 +114,8 @@ function listing(m, title, type, extra = {}) {
     condition: "good",
     photos: ["https://images.unsplash.com/photo-1"],
     type,
-    wantInReturn: type === "sell" ? null : "anything nice",
-    price: type === "swap" ? null : 5000,
+    wantInReturn: type === "sell" || type === "give" ? null : "anything nice",
+    price: type === "sell" || type === "both" ? 5000 : null,
     location: place,
     status: "active",
     dealId: null,
@@ -104,7 +123,9 @@ function listing(m, title, type, extra = {}) {
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
     ...extra,
-  }).then((ref) => ref.id);
+  };
+  if (type === "sell" || type === "both") return old("listings", data);
+  return addDoc(collection(m.db, "listings"), data).then((ref) => ref.id);
 }
 
 const snap = (id, title, price = null) => ({ id, title, photo: null, price });
@@ -124,7 +145,7 @@ function newDeal(requester, owner, kind, target, offered, price = null) {
     },
     offered,
     listingIds: offered ? [target.id, offered.id] : [target.id],
-    note: "Hi!",
+    note: "I would use it every single week.",
     counter: null,
     price,
     doneBy: [],
@@ -146,8 +167,8 @@ console.log("Listings");
 let guitar, cycle, books, chair;
 await expectOk("Aarav lists a guitar", async () => (guitar = await listing(aarav, "Guitar", "swap")));
 await expectOk("Aarav lists books", async () => (books = await listing(aarav, "Books", "swap")));
-await expectOk("Meera lists a cycle (swap or sell)", async () => (cycle = await listing(meera, "Cycle", "both")));
-await expectOk("Meera lists a chair for sale", async () => (chair = await listing(meera, "Chair", "sell")));
+await expectOk("Meera has an old cycle listing (swap or sell)", async () => (cycle = await listing(meera, "Cycle", "both")));
+await expectOk("Meera has an old chair listing (for sale)", async () => (chair = await listing(meera, "Chair", "sell")));
 await expectDenied("Kabir can't list as Aarav", () => listing(kabir, "Fake", "swap", { ownerId: aarav.uid }));
 await expectDenied("A swap listing can't carry a price", () => listing(aarav, "Bad", "swap", { price: 10 }));
 await expectDenied("Kabir can't edit Aarav's guitar", () =>
@@ -251,13 +272,13 @@ const cycleAfter = (await getDoc(doc(kabir.db, "listings", cycle))).data();
 console.log(`  ${cycleAfter.status === "swapped" ? "ok   " : "FAIL "} cycle reads as swapped`);
 if (cycleAfter.status !== "swapped") failures += 1;
 
-console.log("Buy, then cancel");
+console.log("An old buy request, then cancel");
 let buyId;
-await expectDenied("Kabir can't buy at a lower price", () =>
-  addDoc(collection(kabir.db, "deals"), newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 100)),
+await expectDenied("Kabir can't make a new buy request", () =>
+  addDoc(collection(kabir.db, "deals"), newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 5000)),
 );
-await expectOk("Kabir asks to buy Meera's chair", async () => {
-  buyId = (await addDoc(collection(kabir.db, "deals"), newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 5000))).id;
+await expectOk("Kabir had already asked to buy Meera's chair", async () => {
+  buyId = await old("deals", newDeal(kabir, meera, "buy", snap(chair, "Chair", 5000), null, 5000));
 });
 await expectOk("Meera confirms, reserving the chair", async () => {
   const batch = writeBatch(meera.db);
@@ -307,7 +328,7 @@ console.log("Items left reserved after their deal was cancelled");
 let fan, stuckId;
 await expectOk("Kabir lists a fan", async () => (fan = await listing(kabir, "Fan", "sell")));
 await expectOk("Meera asks to buy it and Kabir confirms", async () => {
-  stuckId = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(fan, "Fan", 5000), null, 5000))).id;
+  stuckId = await old("deals", newDeal(meera, kabir, "buy", snap(fan, "Fan", 5000), null, 5000));
   const batch = writeBatch(kabir.db);
   batch.update(doc(kabir.db, "deals", stuckId), { status: "accepted", updatedAt: serverTimestamp() });
   batch.update(doc(kabir.db, "listings", fan), { status: "reserved", dealId: stuckId, updatedAt: serverTimestamp() });
@@ -328,7 +349,7 @@ await expectOk("Kabir, the owner, puts it back on Browse", () =>
 let fan2, stuck2;
 await expectOk("Same again with a second fan", async () => {
   fan2 = await listing(kabir, "Fan two", "sell");
-  stuck2 = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(fan2, "Fan two", 5000), null, 5000))).id;
+  stuck2 = await old("deals", newDeal(meera, kabir, "buy", snap(fan2, "Fan two", 5000), null, 5000));
   const batch = writeBatch(kabir.db);
   batch.update(doc(kabir.db, "deals", stuck2), { status: "accepted", updatedAt: serverTimestamp() });
   batch.update(doc(kabir.db, "listings", fan2), { status: "reserved", dealId: stuck2, updatedAt: serverTimestamp() });
@@ -373,7 +394,7 @@ await expectOk("Meera deletes her rug, closing her own offer", async () => {
 let clock;
 await expectOk("Kabir lists a clock and accepts Meera's request to buy it", async () => {
   clock = await listing(kabir, "Clock", "sell");
-  const id = (await addDoc(collection(meera.db, "deals"), newDeal(meera, kabir, "buy", snap(clock, "Clock", 5000), null, 5000))).id;
+  const id = await old("deals", newDeal(meera, kabir, "buy", snap(clock, "Clock", 5000), null, 5000));
   const batch = writeBatch(kabir.db);
   batch.update(doc(kabir.db, "deals", id), { status: "accepted", updatedAt: serverTimestamp() });
   batch.update(doc(kabir.db, "listings", clock), { status: "reserved", dealId: id, updatedAt: serverTimestamp() });
@@ -398,7 +419,7 @@ await expectOk("Meera can still read a swapped item from a past deal", () => get
 await expectDenied("Meera can't list every Kabir listing", () => getDocs(query(collection(meera.db, "listings"), where("ownerId", "==", kabir.uid))));
 await expectOk("Meera can list the Kabir listings others may see", async () => {
   const snap = await getDocs(
-    query(collection(meera.db, "listings"), where("ownerId", "==", kabir.uid), where("status", "in", ["active", "reserved", "swapped", "sold"])),
+    query(collection(meera.db, "listings"), where("ownerId", "==", kabir.uid), where("status", "in", ["active", "reserved", "swapped", "given", "sold"])),
   );
   if (snap.docs.some((d) => ["draft", "paused", "removed"].includes(d.data().status))) throw new Error("private item returned");
 });
@@ -427,6 +448,112 @@ await expectOk("Kabir closes Aarav's competing offer", () =>
   console.log(`  ${plateStatus === "active" ? "ok   " : "FAIL "} Aarav's plate is still on Browse`);
   if (plateStatus !== "active") failures += 1;
 }
+
+console.log("Give away and either");
+const say = (m, d) => addDoc(collection(m.db, "deals"), d).then((ref) => ref.id);
+const set = (m, path, data) => updateDoc(doc(m.db, path), { ...data, updatedAt: serverTimestamp() });
+async function pick(owner, dealId, ids) {
+  const batch = writeBatch(owner.db);
+  batch.update(doc(owner.db, "deals", dealId), { status: "accepted", updatedAt: serverTimestamp() });
+  for (const id of ids) batch.update(doc(owner.db, "listings", id), { status: "reserved", dealId, updatedAt: serverTimestamp() });
+  await batch.commit();
+}
+async function finish(first, second, dealId, ids, status) {
+  await set(first, `deals/${dealId}`, { doneBy: arrayUnion(first.uid), firstDoneAt: serverTimestamp() });
+  const batch = writeBatch(second.db);
+  batch.update(doc(second.db, "deals", dealId), { status: "completed", doneBy: arrayUnion(second.uid), updatedAt: serverTimestamp() });
+  for (const id of ids) batch.update(doc(second.db, "listings", id), { status, updatedAt: serverTimestamp() });
+  await batch.commit();
+}
+let gift, either, toy, hat;
+await expectOk("Kabir gives away a desk, and lists headphones for either", async () => {
+  gift = await listing(kabir, "Desk", "give");
+  either = await listing(kabir, "Headphones", "either");
+  toy = await listing(meera, "Toy", "swap", { wantInReturn: null });
+  hat = await listing(meera, "Hat", "swap");
+});
+await expectDenied("A give-away can't ask for something back", () => listing(kabir, "Bad", "give", { wantInReturn: "a lamp" }));
+await expectDenied("A give-away can't have a price", () => listing(kabir, "Bad", "give", { price: 100 }));
+await expectDenied("Nobody can list for sale any more", () =>
+  addDoc(collection(kabir.db, "listings"), {
+    ownerId: kabir.uid, owner: { displayName: "Kabir", photoUrl: null }, title: "Sofa", description: "", categoryId: "music", condition: "good",
+    photos: ["https://images.unsplash.com/photo-1"], type: "sell", wantInReturn: null, price: 5000, location: place, status: "active", dealId: null,
+    searchText: "sofa", createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  }),
+);
+await expectDenied("Asking for a swap item free", () => say(kabir, newDeal(kabir, meera, "give", snap(toy, "Toy"), null)));
+await expectDenied("Offering an item for a give-away", () => say(meera, newDeal(meera, kabir, "swap", snap(gift, "Desk"), snap(toy, "Toy"))));
+await expectDenied("A swap response with no item", () => say(meera, newDeal(meera, kabir, "swap", snap(either, "Headphones"), null)));
+await expectDenied("A give request that names an item", () => say(meera, newDeal(meera, kabir, "give", snap(either, "Headphones"), snap(toy, "Toy"))));
+await expectDenied("No reason", () => say(meera, { ...newDeal(meera, kabir, "give", snap(gift, "Desk"), null), note: null }));
+await expectDenied("A reason of only spaces", () => say(meera, { ...newDeal(meera, kabir, "give", snap(gift, "Desk"), null), note: " ".repeat(40) }));
+await expectDenied("Slipping a price into a request", () => say(meera, newDeal(meera, kabir, "give", snap(gift, "Desk"), null, 500)));
+await expectDenied("Kabir can't ask for his own desk", () => say(kabir, newDeal(kabir, kabir, "give", snap(gift, "Desk"), null)));
+let askA, askB, askE, offerE;
+await expectOk("Meera and Aarav both ask for the desk", async () => {
+  askA = await say(meera, newDeal(meera, kabir, "give", snap(gift, "Desk"), null));
+  askB = await say(aarav, newDeal(aarav, kabir, "give", snap(gift, "Desk"), null));
+});
+await expectOk("The headphones get a free request and a swap offer", async () => {
+  askE = await say(aarav, newDeal(aarav, kabir, "give", snap(either, "Headphones"), null));
+  offerE = await say(meera, newDeal(meera, kabir, "swap", snap(either, "Headphones"), snap(toy, "Toy")));
+});
+await expectDenied("Aarav can't see Meera's response", () => getDoc(doc(aarav.db, "deals", askA)));
+await expectDenied("Kabir can't counter someone who offered nothing", () =>
+  set(kabir, `deals/${askA}`, { status: "countered", counter: { listing: snap(hat, "Hat"), note: null }, expiresAt: in48h() }),
+);
+await expectDenied("Meera can't pick herself", () => pick(meera, askA, [gift]));
+await expectDenied("No chat before being picked", () =>
+  addDoc(collection(meera.db, "deals", askA, "messages"), { senderId: meera.uid, text: "Hello?", createdAt: serverTimestamp() }),
+);
+await expectOk("Kabir picks Meera for the desk", () => pick(kabir, askA, [gift]));
+await expectDenied("Kabir can't pick Aarav for it too", () => pick(kabir, askB, [gift]));
+await expectOk("Kabir closes Aarav's request", () => set(kabir, `deals/${askB}`, { status: "cancelled", cancelledBy: kabir.uid }));
+await expectDenied("Nobody can respond to a reserved item", () => say(aarav, newDeal(aarav, kabir, "give", snap(gift, "Desk"), null)));
+await expectDenied("A give-away can't end as swapped", () => finish(kabir, meera, askA, [gift], "swapped"));
+await expectOk("Both confirm: the desk is given away", () => finish(kabir, meera, askA, [gift], "given"));
+await expectOk("Aarav can still see the given item from a past deal", () => getDoc(doc(aarav.db, "listings", gift)));
+await expectOk("Meera rates Kabir", () =>
+  setDoc(doc(meera.db, "ratings", `${askA}_${meera.uid}`), {
+    dealId: askA, raterId: meera.uid, rateeId: kabir.uid, raterName: "Meera", stars: 5, review: null, createdAt: serverTimestamp(),
+  }),
+);
+await expectOk("Meera pauses the toy she offered", () => set(meera, `listings/${toy}`, { status: "paused" }));
+await expectDenied("Kabir can't pick an offer whose item is paused", () => pick(kabir, offerE, [either, toy]));
+await expectOk("She resumes it and Kabir picks her swap", async () => {
+  await set(meera, `listings/${toy}`, { status: "active" });
+  await pick(kabir, offerE, [either, toy]);
+});
+await expectOk("They swap: both items end as swapped", () => finish(meera, kabir, offerE, [either, toy], "swapped"));
+await expectOk("Aarav withdraws his own request", () => set(aarav, `deals/${askE}`, { status: "cancelled", cancelledBy: aarav.uid }));
+
+console.log("Items from when selling was allowed");
+let sofa, stool, bench;
+await expectOk("Kabir has a sofa and a bench for sale, and a stool for swap or sale", async () => {
+  sofa = await listing(kabir, "Sofa", "sell");
+  bench = await listing(kabir, "Bench", "sell");
+  stool = await listing(kabir, "Stool", "both");
+});
+await expectOk("Meera can offer a swap for the stool", () => say(meera, newDeal(meera, kabir, "swap", snap(stool, "Stool"), snap(hat, "Hat"))));
+await expectDenied("Nobody can ask for the stool free", () => say(meera, newDeal(meera, kabir, "give", snap(stool, "Stool"), null)));
+await expectDenied("Nobody can ask for the sofa", () => say(meera, newDeal(meera, kabir, "give", snap(sofa, "Sofa"), null)));
+await expectOk("Kabir pauses and resumes the stool", async () => {
+  await set(kabir, `listings/${stool}`, { status: "paused" });
+  await set(kabir, `listings/${stool}`, { status: "active" });
+});
+await expectOk("Kabir pauses the sofa", () => set(kabir, `listings/${sofa}`, { status: "paused" }));
+await expectDenied("It can't go live again as a sale", () => set(kabir, `listings/${sofa}`, { status: "active" }));
+await expectDenied("Meera can't pause Kabir's stool", () => set(meera, `listings/${stool}`, { status: "paused" }));
+await expectOk("Kabir gives the sofa away instead, and it goes live", async () => {
+  await set(kabir, `listings/${sofa}`, { type: "give", price: null, wantInReturn: null });
+  await set(kabir, `listings/${sofa}`, { status: "active" });
+});
+await expectOk("Now it can be asked for", () => say(meera, newDeal(meera, kabir, "give", snap(sofa, "Sofa"), null)));
+await expectOk("A buy request from before can still be finished", async () => {
+  const id = await old("deals", newDeal(aarav, kabir, "buy", snap(bench, "Bench", 5000), null, 5000));
+  await pick(kabir, id, [bench]);
+  await finish(aarav, kabir, id, [bench], "sold");
+});
 
 console.log("Visitors who haven't signed in");
 {

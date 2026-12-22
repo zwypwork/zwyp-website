@@ -1,4 +1,4 @@
-import type { Deal, DealStatus, ListingCondition, ListingStatus, ListingType } from "@/types/market";
+import type { Deal, DealStatus, Listing, ListingCondition, ListingStatus, ListingType } from "@/types/market";
 import type { UserLocation } from "@/types/user";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
@@ -19,10 +19,31 @@ export function conditionLabel(id: ListingCondition) {
 }
 
 export const LISTING_TYPES: { id: ListingType; label: string; hint: string }[] = [
-  { id: "swap", label: "Swap", hint: "Trade it for something you want" },
-  { id: "sell", label: "Sell", hint: "Set a price, paid at the meet-up" },
-  { id: "both", label: "Swap or sell", hint: "Open to either" },
+  { id: "swap", label: "Swap", hint: "Get something back for it" },
+  { id: "give", label: "Give away", hint: "Free to the person you pick" },
+  { id: "either", label: "Either", hint: "See offers and people asking for it free" },
 ];
+
+/** How a listing is described to everyone else. */
+export const TYPE_LABEL: Record<ListingType, string> = {
+  swap: "Swap",
+  give: "Give away",
+  either: "Swap or give away",
+};
+
+/** What the owner would take for it, in a few words. */
+export function askingFor(listing: Pick<Listing, "type" | "wantInReturn">) {
+  if (listing.type === "give") return "Free to the person they pick";
+  if (listing.wantInReturn) return `Wants ${listing.wantInReturn}`;
+  return listing.type === "either" ? "Open to offers, or free" : "Open to offers";
+}
+
+/** On Browse, and open to responses. */
+export const isLive = (listing: Listing) => listing.status === "active" && listing.type !== null;
+
+/** Listed for sale before selling ended, and still waiting for its owner to choose again. */
+export const needsNewType = (listing: Listing) =>
+  listing.type === null && ["draft", "active", "paused"].includes(listing.status);
 
 export const LISTING_STATUS_LABEL: Record<ListingStatus, string> = {
   draft: "Draft",
@@ -30,6 +51,7 @@ export const LISTING_STATUS_LABEL: Record<ListingStatus, string> = {
   paused: "Paused",
   reserved: "Reserved",
   swapped: "Swapped",
+  given: "Given away",
   sold: "Sold",
   removed: "Removed",
 };
@@ -38,14 +60,14 @@ export const LISTING_STATUS_LABEL: Record<ListingStatus, string> = {
 export function dealStatusLabel(status: DealStatus, kind: Deal["kind"], received = false) {
   switch (status) {
     case "pending":
-      if (received) return kind === "buy" ? "New request" : "New offer";
-      return kind === "buy" ? "Requested" : "Offer sent";
+      if (received) return kind === "swap" ? "New offer" : "New request";
+      return kind === "swap" ? "Offer sent" : "Requested";
     case "countered":
       return "Counter offer";
     case "accepted":
-      return kind === "buy" ? "Confirmed" : "Accepted";
+      return "Reserved";
     case "declined":
-      return kind === "buy" ? "Rejected" : "Declined";
+      return "Declined";
     case "expired":
       return "Expired";
     case "cancelled":

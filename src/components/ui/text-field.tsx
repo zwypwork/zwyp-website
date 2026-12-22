@@ -6,7 +6,7 @@ import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode }
 import { Icon, type IconName } from "@/components/icons/icon";
 
 type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
-  label: string;
+  label: ReactNode;
   icon?: IconName;
   error?: string;
   hint?: ReactNode;

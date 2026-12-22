@@ -33,6 +33,10 @@ const nextConfig: NextConfig = {
     if (!FIREBASE_PROJECT_ID) return [];
     return [{ source: "/__/:path*", destination: `https://${FIREBASE_PROJECT_ID}.firebaseapp.com/__/:path*` }];
   },
+  async redirects() {
+    // Offers and buy requests had their own pages; responding now happens on the item's page.
+    return [{ source: "/listings/:id/:old(swap|buy)", destination: "/listings/:id", permanent: false }];
+  },
   async headers() {
     return [
       { source: "/((?!__/).*)", headers: securityHeaders },

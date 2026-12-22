@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Icon } from "@/components/icons/icon";
-import type { Listing, ListingStatus } from "@/types/market";
+import { isLive, needsNewType } from "@/lib/market/format";
+import type { Listing } from "@/types/market";
 import { ListingCard } from "./listing-card";
+import { NewTypeNotice } from "./new-type-notice";
 import { EmptyState, PageLoader } from "./page-bits";
 import { Segmented } from "./segmented";
 
 type Shelf = "live" | "deals" | "hidden" | "done";
 
-const SHELVES: { id: Shelf; label: string; statuses: ListingStatus[] }[] = [
-  { id: "live", label: "Live", statuses: ["active"] },
-  { id: "deals", label: "Reserved", statuses: ["reserved"] },
-  { id: "hidden", label: "Drafts & paused", statuses: ["draft", "paused"] },
-  { id: "done", label: "Done", statuses: ["swapped", "sold"] },
+const SHELVES: { id: Shelf; label: string; has: (item: Listing) => boolean }[] = [
+  { id: "live", label: "Live", has: isLive },
+  { id: "deals", label: "Reserved", has: (item) => item.status === "reserved" },
+  { id: "hidden", label: "Drafts & paused", has: (item) => item.status === "draft" || item.status === "paused" || needsNewType(item) },
+  { id: "done", label: "Done", has: (item) => ["swapped", "given", "sold"].includes(item.status) },
 ];
 
 /** The member's own listings, grouped by where they are in their life. */
@@ -23,11 +25,11 @@ export function MyListings({ listings }: { listings: Listing[] | null }) {
   const [shelf, setShelf] = useState<Shelf>("live");
   if (!listings) return <PageLoader label="Loading your listings" />;
 
-  const statuses = SHELVES.find((item) => item.id === shelf)!.statuses;
-  const shown = listings.filter((item) => statuses.includes(item.status));
+  const shown = listings.filter(SHELVES.find((item) => item.id === shelf)!.has);
 
   return (
     <div className="flex flex-col gap-6">
+      <NewTypeNotice listings={listings} />
       <Segmented
         label="Show listings"
         value={shelf}
@@ -35,7 +37,7 @@ export function MyListings({ listings }: { listings: Listing[] | null }) {
         className="w-full overflow-x-auto scrollbar-none sm:w-auto"
         options={SHELVES.map((item) => ({
           id: item.id,
-          label: `${item.label} ${listings.filter((listing) => item.statuses.includes(listing.status)).length}`,
+          label: `${item.label} ${listings.filter(item.has).length}`,
         }))}
       />
       {shown.length === 0 ? (
@@ -43,7 +45,7 @@ export function MyListings({ listings }: { listings: Listing[] | null }) {
           title={shelf === "live" ? "Nothing listed yet" : "Nothing here"}
           body={
             shelf === "live"
-              ? "Add a photo and say what you'd swap it for. People nearby will see it in their feed."
+              ? "Add a photo, then choose to swap it or give it away. People nearby will see it in their feed."
               : "Listings move here as their status changes."
           }
           action={

@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { categoryLabel } from "@/lib/data/categories";
 import { formatLocation } from "@/lib/data/locations";
+import { isLive } from "@/lib/market/format";
 import { blockMember, unblockMember } from "@/lib/firebase/safety";
 import { useBlocked } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
@@ -44,7 +45,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
   }
 
   const isBlocked = blocked.has(uid);
-  const live = (listings ?? []).filter((item) => item.status === "active");
+  const live = (listings ?? []).filter(isLive);
   const wants = [...member.wants.categoryIds.map(categoryLabel), ...member.wants.keywords];
 
   async function toggleBlock() {

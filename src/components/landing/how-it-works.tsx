@@ -10,17 +10,17 @@ const STEPS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "tag",
     title: "Put up what you have",
-    body: "Add a photo, say what it is, and list what you'd take for it.",
+    body: "Add a photo, then choose to swap it, give it away, or stay open to either.",
   },
   {
     icon: "swap",
-    title: "Find your match",
-    body: "See people nearby who want your thing and have something on your list.",
+    title: "Pick who gets it",
+    body: "People nearby tell you why it should go to them, and may offer something in return. You choose one.",
   },
   {
     icon: "handshake",
-    title: "Meet and swap",
-    body: "Agree the details in chat, meet up, and both confirm the swap. Buying instead? Pay the seller when you meet.",
+    title: "Meet and hand over",
+    body: "Agree the details in chat, meet somewhere public, and both confirm. Then rate each other.",
   },
 ];
 

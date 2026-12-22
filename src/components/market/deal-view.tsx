@@ -13,6 +13,7 @@ import {
   counterDeal,
   declineDeal,
   effectiveStatus,
+  itemOf,
   markDealDone,
   otherParty,
   recordExpiry,
@@ -22,7 +23,7 @@ import { submitRating } from "@/lib/firebase/ratings";
 import { dealStatusLabel, formatPrice, timeAgo, timeLeft } from "@/lib/market/format";
 import { useDeals } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
-import type { Deal, Listing, ListingSnapshot } from "@/types/market";
+import type { Deal, DealKind, Listing, ListingSnapshot } from "@/types/market";
 import type { UserProfile } from "@/types/user";
 import { STATUS_TONE } from "./deals-view";
 import { Dialog } from "./dialog";
@@ -33,6 +34,15 @@ import { ReportDialog } from "./report-dialog";
 import { StatusPill } from "./status-pill";
 
 const DISPUTE_DAYS = 7;
+
+const KIND_LABEL: Record<DealKind, string> = { swap: "Swap", give: "Give-away", buy: "Purchase" };
+
+/** What each side taps once they've met. */
+const DONE_LABEL: Record<DealKind, string> = {
+  swap: "Mark swap completed",
+  give: "Mark as handed over",
+  buy: "Mark as done",
+};
 
 export function DealView({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -66,7 +76,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
         <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
           <div className="flex flex-wrap items-center gap-3">
             <StatusPill tone={STATUS_TONE[status]}>{dealStatusLabel(status, deal.kind, deal.ownerId === profile.uid)}</StatusPill>
-            <span className="text-sm text-muted">{deal.kind === "swap" ? "Swap" : "Purchase"}, started {timeAgo(deal.createdAt)}</span>
+            <span className="text-sm text-muted">{KIND_LABEL[deal.kind]}, started {timeAgo(deal.createdAt)}</span>
           </div>
 
           <Items deal={deal} uid={profile.uid} />
@@ -86,7 +96,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           {deal.note && (
             <blockquote className="rounded-xl bg-mist/60 px-4 py-3 text-[15px] text-ink/85">
               <span className="mb-1 block text-[13px] text-muted">
-                Note from {deal.requesterId === profile.uid ? "you" : deal.people[deal.requesterId]?.displayName}
+                {deal.requesterId === profile.uid ? "What you wrote" : `What ${other.displayName} wrote`}
               </span>
               {deal.note}
             </blockquote>
@@ -103,7 +113,9 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
               <Icon name="chat" className="size-8 text-lilac" />
               <p className="max-w-[34ch] text-[15px] text-muted">
                 {status === "pending" || status === "countered"
-                  ? "The chat opens once the deal is accepted. Then you can agree on a time and place."
+                  ? deal.ownerId === profile.uid
+                    ? "The chat opens once you pick someone. Then you can agree on a time and place."
+                    : "The chat opens if you're picked. Then you can agree on a time and place."
                   : "This deal is closed."}
               </p>
             </div>
@@ -137,6 +149,24 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
   const iOwnTarget = deal.ownerId === uid;
   const ownerName = deal.people[deal.ownerId]?.displayName ?? "Owner";
   const requesterName = deal.people[deal.requesterId]?.displayName ?? "Member";
+
+  if (deal.kind === "give") {
+    return (
+      <div className="flex items-center gap-5">
+        <div className="w-1/2">
+          <ItemTile item={deal.listing} label={iOwnTarget ? "You give" : `${ownerName} gives`} />
+        </div>
+        <div className="flex flex-col items-start gap-2">
+          <span className="grid size-11 place-items-center rounded-full bg-violet text-white shadow-press">
+            <Icon name="gift" />
+          </span>
+          <span className="text-[15px] text-ink">
+            Free{iOwnTarget ? `, for ${requesterName}` : ", for you"}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   if (deal.kind === "buy") {
     return (
@@ -188,6 +218,14 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   const other = otherParty(deal, me.uid);
   const iOwn = deal.ownerId === me.uid;
   const left = timeLeft(deal.expiresAt, now);
+  // Other people waiting on the same item.
+  const rivals = (myDeals ?? []).filter(
+    (rival) =>
+      rival.id !== deal.id &&
+      rival.listing.id === deal.listing.id &&
+      rival.ownerId === me.uid &&
+      ["pending", "countered"].includes(effectiveStatus(rival, now)),
+  ).length;
 
   async function run(name: string, action: () => Promise<void>, failure: string) {
     setBusy(name);
@@ -206,7 +244,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
     run(
       "accept",
       () => acceptDeal(deal, me, myDeals ?? []),
-      "It couldn't be accepted. One of the items may already be reserved in another deal.",
+      "That didn't go through. One of the items may be paused, or already reserved in another deal.",
     );
   const decline = () => run("decline", () => declineDeal(deal, me), "That didn't go through. Try again.");
   const cancel = () =>
@@ -225,16 +263,18 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   if (status === "pending" && iOwn) {
     panel = (
       <Step
-        title={deal.kind === "swap" ? "Do you want this swap?" : "Confirm the sale?"}
+        title={deal.kind === "swap" ? `Swap with ${other.displayName}?` : deal.kind === "give" ? `Give it to ${other.displayName}?` : "Confirm the sale?"}
         body={
           deal.kind === "swap"
-            ? `Accept to reserve both items and open the chat, or ask ${other.displayName} for something else of theirs.`
-            : `Confirm to reserve the item for ${other.displayName} and open the chat. They pay ${formatPrice(deal.price)} when you meet.`
+            ? `Picking ${other.displayName} reserves both items and opens the chat. You can also ask for something else of theirs.`
+            : deal.kind === "give"
+              ? `Picking ${other.displayName} reserves the item for them and opens the chat.`
+              : `Confirm to reserve the item for ${other.displayName} and open the chat. They pay ${formatPrice(deal.price)} when you meet.`
         }
         aside={left && `${left} to reply`}
       >
         <Button onClick={accept} loading={busy === "accept"} disabled={busy !== null}>
-          {deal.kind === "swap" ? "Accept swap" : "Confirm sale"}
+          {deal.kind === "buy" ? "Confirm sale" : `Pick ${other.displayName}`}
         </Button>
         {deal.kind === "swap" && (
           <Button variant="secondary" onClick={() => setCountering(true)} disabled={busy !== null}>
@@ -242,19 +282,24 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
           </Button>
         )}
         <Button variant="ghost" onClick={decline} loading={busy === "decline"} disabled={busy !== null}>
-          {deal.kind === "swap" ? "Decline" : "Reject"}
+          Decline
         </Button>
+        {rivals > 0 && (
+          <Link href={`/listings/${deal.listing.id}/responses`} className="w-full text-sm font-semibold text-violet hover:underline">
+            See all {rivals + 1} responses
+          </Link>
+        )}
       </Step>
     );
   } else if (status === "pending") {
     panel = (
       <Step
         title={`Waiting for ${other.displayName}`}
-        body={`They can ${deal.kind === "swap" ? "accept, decline or suggest a different item" : "confirm or reject"}. You'll get an alert either way.`}
+        body={`They read every response and pick one person${deal.kind === "swap" ? ", or ask for a different item of yours" : ""}. You'll get an alert either way.`}
         aside={left && `${left} to reply`}
       >
         <Button variant="secondary" onClick={cancel} loading={busy === "cancel"} disabled={busy !== null}>
-          Withdraw {deal.kind === "swap" ? "offer" : "request"}
+          Withdraw response
         </Button>
       </Step>
     );
@@ -294,12 +339,12 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
 
     panel = (
       <Step
-        title={iDone ? `Waiting for ${other.displayName} to confirm` : "Meet up, then mark it done"}
+        title={iDone ? `Waiting for ${other.displayName} to confirm` : deal.kind === "swap" ? "Meet up, then confirm the swap" : "Meet up, then confirm the handover"}
         body={
           iDone
-            ? "Once they mark it done too, the deal completes and you can rate each other."
+            ? "Once they confirm too, the deal completes and you can rate each other."
             : theyDone
-              ? `${other.displayName} has marked it done. Confirm once you have ${deal.kind === "swap" ? "swapped" : "handed over and been paid"}.`
+              ? `${other.displayName} has confirmed. Confirm too once ${deal.kind === "swap" ? "you've swapped" : iOwn ? "you've handed it over" : "you have it"}.`
               : "Agree a time and a busy public place in the chat. Check the item before you hand anything over."
         }
       >
@@ -315,7 +360,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         )}
         {!iDone && (
           <Button onClick={done} loading={busy === "done"} disabled={busy !== null} leading={<Icon name="check" className="size-[18px]" />}>
-            Mark as done
+            {DONE_LABEL[deal.kind]}
           </Button>
         )}
         {/* Either side can call it off until both confirm, even after marking it done. */}
@@ -332,22 +377,28 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   } else if (status === "completed") {
     panel = deal.ratedBy.includes(me.uid) ? (
       <Step
-        title={deal.kind === "swap" ? "Swapped" : "Sold"}
-        body={`Thanks for rating ${other.displayName}. This deal now counts on both your profiles.`}
+        title={deal.kind === "swap" ? "Swapped" : deal.kind === "give" ? "Handed over" : "Sold"}
+        body={`Thanks for rating ${other.displayName}. Your review is on their profile.`}
       />
     ) : (
       <RateForm deal={deal} me={me} />
     );
   } else {
+    const mine = itemOf(deal, me.uid);
     const messages: Record<string, string> = {
-      declined: iOwn ? "You declined this." : `${other.displayName} declined. Your item is still listed.`,
-      expired: "No reply in 48 hours, so this expired. Both items stay listed.",
+      declined:
+        iOwn === (deal.counter === null)
+          ? `You declined this.${mine ? ` Nothing changes for your ${mine.title}.` : ""}`
+          : `${other.displayName} declined.${mine ? ` Nothing changes for your ${mine.title}.` : ""}`,
+      expired: `No answer in 48 hours, so this closed.${iOwn ? "" : " If the item is still up, you can write to them again."}`,
       cancelled:
         deal.cancelledBy === "zwyp"
           ? "Zwyp closed this because an item in it is no longer listed. Your own items stay listed."
           : deal.cancelledBy === me.uid
-            ? "You called this off."
-            : `${other.displayName} called this off. Your items are back on Browse.`,
+            ? "This closed on your side: you called it off, or an item in it went to someone else."
+            : `This closed on ${other.displayName}'s side: they called it off, or an item in it went to someone else.${
+                mine ? ` Your ${mine.title} isn't reserved for it.` : ""
+              }`,
     };
     panel = <Step title={dealStatusLabel(status, deal.kind)} body={messages[status] ?? ""} />;
   }
@@ -368,7 +419,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
       <CounterDialog deal={deal} me={me} open={countering} onClose={() => setCountering(false)} />
       <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel this deal?">
         <p className="text-[15px] leading-relaxed text-ink/85">
-          The items go back in the feed and {other.displayName} gets an alert.
+          {deal.kind === "swap" ? "Both items stop being reserved" : "The item stops being reserved"} and {other.displayName} gets an alert.
         </p>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
@@ -575,6 +626,11 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
         <Avatar name={other.displayName} src={other.photoUrl} size={34} />
         <span className="font-semibold text-ink">{other.displayName}</span>
       </header>
+      {deal.kind === "swap" && deal.status === "accepted" && (
+        <p className="border-b border-line bg-mist/50 px-5 py-2.5 text-[13px] text-ink">
+          Not quite equal in value? Agree an add-on here before you meet.
+        </p>
+      )}
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
         {!messages ? (
           <PageLoader />

@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       intro={
         <p>
           This policy explains what {LEGAL.operator} (&quot;Zwyp&quot;, &quot;we&quot;) collects when you use the
-          Zwyp website and app, who can see it, and what you can do about it. Zwyp is a place to swap and sell
+          Zwyp website and app, who can see it, and what you can do about it. Zwyp is a place to swap and give away
           things with people near you, so some of what you share is meant to be seen by other members.
         </p>
       }
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             area, and the kinds of things you want.
           </li>
           <li>
-            <strong>Listings:</strong> the photos, title, description, category, condition, price or wanted
+            <strong>Listings:</strong> the photos, title, description, category, condition or wanted
             item, and location of things you list.
           </li>
           <li>

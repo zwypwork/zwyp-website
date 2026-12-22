@@ -79,7 +79,7 @@ Readable and writable by the owner only. Never shown to other members.
 
 ### `listings/{id}`: things members offer
 
-Live (`active`) listings are readable by anyone, so visitors can browse before signing in. `reserved`, `swapped` and `sold` are readable by signed-in members (past deals show them). `draft`, `paused` and `removed` are readable by the owner and admins only, so a query for another member's listings must filter on `status in [active, reserved, swapped, sold]`. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved`, `swapped` and `sold` (the rules check the deal in the same batch). Admins can set `removed`. An owner can put a `reserved` item back to `active` if its deal no longer holds it (cancelled, declined, expired or missing). Listings are never deleted, so past deals still read correctly.
+Live (`active`) listings are readable by anyone, so visitors can browse before signing in. `reserved`, `swapped`, `given` and `sold` are readable by signed-in members (past deals show them). `draft`, `paused` and `removed` are readable by the owner and admins only, so a query for another member's listings must filter on `status in [active, reserved, swapped, given, sold]`. Only the owner creates and edits a listing. A deal moves it between `active`, `reserved` and `swapped` / `given` (the rules check the deal in the same batch). Admins can set `removed`. An owner can put a `reserved` item back to `active` if its deal no longer holds it (cancelled, declined, expired or missing). Listings are never deleted, so past deals still read correctly.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -90,18 +90,18 @@ Live (`active`) listings are readable by anyone, so visitors can browse before s
 | `categoryId` | string | From `data/categories.json`. |
 | `condition` | string | `new`, `like_new`, `good`, `fair`. |
 | `photos` | string[] | 1–6 Cloudinary URLs. The first is the cover. |
-| `type` | string | `swap`, `sell` or `both`. |
-| `wantInReturn` | string \| null | What the owner would swap for. `null` when `type` is `sell`. |
-| `price` | int \| null | Whole rupees, 1–10,000,000. `null` when `type` is `swap`. |
+| `type` | string | `swap`, `give` or `either` (swap or give away). Items from before selling between members ended may still hold `both` (read as `swap`) or `sell` (hidden until the owner chooses a new type). |
+| `wantInReturn` | string \| null | What the owner would like for it, 2–200 characters. Optional. Always `null` when `type` is `give`. |
+| `price` | int \| null | Always `null`. Only old items for sale hold a price. |
 | `location` | map | Same shape as the profile **Location**. |
-| `status` | string | `draft`, `active`, `paused`, `reserved`, `swapped`, `sold`, `removed`. |
+| `status` | string | `draft`, `active`, `paused`, `reserved`, `swapped`, `given`, `removed`. `sold` only on items bought before selling ended. |
 | `dealId` | string \| null | The deal that reserved it. |
 | `searchText` | string | Lower-case title for search. |
 | `createdAt` / `updatedAt` | timestamp | |
 
-### `deals/{id}`: swap offers and buy requests
+### `deals/{id}`: responses and the deals they become
 
-One collection holds both kinds, which share a lifecycle. Only the two participants can read a deal.
+A response to a listing is a `pending` deal; the owner picks one, which becomes `accepted`. What someone can send depends on the listing: `swap` needs an item in return, `give` takes none, `either` allows both. Each member has at most one open response per listing (checked by the clients, not the rules). Only the two participants can read a deal.
 
 ```
 pending ──owner──▶ accepted ──both mark done──▶ completed
@@ -115,17 +115,17 @@ When an offer is accepted, other open offers involving the same items can never 
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `kind` | string | `swap` or `buy`. |
+| `kind` | string | `swap` (an item in return) or `give` (asking for it free). `buy` only on requests made before selling ended; they can still be finished, not created. |
 | `status` | string | See the diagram above. |
-| `listing` | map | Snapshot of the asked-for listing: `{ id, title, photo, price }`. |
+| `listing` | map | Snapshot of the asked-for listing: `{ id, title, photo }` (older ones also hold `price`). |
 | `ownerId` / `requesterId` | string | Owner of `listing`, and the member asking. |
 | `participants` | string[] | `[requesterId, ownerId]`. |
 | `people` | map | uid → `{ displayName, photoUrl }`. |
 | `offered` | map \| null | Swaps: snapshot of the requester's item. |
 | `listingIds` | string[] | Every listing the deal reserves. |
-| `note` | string \| null | Message sent with the offer. |
-| `counter` | map \| null | `{ listing, note }`: the owner asking for a different item of the requester's. |
-| `price` | int \| null | Buys: the listing price, paid at the meet-up in version 1. |
+| `note` | string \| null | Why the owner should pick them, 10–300 characters. Required; `null` only on older offers. |
+| `counter` | map \| null | `{ listing, note }`: the owner asking for a different item of the requester's. Swaps only. |
+| `price` | int \| null | Old buy requests only. `null` otherwise. |
 | `doneBy` / `ratedBy` | string[] | uids that marked done / rated. Each member can only add themselves. |
 | `cancelledBy` | string \| null | |
 | `lastMessage` | map \| null | `{ text, senderId, at }` for the deals list. |
@@ -223,7 +223,7 @@ Run the emulators from this folder (requires Java 11+):
 firebase emulators:start --project demo-zwyp
 ```
 
-Check the rules against the whole deal flow (about 40 checks):
+Check the rules against the whole deal flow (about 100 checks):
 
 ```bash
 firebase emulators:exec --only auth,firestore --project demo-zwyp "node ../scripts/test-flow.mjs"

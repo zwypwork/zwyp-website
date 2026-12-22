@@ -7,11 +7,12 @@ import { Icon, type IconName } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { effectiveStatus, OPEN_STATUSES } from "@/lib/firebase/deals";
 import { needsMe } from "@/lib/market/deal-actions";
-import { closeness } from "@/lib/market/format";
+import { closeness, isLive } from "@/lib/market/format";
 import { useBlocked, useDeals, useFeed, useMyListings, useNotifications } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
+import { NewTypeNotice } from "./new-type-notice";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 import { SetupPrompt } from "@/components/session/setup-prompt";
 import { SwapLoop } from "@/components/landing/swap-scene";
@@ -29,8 +30,8 @@ export function DashboardView() {
 
   const waiting = deals.filter((deal) => needsMe(deal, profile.uid, now));
   const open = deals.filter((deal) => OPEN_STATUSES.includes(effectiveStatus(deal, now)));
-  const live = myListings.filter((item) => item.status === "active");
-  const shelf = myListings.filter((item) => item.status === "active" || item.status === "reserved");
+  const live = myListings.filter(isLive);
+  const shelf = myListings.filter((item) => isLive(item) || item.status === "reserved");
   const drafts = myListings.filter((item) => item.status === "draft" || item.status === "paused").length;
   const unread = notifications?.filter((item) => !item.read).length ?? 0;
   const firstName = profile.displayName.split(" ")[0];
@@ -41,6 +42,7 @@ export function DashboardView() {
   return (
     <div className="flex flex-col gap-8 sm:gap-10">
       <SetupPrompt className="-mb-4 sm:-mb-6" />
+      <NewTypeNotice listings={myListings} />
       <div className="flex flex-col gap-3">
         <section className="relative isolate grid items-center gap-2 overflow-hidden rounded-[20px] bg-ink-violet p-5 text-white shadow-lift sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-6">
           <div
@@ -56,10 +58,10 @@ export function DashboardView() {
           <h1 className="mt-1 font-display text-[2.1rem] leading-[1.05] text-balance sm:text-[2.6rem]">Hi {firstName}</h1>
           <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-white/75">
             {waiting.length > 0
-              ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, offers expire after 48 hours.`
+              ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, responses close after 48 hours.`
               : live.length > 0
                 ? "Nothing is waiting on you right now. Your listings are live for people nearby."
-                : "List something you no longer use, and say what you'd take for it."}
+                : "List something you no longer use, to swap or give away."}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             {waiting.length > 0 ? (
@@ -111,7 +113,7 @@ export function DashboardView() {
             body={
               drafts > 0
                 ? `You have ${drafts} draft or paused ${drafts === 1 ? "listing" : "listings"}. Publish one so people nearby can find it.`
-                : "List something you no longer use and say what you'd take for it."
+                : "List something you no longer use, to swap or give away."
             }
             action={
               <Link href={drafts > 0 ? "/profile" : "/listings/new"} className={buttonStyles("primary", "sm")}>
@@ -167,7 +169,7 @@ function useNearby() {
   return useMemo(() => {
     if (!listings || !profile) return null;
     return listings
-      .filter((item) => item.ownerId !== profile.uid && !blocked.has(item.ownerId))
+      .filter((item) => isLive(item) && item.ownerId !== profile.uid && !blocked.has(item.ownerId))
       .map((item, index) => ({ item, index, distance: closeness(profile.location, item.location) }))
       .sort((a, b) => a.distance - b.distance || a.index - b.index)
       .slice(0, 10)

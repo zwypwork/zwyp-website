@@ -1,15 +1,16 @@
 import type { UserLocation } from "./user";
 
-/** What the owner will accept for a listing. */
-export type ListingType = "swap" | "sell" | "both";
+/** How the owner will part with a listing. `either` means swap or give away. */
+export type ListingType = "swap" | "give" | "either";
 
 export type ListingCondition = "new" | "like_new" | "good" | "fair";
 
 /**
  * Listing lifecycle. `paused` hides a listing without removing it; `removed`
- * is a soft delete so past deals still read correctly.
+ * is a soft delete so past deals still read correctly. `sold` is only on items
+ * bought before selling between members ended.
  */
-export type ListingStatus = "draft" | "active" | "paused" | "reserved" | "swapped" | "sold" | "removed";
+export type ListingStatus = "draft" | "active" | "paused" | "reserved" | "swapped" | "given" | "sold" | "removed";
 
 /** Owner details copied onto each listing so feed cards need no lookups. */
 export type ListingOwner = {
@@ -27,10 +28,13 @@ export type Listing = {
   categoryId: string;
   condition: ListingCondition;
   photos: string[];
-  type: ListingType;
+  /**
+   * `null` on an item listed only for sale, before selling ended: nobody can
+   * respond to it until its owner chooses again.
+   */
+  type: ListingType | null;
+  /** What the owner would like for it, if they said. Always `null` for a give-away. */
   wantInReturn: string | null;
-  /** Whole rupees; set when the listing can be bought. */
-  price: number | null;
   location: UserLocation;
   status: ListingStatus;
   /** The deal that has reserved this listing, while reserved or after completion. */
@@ -42,17 +46,21 @@ export type Listing = {
 /** Fields the owner edits on the listing form. */
 export type ListingDraft = Pick<
   Listing,
-  "title" | "description" | "categoryId" | "condition" | "photos" | "type" | "wantInReturn" | "price" | "location"
->;
-
-/** A swap offer or a buy request. Both share one lifecycle. */
-export type DealKind = "swap" | "buy";
+  "title" | "description" | "categoryId" | "condition" | "photos" | "wantInReturn" | "location"
+> & { type: ListingType };
 
 /**
- * - pending: waiting for the owner (shown as "Requested" for buys)
+ * Someone's response to a listing. `swap` offers an item back, `give` asks for
+ * it free. `buy` is only on requests made before selling between members ended;
+ * those can still be finished.
+ */
+export type DealKind = "swap" | "give" | "buy";
+
+/**
+ * - pending: a response waiting for the owner to pick
  * - countered: the owner asked for a different item; waiting for the requester
- * - accepted: both listings reserved, chat open
- * - declined / expired / cancelled: closed without a swap
+ * - accepted: the owner picked this person; items reserved, chat open
+ * - declined / expired / cancelled: closed without a handover
  * - completed: both sides marked it done
  */
 export type DealStatus = "pending" | "countered" | "accepted" | "declined" | "expired" | "cancelled" | "completed";
@@ -62,7 +70,6 @@ export type ListingSnapshot = {
   id: string;
   title: string;
   photo: string | null;
-  price: number | null;
 };
 
 export type DealCounter = {
@@ -86,9 +93,10 @@ export type Deal = {
   offered: ListingSnapshot | null;
   /** Every listing this deal reserves, for queries and rules. */
   listingIds: string[];
+  /** Why the requester should get it. Older offers may have none. */
   note: string | null;
   counter: DealCounter | null;
-  /** Agreed price for buys, paid at the meet-up in version 1. */
+  /** Old buy requests only: whole rupees, paid at the meet-up. */
   price: number | null;
   doneBy: string[];
   ratedBy: string[];

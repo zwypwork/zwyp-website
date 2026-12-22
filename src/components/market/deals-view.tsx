@@ -35,6 +35,9 @@ export const STATUS_TONE: Record<DealStatus, PillTone> = {
 export function dealHeadline(deal: Deal, uid: string) {
   const other = otherParty(deal, uid).displayName;
   const iAsked = deal.requesterId === uid;
+  if (deal.kind === "give") {
+    return iAsked ? `You asked ${other} for ${deal.listing.title}` : `${other} would like your ${deal.listing.title}`;
+  }
   if (deal.kind === "buy") {
     return iAsked
       ? `You asked to buy ${deal.listing.title}`
@@ -45,7 +48,7 @@ export function dealHeadline(deal: Deal, uid: string) {
     : `${other} offers ${deal.offered?.title} for your ${deal.listing.title}`;
 }
 
-/** Inbox of swap offers and buy requests, sent and received. */
+/** Inbox of swaps and give-aways, sent and received. */
 export function DealsView() {
   const deals = useDeals();
   const profile = useProfile();
@@ -80,7 +83,7 @@ export function DealsView() {
           deals.length === 0 ? (
             <EmptyState
               title="No deals yet"
-              body="Offers you make and receive land here. Find something you like and offer a swap."
+              body="Responses you send and receive land here. Find something you like and tell the owner why."
               action={
                 <Link href="/feed" className={buttonStyles("primary", "sm")}>
                   Browse listings

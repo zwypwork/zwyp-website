@@ -6,7 +6,7 @@ import type { SessionUser, UserProfile } from "@/types/user";
  * - initializing: auth or profile still loading
  * - signedOut: no account session
  * - onboarding: signed in, profile not finished yet. They can browse and use
- *   the app; swapping, buying and listing ask them to finish setup first.
+ *   the app; listing and responding ask them to finish setup first.
  * - ready: signed in with a completed profile
  */
 export type SessionStatus = "initializing" | "signedOut" | "onboarding" | "ready";

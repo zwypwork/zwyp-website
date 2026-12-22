@@ -8,7 +8,7 @@ import { Icon } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Select } from "@/components/ui/select";
 import { CATEGORIES, categoryLabel } from "@/lib/data/categories";
-import { CLOSENESS_LABEL, closeness } from "@/lib/market/format";
+import { CLOSENESS_LABEL, closeness, isLive } from "@/lib/market/format";
 import { useBlocked, useFeed, useFeedFailed, useMyListings } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
@@ -16,7 +16,7 @@ import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 import { EmptyState } from "./page-bits";
 import { Segmented } from "./segmented";
 
-type Kind = "all" | "swap" | "buy";
+type Kind = "all" | "swap" | "give";
 type Range = "anywhere" | "state" | "city" | "area";
 type Sort = "nearest" | "newest";
 
@@ -60,7 +60,7 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
   const listings = useFeed();
   const failed = useFeedFailed();
   const myListings = useMyListings();
-  const myLive = myListings?.filter((item) => item.status === "active").length ?? 0;
+  const myLive = myListings?.filter(isLive).length ?? 0;
   const filters = useFilters();
   const { kind, categoryId, search, visible, update, clear } = filters;
   const range: Range = place ? filters.range : "anywhere";
@@ -73,7 +73,9 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return listings
       .filter((item) => item.ownerId !== profile?.uid && !blocked.has(item.ownerId))
-      .filter((item) => kind === "all" || (kind === "swap" ? item.type !== "sell" : item.type !== "swap"))
+      // Items that were only for sale stay hidden until their owner chooses again.
+      .filter(isLive)
+      .filter((item) => kind === "all" || item.type === kind || item.type === "either")
       .filter((item) => !categoryId || item.categoryId === categoryId)
       .map((item) => ({ item, distance: closeness(place, item.location) }))
       .filter(({ distance }) => distance <= RANGE_LIMIT[range])
@@ -114,7 +116,7 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
             <h1 className="font-display text-[2.3rem] leading-[1.02] text-ink-violet text-balance sm:text-[3.2rem]">
               {city ? `Up for grabs around ${city}` : "Up for grabs on Zwyp"}
             </h1>
-            <p className="text-[15px] text-muted">Offer something of yours in return, or buy it outright.</p>
+            <p className="text-[15px] text-muted">Tell the owner why it should go to you, and offer something in return if you like.</p>
           </div>
         )}
         {listings && (
@@ -152,7 +154,7 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
           body={
             filtered
               ? "Try another search, a wider area, or a different category."
-              : "Be the first near you. List something you no longer use and say what you'd want for it."
+              : "Be the first near you. List something you no longer use, to swap or give away."
           }
           action={
             filtered ? (
@@ -239,7 +241,7 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
             options={[
               { id: "all", label: "All" },
               { id: "swap", label: "Swap" },
-              { id: "buy", label: "Buy" },
+              { id: "give", label: "Give away" },
             ]}
           />
           {hasPlace && (

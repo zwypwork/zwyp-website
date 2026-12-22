@@ -12,11 +12,12 @@ import {
   serverTimestamp,
   Timestamp,
   updateDoc,
+  waitForPendingWrites,
   where,
   writeBatch,
   type DocumentData,
 } from "firebase/firestore";
-import type { ChatMessage, Deal, DealStatus, Listing, ListingSnapshot } from "@/types/market";
+import type { ChatMessage, Deal, DealKind, DealStatus, Listing, ListingSnapshot, ListingStatus } from "@/types/market";
 import type { UserProfile } from "@/types/user";
 import { firebase } from "./client";
 import { toDate } from "./convert";
@@ -43,7 +44,7 @@ function messagesCol(dealId: string) {
 
 function toSnapshot(data: DocumentData | null | undefined): ListingSnapshot | null {
   if (!data) return null;
-  return { id: data.id, title: data.title, photo: data.photo ?? null, price: data.price ?? null };
+  return { id: data.id, title: data.title, photo: data.photo ?? null };
 }
 
 function toDeal(id: string, data: DocumentData): Deal {
@@ -91,23 +92,39 @@ export function otherParty(deal: Deal, uid: string) {
   return { uid: otherId, ...(deal.people[otherId] ?? { displayName: "Member", photoUrl: null }) };
 }
 
+/** The item this member puts into the deal. Someone asking for a give-away has none. */
+export function itemOf(deal: Deal, uid: string) {
+  return uid === deal.ownerId ? deal.listing : deal.offered;
+}
+
 function dealLink(id: string) {
   return `/deals/${id}`;
 }
 
 // ---------------------------------------------------------------- creating
 
-type NewDeal = {
-  kind: "swap" | "buy";
+/** Shortest and longest reason someone can send. The rules check the same. */
+export const REASON_MIN = 10;
+export const REASON_MAX = 300;
+
+type NewResponse = {
   target: Listing;
+  /** The member's own item, given in return. Without one they are asking for it free. */
   offered: Listing | null;
-  note: string | null;
+  /** Why the owner should pick them. */
+  reason: string;
   me: UserProfile;
 };
 
-export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
+/** Answers a listing. The owner sees every response and picks one. */
+export async function respondToListing({ target, offered, reason, me }: NewResponse) {
+  // One open response each, also from a second tab or the phone.
+  const existing = await findMyOpenDeal(target.id, me.uid);
+  if (existing) return existing.id;
+
+  const note = reason.trim().slice(0, REASON_MAX);
   const ref = await addDoc(dealsCol(), {
-    kind,
+    kind: offered ? "swap" : "give",
     status: "pending",
     listing: snapshotOf(target),
     ownerId: target.ownerId,
@@ -117,11 +134,11 @@ export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
       [me.uid]: { displayName: me.displayName, photoUrl: me.photoUrl },
       [target.ownerId]: { displayName: target.owner.displayName, photoUrl: target.owner.photoUrl },
     },
-    offered: kind === "swap" && offered ? snapshotOf(offered) : null,
-    listingIds: kind === "swap" && offered ? [target.id, offered.id] : [target.id],
-    note: note?.trim() ? note.trim().slice(0, 300) : null,
+    offered: offered ? snapshotOf(offered) : null,
+    listingIds: offered ? [target.id, offered.id] : [target.id],
+    note,
     counter: null,
-    price: kind === "buy" ? target.price : null,
+    price: null,
     doneBy: [],
     ratedBy: [],
     cancelledBy: null,
@@ -134,11 +151,8 @@ export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
 
   await notify(target.ownerId, me.uid, {
     type: "deal_new",
-    title: kind === "swap" ? `${me.displayName} wants to swap` : `${me.displayName} wants to buy`,
-    body:
-      kind === "swap" && offered
-        ? `${offered.title} for ${target.title}`
-        : `${target.title} for ₹${target.price?.toLocaleString("en-IN")}`,
+    title: offered ? `${me.displayName} offers ${offered.title}` : `${me.displayName} would like your ${target.title}`,
+    body: offered ? `For your ${target.title}. ${note}` : note,
     link: dealLink(ref.id),
   });
 
@@ -148,9 +162,10 @@ export async function createDeal({ kind, target, offered, note, me }: NewDeal) {
 // --------------------------------------------------------------- answering
 
 /**
- * Accepts a pending deal (owner) or a counter (requester), reserving every
- * listing in it. Other open offers on those items can no longer go through,
- * so the ones this member is part of are closed and the other person told.
+ * The owner picks this response, or the requester accepts a counter. Reserves
+ * every listing in it and opens the chat. Other open responses on those items
+ * can no longer go through, so the ones this member is part of are closed and
+ * the other people told.
  */
 export async function acceptDeal(deal: Deal, me: UserProfile, myDeals: Deal[] = []) {
   const batch = writeBatch(firebase().db);
@@ -170,14 +185,21 @@ export async function acceptDeal(deal: Deal, me: UserProfile, myDeals: Deal[] = 
   const other = otherParty(deal, me.uid);
   await notify(other.uid, me.uid, {
     type: "deal_accepted",
-    title: "Offer accepted",
-    body: `${deal.listing.title} is reserved for you. Agree a time to meet.`,
+    title: takingCounter ? `${me.displayName} said yes` : `${me.displayName} picked you`,
+    body: takingCounter
+      ? `You'll swap ${deal.listing.title} for their ${deal.counter!.listing.title}. Both are reserved. Agree a time to meet.`
+      : `${deal.listing.title} is reserved for you. Say hello and agree a time to meet.`,
     link: dealLink(deal.id),
   });
 
-  const reserved = new Set(listingIds);
-  const competing = myDeals.filter((other) => other.id !== deal.id && offerItems(other).some((id) => reserved.has(id)));
-  await closeOffers(competing, me, "went to another deal");
+  const titles = new Map([deal.listing, takingCounter ? deal.counter!.listing : deal.offered].flatMap((item) => (item ? [[item.id, item.title]] : [])));
+  await closeOffers(
+    myDeals.flatMap((rival) => {
+      const taken = rival.id === deal.id ? undefined : offerItems(rival).find((id) => listingIds.includes(id));
+      return taken ? [{ deal: rival, item: titles.get(taken) ?? rival.listing.title, status: "reserved" as const }] : [];
+    }),
+    me,
+  );
 }
 
 export async function declineDeal(deal: Deal, me: UserProfile) {
@@ -186,12 +208,15 @@ export async function declineDeal(deal: Deal, me: UserProfile) {
   await notify(other.uid, me.uid, {
     type: "deal_declined",
     title: `${me.displayName} declined`,
-    body: deal.status === "countered" ? "They passed on your counter." : `Your request for ${deal.listing.title} was declined.`,
+    body:
+      deal.status === "countered"
+        ? `They'd rather not swap their ${deal.counter?.listing.title}. Your ${deal.listing.title} is still listed.`
+        : `They won't be going ahead with you for ${deal.listing.title}.`,
     link: dealLink(deal.id),
   });
 }
 
-/** The owner asks for a different item from the requester instead. */
+/** Swaps only: the owner asks for a different item from the requester instead. */
 export async function counterDeal(deal: Deal, me: UserProfile, wanted: Listing, note: string | null) {
   await updateDoc(dealRef(deal.id), {
     status: "countered",
@@ -222,7 +247,10 @@ export async function cancelDeal(deal: Deal, me: UserProfile) {
   await notify(other.uid, me.uid, {
     type: "deal_cancelled",
     title: `${me.displayName} called it off`,
-    body: `The deal for ${deal.listing.title} was cancelled.`,
+    body:
+      deal.status === "accepted"
+        ? `The deal for ${deal.listing.title} is off.${itemOf(deal, other.uid) ? ` Your ${itemOf(deal, other.uid)!.title} is no longer reserved.` : ""}`
+        : `Their response for ${deal.listing.title} was withdrawn.`,
     link: dealLink(deal.id),
   });
 }
@@ -239,12 +267,12 @@ function isOpenOffer(deal: Deal, now = Date.now()) {
   return status === "pending" || status === "countered";
 }
 
-/**
- * Closes open offers that can no longer go through and tells the other person.
- * `why` finishes "Your offer was closed because an item in it …".
- */
-async function closeOffers(deals: Deal[], me: UserProfile, why: string) {
-  for (const deal of deals.filter((d) => isOpenOffer(d))) {
+/** An open response that can't go through, and the item that is gone. */
+type Blocked = { deal: Deal; item: string; status: ListingStatus };
+
+/** Closes open responses that can no longer go through and tells the other person. */
+async function closeOffers(blocked: Blocked[], me: UserProfile) {
+  for (const { deal, item, status } of blocked.filter((entry) => isOpenOffer(entry.deal))) {
     try {
       await updateDoc(dealRef(deal.id), { status: "cancelled", cancelledBy: me.uid, updatedAt: serverTimestamp() });
     } catch (error) {
@@ -255,11 +283,20 @@ async function closeOffers(deals: Deal[], me: UserProfile, why: string) {
     const other = otherParty(deal, me.uid);
     await notify(other.uid, me.uid, {
       type: "deal_cancelled",
-      title: `Offer for ${deal.listing.title} closed`,
-      body: `An item in it ${why}, so it can't go through. Your items are still listed.`,
+      title: status === "removed" ? `${item} is no longer listed` : `${item} went to someone else`,
+      body: closedBody(deal, other.uid),
       link: dealLink(deal.id),
     });
   }
+}
+
+/** What closing an open response means for the person being told. */
+function closedBody(deal: Deal, uid: string) {
+  const theirs = itemOf(deal, uid);
+  const what = deal.kind === "swap" ? "swap offer" : "request";
+  return theirs
+    ? `So the ${what} is closed. Nothing changes for your ${theirs.title}.`
+    : `So your ${what} is closed. Have a look at what else is near you.`;
 }
 
 /** Item states an open offer can wait on. Paused items keep their offers until resumed. */
@@ -267,22 +304,38 @@ const OFFER_CAN_WAIT = ["active", "paused"];
 
 /**
  * Closes this member's open offers that involve one of their own items that
- * is no longer available (in another deal, swapped, sold or removed). Covers
- * an accept that happened on the other person's side.
+ * is no longer available (in another deal, swapped, given away or removed).
+ * Covers an accept that happened on the other person's side.
+ *
+ * Lists show this browser's own changes before the server agrees, so an accept
+ * that is about to be refused already looks like a reserved item. Each item is
+ * therefore read again once those changes are settled: nobody's response is
+ * closed over an accept that didn't go through.
  */
 export async function closeStuckOffers(myDeals: Deal[], myListings: Listing[], me: UserProfile) {
   const unavailable = new Map(
     myListings.filter((item) => !OFFER_CAN_WAIT.includes(item.status)).map((item) => [item.id, item]),
   );
-  const stuck = myDeals.filter(
-    (deal) =>
-      isOpenOffer(deal) &&
-      offerItems(deal).some((id) => {
-        const item = unavailable.get(id);
-        return item && item.dealId !== deal.id;
-      }),
+  const stuck = myDeals.flatMap((deal) => {
+    if (!isOpenOffer(deal)) return [];
+    const id = offerItems(deal).find((itemId) => unavailable.has(itemId) && unavailable.get(itemId)!.dealId !== deal.id);
+    return id ? [{ deal, id }] : [];
+  });
+  if (stuck.length === 0) return;
+
+  await waitForPendingWrites(firebase().db);
+  const settled = new Map<string, DocumentData | undefined>();
+  for (const id of new Set(stuck.map((entry) => entry.id))) {
+    settled.set(id, (await getDoc(listingRef(id))).data());
+  }
+  await closeOffers(
+    stuck.flatMap(({ deal, id }) => {
+      const item = settled.get(id);
+      const gone = item && !OFFER_CAN_WAIT.includes(item.status) && item.dealId !== deal.id;
+      return gone ? [{ deal, item: item.title as string, status: item.status as ListingStatus }] : [];
+    }),
+    me,
   );
-  await closeOffers(stuck, me, "is no longer available");
 }
 
 // ---------------------------------------------------------- deleting items
@@ -318,7 +371,7 @@ export async function removeListingAndCloseOffers(listing: Listing, deals: Deal[
         title: `${me.displayName} deleted ${listing.title}`,
         body:
           deal.ownerId === me.uid
-            ? `Your offer for ${listing.title} was closed because they deleted it. Your items are still listed.`
+            ? closedBody(deal, other.uid)
             : `Their item ${listing.title} was deleted, so the offer was closed. Your ${deal.listing.title} is still listed.`,
         link: dealLink(deal.id),
       });
@@ -381,6 +434,9 @@ export async function recordExpiry(deal: Deal) {
   await updateDoc(dealRef(deal.id), { status: "expired", updatedAt: serverTimestamp() });
 }
 
+/** What the items in a finished deal become. The rules check the same pairs. */
+const FINAL_STATUS: Record<DealKind, ListingStatus> = { swap: "swapped", give: "given", buy: "sold" };
+
 /** Marks the meet-up done for one side; the second confirmation completes the deal. */
 export async function markDealDone(deal: Deal, me: UserProfile) {
   const bothDone = deal.doneBy.some((uid) => uid !== me.uid);
@@ -392,9 +448,8 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
       doneBy: arrayUnion(me.uid),
       updatedAt: serverTimestamp(),
     });
-    const finalStatus = deal.kind === "swap" ? "swapped" : "sold";
     for (const id of deal.listingIds) {
-      batch.update(listingRef(id), { status: finalStatus, updatedAt: serverTimestamp() });
+      batch.update(listingRef(id), { status: FINAL_STATUS[deal.kind], updatedAt: serverTimestamp() });
     }
   } else {
     batch.update(dealRef(deal.id), {
@@ -412,14 +467,14 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
     bothDone
       ? {
           type: "rate_request",
-          title: `Swap complete with ${me.displayName}`,
-          body: "Rate how it went.",
+          title: deal.kind === "swap" ? `Swap complete with ${me.displayName}` : `${deal.listing.title} was handed over`,
+          body: `Rate how it went with ${me.displayName}.`,
           link: dealLink(deal.id),
         }
       : {
           type: "done_reminder",
-          title: `${me.displayName} marked it done`,
-          body: `Tap Mark as done to finish the ${deal.listing.title} deal.`,
+          title: deal.kind === "swap" ? `${me.displayName} says you've swapped` : `${me.displayName} says it's handed over`,
+          body: `Confirm it too, to finish the ${deal.listing.title} deal.`,
           link: dealLink(deal.id),
         },
   );
@@ -471,8 +526,8 @@ export function subscribeMemberDeals(uid: string, onChange: (deals: Deal[]) => v
   };
 }
 
-/** The member's own open request for a listing, if any. */
-export async function findMyOpenDeal(listingId: string, uid: string) {
+/** The member's own open response to a listing, if any. */
+async function findMyOpenDeal(listingId: string, uid: string) {
   const snapshot = await getDocs(
     query(dealsCol(), where("requesterId", "==", uid), where("listing.id", "==", listingId)),
   );

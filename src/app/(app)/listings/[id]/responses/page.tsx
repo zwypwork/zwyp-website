@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DealComposer } from "@/components/market/deal-composer";
 import { PageLoader } from "@/components/market/page-bits";
-import { RequireSetup } from "@/components/session/require-setup";
+import { ResponsesView } from "@/components/market/responses-view";
 
-export const metadata: Metadata = { title: "Buy now" };
+export const metadata: Metadata = { title: "Responses" };
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<PageLoader />}>
-      <RequireSetup>
-        <DealComposer params={params} kind="buy" />
-      </RequireSetup>
+      <ResponsesView params={params} />
     </Suspense>
   );
 }

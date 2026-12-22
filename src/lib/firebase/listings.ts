@@ -12,7 +12,7 @@ import {
   type DocumentData,
 } from "firebase/firestore";
 import { categoryLabel } from "@/lib/data/categories";
-import type { Listing, ListingDraft, ListingSnapshot, ListingStatus } from "@/types/market";
+import type { Listing, ListingDraft, ListingSnapshot, ListingStatus, ListingType } from "@/types/market";
 import type { UserProfile } from "@/types/user";
 import { firebase } from "./client";
 import { toDate } from "./convert";
@@ -31,6 +31,15 @@ export function listingRef(id: string) {
   return doc(firebase().db, LISTINGS, id);
 }
 
+/**
+ * Items listed before selling ended: "swap or sell" carries on as a swap, and
+ * "sell" has no type until its owner chooses one.
+ */
+function toType(stored: unknown): ListingType | null {
+  if (stored === "sell") return null;
+  return stored === "give" || stored === "either" ? stored : "swap";
+}
+
 export function toListing(id: string, data: DocumentData): Listing {
   return {
     id,
@@ -41,9 +50,8 @@ export function toListing(id: string, data: DocumentData): Listing {
     categoryId: data.categoryId ?? "other",
     condition: data.condition ?? "good",
     photos: data.photos ?? [],
-    type: data.type ?? "swap",
+    type: toType(data.type),
     wantInReturn: data.wantInReturn ?? null,
-    price: data.price ?? null,
     location: data.location,
     status: data.status ?? "active",
     dealId: data.dealId ?? null,
@@ -61,19 +69,20 @@ function searchText(draft: ListingDraft) {
     .slice(0, 400);
 }
 
-/** Keeps only the fields that match the listing type. */
-function normalise(draft: ListingDraft): ListingDraft {
+/** Tidies the text and keeps only the fields that match the listing type. */
+function normalise(draft: ListingDraft) {
   return {
     ...draft,
     title: draft.title.trim(),
     description: draft.description.trim(),
-    wantInReturn: draft.type === "sell" ? null : (draft.wantInReturn?.trim() ?? null),
-    price: draft.type === "swap" ? null : draft.price === null ? null : Math.round(draft.price),
+    wantInReturn: draft.type === "give" ? null : draft.wantInReturn?.trim() || null,
+    // Members no longer sell to each other; clears the price on items that had one.
+    price: null,
   };
 }
 
 export function snapshotOf(listing: Listing): ListingSnapshot {
-  return { id: listing.id, title: listing.title, photo: listing.photos[0] ?? null, price: listing.price };
+  return { id: listing.id, title: listing.title, photo: listing.photos[0] ?? null };
 }
 
 export async function createListing(owner: UserProfile, draft: ListingDraft, status: "active" | "draft") {
@@ -131,7 +140,7 @@ export function subscribeActiveListings(onChange: (listings: Listing[]) => void,
 }
 
 /** Listing states anyone signed in may see on another member's profile. */
-const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "swapped", "sold"];
+const PUBLIC_STATUSES: ListingStatus[] = ["active", "reserved", "swapped", "given", "sold"];
 
 /**
  * Another member's listings that others may see, newest first. Their drafts,

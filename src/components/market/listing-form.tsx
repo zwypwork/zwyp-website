@@ -25,7 +25,7 @@ const MAX_PHOTOS = 6;
 
 type Photo = { key: string; url: string | null; file: File | null; preview: string };
 
-type Errors = Partial<Record<"photos" | "title" | "categoryId" | "wantInReturn" | "price" | "location", string>>;
+type Errors = Partial<Record<"photos" | "title" | "categoryId" | "type" | "wantInReturn" | "location", string>>;
 
 /** Add or edit a listing. Photos upload to Cloudinary when the form is saved. */
 export function ListingForm({ listing }: { listing?: Listing }) {
@@ -46,9 +46,8 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
   const [title, setTitle] = useState(listing?.title ?? "");
   const [categoryId, setCategoryId] = useState(listing?.categoryId ?? "");
   const [condition, setCondition] = useState<ListingCondition>(listing?.condition ?? "good");
-  const [type, setType] = useState<ListingType>(listing?.type ?? "swap");
+  const [type, setType] = useState<ListingType | null>(listing ? listing.type : "swap");
   const [wantInReturn, setWantInReturn] = useState(listing?.wantInReturn ?? "");
-  const [price, setPrice] = useState(listing?.price ? String(listing.price) : "");
   const [location, setLocation] = useState<UserLocation | null>(listing?.location ?? profile.location ?? null);
   const [description, setDescription] = useState(listing?.description ?? "");
   const [errors, setErrors] = useState<Errors>({});
@@ -102,9 +101,8 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
     if (photos.length === 0) next.photos = "Add at least one photo.";
     if (title.trim().length < 3) next.title = "Give it a name of at least 3 characters.";
     if (!categoryId) next.categoryId = "Pick a category.";
-    if (type !== "sell" && wantInReturn.trim().length < 2) next.wantInReturn = "Say what you'd swap it for.";
-    const amount = Number(price);
-    if (type !== "swap" && (!Number.isInteger(amount) || amount < 1)) next.price = "Enter a price in whole rupees.";
+    if (!type) next.type = "Choose what you want to do with it.";
+    if (type !== "give" && wantInReturn.trim().length === 1) next.wantInReturn = "Write a little more, or leave it empty.";
     if (!location) next.location = "Choose where the item is.";
     return next;
   }
@@ -113,7 +111,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
     const found = validate();
     setErrors(found);
     setFormError(null);
-    if (Object.values(found).some(Boolean)) return;
+    if (Object.values(found).some(Boolean) || !type) return;
 
     setSaving(status);
     try {
@@ -137,8 +135,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         categoryId,
         condition,
         type,
-        wantInReturn: type === "sell" ? null : wantInReturn,
-        price: type === "swap" ? null : Number(price),
+        wantInReturn,
         photos: urls,
         location: location!,
       };
@@ -287,7 +284,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-medium text-ink">How do you want to trade it?</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink">What do you want to do with it?</legend>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             {LISTING_TYPES.map((item) => (
               <ChoiceCard
@@ -300,28 +297,20 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
               />
             ))}
           </div>
+          {errors.type && <p className="text-[13px] text-danger">{errors.type}</p>}
+          {listing && listing.type === null && (
+            <p className="text-[13px] text-muted">This item was for sale. Members no longer sell to each other on Zwyp.</p>
+          )}
         </fieldset>
 
-        {type !== "sell" && (
+        {type && type !== "give" && (
           <TextField
-            label="What would you swap it for?"
+            label={<>What would you like for it? <span className="font-normal text-muted">(optional)</span></>}
             placeholder="e.g. a road bike or a film camera"
             value={wantInReturn}
             maxLength={200}
             onChange={(event) => setWantInReturn(event.target.value)}
             error={errors.wantInReturn}
-          />
-        )}
-
-        {type !== "swap" && (
-          <TextField
-            label="Price (₹)"
-            inputMode="numeric"
-            placeholder="e.g. 4500"
-            value={price}
-            onChange={(event) => setPrice(event.target.value.replace(/[^\d]/g, "").slice(0, 8))}
-            error={errors.price}
-            hint="Buyers pay in person at the meet-up."
           />
         )}
 

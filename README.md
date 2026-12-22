@@ -41,15 +41,29 @@ Members sign up with email and password or with Google. Email sign-ups get a ver
 
 The version 1 flow from the client's "Zwyp Full Working Flow":
 
-- List an item with photos, category, condition and location, for swap, sale or both. Edit, pause or delete it.
-- Home feed of nearby listings: search, Swap/Buy filter, distance, category, nearest or newest.
-- Swap: offer one of your items. The owner accepts, declines or counters. Offers expire after 48 hours.
-- Buy: request at the listed price, pay at the meet-up. Delivery and in-app payment show as "coming later".
-- Chat once a deal is accepted. Either side can cancel, which puts the items back on the feed.
-- Both sides mark the deal done, the items become swapped or sold, and each rates the other 1–5.
+- List an item with photos, category, condition and location, to swap, give away or either. Edit, pause or delete it.
+- Home feed of nearby listings: search, Swap/Give away filter, distance, category, nearest or newest.
+- Respond: say why it should go to you, and offer an item (needed for a swap, optional for "either", not taken for a give-away). Responses close after 48 hours.
+- The owner sees every response at `/listings/{id}/responses` and picks one person. The others are told. For swaps they can ask for a different item.
+- Chat once someone is picked. Either side can cancel, which puts the items back on the feed.
+- Both sides confirm, the items become swapped or given away, and each rates the other 1–5.
 - Alerts, report and block, a 7-day "raise an issue" nudge, and an admin reports queue at `/admin`.
 
-There is no server code. Every step is a batch of client writes that `firebase/firestore.rules` checks, so the site runs on the free Spark plan. Push notifications and phone OTP are not built yet.
+Every step of a deal is a batch of client writes that `firebase/firestore.rules` checks, so rule changes must go live together with the site. The server code (`src/lib/server`) only sends phone notifications.
+
+Members used to be able to sell to each other. Items listed for "swap or sell" carry on as swaps, items that were only for sale are hidden until their owner chooses again, and buy requests that were already open can still be finished.
+
+## Try it locally
+
+Needs Java 11+ and the Firebase CLI. Nothing here touches the live database.
+
+```bash
+pnpm local
+```
+
+This starts the Firebase emulators and the site at http://localhost:3100, with sample members, items and responses. The sign-ins are printed when it is ready, and set at the top of `scripts/local.mjs`. Everything resets when you stop it with Ctrl+C.
+
+Don't use `pnpm dev` to try rule changes: it talks to the live project, whose rules only change when you deploy them.
 
 ## Firebase project
 
@@ -86,6 +100,7 @@ Sign in on the site, copy your uid from Firebase console → Authentication, the
 | `pnpm dev`   | Start the development server    |
 | `pnpm build` | Create a production build       |
 | `pnpm start` | Serve the production build      |
+| `pnpm local` | Site plus emulators and sample data |
 | `pnpm lint`  | Run ESLint                      |
 
 ## Deployment

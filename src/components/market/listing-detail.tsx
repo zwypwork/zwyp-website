@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { use, useEffect, useState } from "react";
+import { use, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -12,17 +12,20 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { categoryLabel } from "@/lib/data/categories";
 import { sizedPhoto } from "@/lib/media/photos";
 import { formatLocation } from "@/lib/data/locations";
-import { effectiveStatus, findMyOpenDeal, openOffersFor, removeListingAndCloseOffers } from "@/lib/firebase/deals";
+import { effectiveStatus, OPEN_STATUSES, openOffersFor, removeListingAndCloseOffers } from "@/lib/firebase/deals";
 import { setListingStatus } from "@/lib/firebase/listings";
-import { conditionLabel, dealStatusLabel, formatPrice, LISTING_STATUS_LABEL, timeAgo } from "@/lib/market/format";
+import { conditionLabel, dealStatusLabel, isLive, LISTING_STATUS_LABEL, needsNewType, timeAgo, TYPE_LABEL } from "@/lib/market/format";
 import { useBlocked, useDeals } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
-import type { Deal, Listing } from "@/types/market";
+import type { Listing } from "@/types/market";
 import { Dialog } from "./dialog";
-import { useListing } from "./hooks";
+import { DealRow } from "./deals-view";
+import { useListing, useNow } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
+import { NewTypeNotice } from "./new-type-notice";
 import { BackLink, EmptyState } from "./page-bits";
 import { ReportDialog } from "./report-dialog";
+import { ResponseForm } from "./response-form";
 import { StatusPill } from "./status-pill";
 
 export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -174,8 +177,6 @@ function Gallery({ listing }: { listing: Listing }) {
 }
 
 function Summary({ listing }: { listing: Listing }) {
-  const price = formatPrice(listing.price);
-
   return (
     <div className="flex flex-col gap-5">
       {listing.status !== "active" && (
@@ -185,26 +186,21 @@ function Summary({ listing }: { listing: Listing }) {
       )}
       <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.6rem]">{listing.title}</h1>
 
-      <div className="flex flex-col gap-3 rounded-[14px] bg-mist/50 p-5 ring-1 ring-line/70">
-        {listing.type !== "sell" && (
-          <div className="flex items-start gap-3">
-            <Icon name="swap" className="mt-0.5 text-violet" />
-            <div>
-              <p className="text-[13px] text-muted">Would swap for</p>
-              <p className="font-semibold text-ink">{listing.wantInReturn}</p>
-            </div>
+      {listing.type && (
+        <div className="flex items-start gap-3 rounded-[14px] bg-mist/50 p-5 ring-1 ring-line/70">
+          <Icon name={listing.type === "give" ? "gift" : "swap"} className="mt-0.5 text-violet" />
+          <div>
+            <p className="font-semibold text-ink">{TYPE_LABEL[listing.type]}</p>
+            <p className="text-[15px] text-muted">
+              {listing.type === "give"
+                ? "Free to the person the owner picks."
+                : listing.wantInReturn
+                  ? `Would like: ${listing.wantInReturn}`
+                  : "Open to offers."}
+            </p>
           </div>
-        )}
-        {price && (
-          <div className="flex items-start gap-3">
-            <Icon name="rupee" className="mt-0.5 text-violet" />
-            <div>
-              <p className="text-[13px] text-muted">{listing.type === "both" ? "Or buy it for" : "Price"}</p>
-              <p className="text-lg font-semibold text-ink tabular-nums">{price}</p>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
         <div>
@@ -228,24 +224,18 @@ function Summary({ listing }: { listing: Listing }) {
   );
 }
 
-/** What another member can do: offer a swap, buy, or report. */
+/** What another member can do: respond to the item, or report it. */
 function VisitorPanel({ listing }: { listing: Listing }) {
   const profile = useProfile()!;
   const blocked = useBlocked();
-  const [openDeal, setOpenDeal] = useState<Deal | null | undefined>(undefined);
+  const deals = useDeals();
+  const now = useNow();
   const [reporting, setReporting] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    findMyOpenDeal(listing.id, profile.uid)
-      .then((deal) => active && setOpenDeal(deal))
-      .catch(() => active && setOpenDeal(null));
-    return () => {
-      active = false;
-    };
-  }, [listing.id, profile.uid]);
-
-  const price = formatPrice(listing.price);
+  const openDeal = deals?.find(
+    (deal) =>
+      deal.requesterId === profile.uid && deal.listing.id === listing.id && OPEN_STATUSES.includes(effectiveStatus(deal, now)),
+  );
 
   return (
     <div className="flex flex-col gap-5">
@@ -267,31 +257,19 @@ function VisitorPanel({ listing }: { listing: Listing }) {
         </p>
       ) : openDeal ? (
         <Link href={`/deals/${openDeal.id}`} className={buttonStyles("secondary", "md", true)}>
-          {openDeal.kind === "swap" ? "You made an offer" : "You asked to buy"} ({dealStatusLabel(effectiveStatus(openDeal), openDeal.kind)})
+          {openDeal.status === "accepted" ? "You were picked. Open the chat" : `See your response (${dealStatusLabel(effectiveStatus(openDeal, now), openDeal.kind).toLowerCase()})`}
           <Icon name="chevronRight" className="size-[18px]" />
         </Link>
-      ) : listing.status === "active" ? (
-        <div className="flex flex-col gap-3 sm:flex-row">
-          {listing.type !== "sell" && (
-            <Link href={`/listings/${listing.id}/swap`} className={clsx(buttonStyles("primary", "md"), "sm:flex-1")}>
-              <Icon name="swap" className="size-[18px]" />
-              Offer a swap
-            </Link>
-          )}
-          {listing.type !== "swap" && (
-            <Link
-              href={`/listings/${listing.id}/buy`}
-              className={clsx(buttonStyles(listing.type === "both" ? "secondary" : "primary", "md"), "sm:flex-1")}
-            >
-              Buy now for {price}
-            </Link>
-          )}
-        </div>
+      ) : isLive(listing) ? (
+        // Wait for the member's own deals, so the form never flashes up for someone who already responded.
+        deals && <ResponseForm listing={listing} type={listing.type!} />
       ) : (
         <p className="rounded-(--radius-field) bg-line/50 px-4 py-3 text-sm text-muted">
           {listing.status === "reserved"
             ? "Reserved for someone else right now. It comes back if their deal falls through."
-            : "This item isn't available any more."}
+            : listing.status === "active"
+              ? "The owner is choosing how to pass this on. Check back soon."
+              : "This item isn't available any more."}
         </p>
       )}
 
@@ -323,7 +301,14 @@ function OwnerPanel({ listing }: { listing: Listing }) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const related = (deals ?? []).filter((deal) => deal.listingIds.includes(listing.id) || deal.listing.id === listing.id);
+  const now = useNow();
+  const responses = (deals ?? []).filter((deal) => deal.listing.id === listing.id);
+  const waiting = responses.filter((deal) => ["pending", "countered"].includes(effectiveStatus(deal, now)));
+  // Deals where this item is what the member gives for someone else's.
+  const offeredIn = (deals ?? []).filter(
+    (deal) => deal.offered?.id === listing.id && OPEN_STATUSES.includes(effectiveStatus(deal, now)),
+  );
+  const chooseAgain = needsNewType(listing);
   const editable = ["draft", "active", "paused"].includes(listing.status);
   const openOffers = openOffersFor(listing.id, deals ?? []);
 
@@ -357,12 +342,12 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           <Icon name="pencil" className="size-[18px]" />
           Edit
         </Link>
-        {listing.status === "active" && (
+        {isLive(listing) && (
           <Button variant="secondary" size="sm" loading={busy === "paused"} onClick={() => change("paused")} leading={<Icon name="pause" className="size-[18px]" />}>
             Pause
           </Button>
         )}
-        {(listing.status === "paused" || listing.status === "draft") && (
+        {(listing.status === "paused" || listing.status === "draft") && !chooseAgain && (
           <Button size="sm" loading={busy === "active"} onClick={() => change("active")} leading={<Icon name="play" className="size-[18px]" />}>
             {listing.status === "draft" ? "Publish" : "Resume"}
           </Button>
@@ -373,58 +358,77 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           </Button>
         )}
       </div>
-      {listing.status === "paused" && <p className="text-sm text-muted">Paused listings are hidden from the feed.</p>}
+      {chooseAgain && <NewTypeNotice listings={[listing]} />}
+      {listing.status === "paused" && !chooseAgain && <p className="text-sm text-muted">Paused listings are hidden from the feed.</p>}
       {listing.status === "reserved" && (
         <p className="text-sm text-muted">
-          This item is reserved in a deal. To delete it, cancel the deal first; the other person&apos;s item goes back on Browse.
+          This item is reserved in a deal. To delete it, cancel the deal first.
         </p>
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
 
-      <section aria-labelledby="deals-heading" className="flex flex-col gap-3">
-        <h2 id="deals-heading" className="font-semibold text-ink">
-          Offers and requests
-        </h2>
-        {related.length === 0 ? (
-          <p className="text-[15px] text-muted">None yet. You&apos;ll get an alert when someone makes an offer.</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {related.map((deal) => (
-              <li key={deal.id}>
-                <Link href={`/deals/${deal.id}`} className="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-line hover:ring-lilac">
+      {(responses.length > 0 || isLive(listing)) && (
+        <section aria-labelledby="deals-heading" className="flex flex-col gap-3">
+          <h2 id="deals-heading" className="font-semibold text-ink">
+            Responses
+          </h2>
+          {responses.length === 0 ? (
+            <p className="text-[15px] text-muted">None yet. You&apos;ll get an alert when someone writes to you.</p>
+          ) : (
+            <Link
+              href={`/listings/${listing.id}/responses`}
+              className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-line hover:ring-lilac"
+            >
+              <span className="flex shrink-0 -space-x-3">
+                {(waiting.length ? waiting : responses).slice(0, 3).map((deal) => (
                   <Avatar
+                    key={deal.id}
                     name={deal.people[deal.requesterId]?.displayName ?? "Member"}
                     src={deal.people[deal.requesterId]?.photoUrl}
                     size={40}
+                    className="ring-3 ring-white"
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">
-                      {deal.people[deal.requesterId]?.displayName}
-                    </span>
-                    <span className="block truncate text-[13px] text-muted">
-                      {deal.kind === "swap" ? `Offers ${deal.offered?.title}` : `Wants to buy for ${formatPrice(deal.price)}`}
-                    </span>
-                  </span>
-                  <StatusPill tone={effectiveStatus(deal) === "pending" ? "marigold" : "violet"}>
-                    {dealStatusLabel(effectiveStatus(deal), deal.kind, true)}
-                  </StatusPill>
-                </Link>
+                ))}
+              </span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold text-ink">
+                {listing.status === "reserved"
+                  ? "See who you picked"
+                  : waiting.length === 0
+                    ? "See past responses"
+                    : waiting.length === 1
+                      ? "1 person is waiting for your answer"
+                      : `${waiting.length} people are waiting. Pick one`}
+              </span>
+              <Icon name="chevronRight" className="text-muted" />
+            </Link>
+          )}
+        </section>
+      )}
+
+      {offeredIn.length > 0 && profile && (
+        <section aria-labelledby="offered-heading" className="flex flex-col gap-3">
+          <h2 id="offered-heading" className="font-semibold text-ink">
+            Where you&apos;ve offered it
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {offeredIn.map((deal) => (
+              <li key={deal.id}>
+                <DealRow deal={deal} uid={profile.uid} now={now} />
               </li>
             ))}
           </ul>
-        )}
-      </section>
+        </section>
+      )}
 
       <Dialog open={confirmRemove} onClose={() => setConfirmRemove(false)} title="Delete this listing?">
         <p className="text-[15px] leading-relaxed text-ink/85">
-          It disappears from the feed and your profile. Offers you&apos;ve already answered stay in your deals.
+          It disappears from the feed and your profile. Responses you&apos;ve already answered stay in your deals.
         </p>
         {openOffers.length > 0 && (
           <p className="text-[15px] leading-relaxed text-ink/85">
             {openOffers.length === 1
-              ? "1 open offer involves this item. It will be closed and the other person told."
-              : `${openOffers.length} open offers involve this item. They will be closed and the other people told.`}{" "}
-            Their items stay listed.
+              ? "1 open response involves this item. It will be closed and the other person told."
+              : `${openOffers.length} open responses involve this item. They will be closed and the other people told.`}
           </p>
         )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

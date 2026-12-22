@@ -13,6 +13,7 @@ import {
 import type { AppNotification, NotificationType } from "@/types/market";
 import { firebase } from "./client";
 import { toDate } from "./convert";
+import { pushAlert } from "./push";
 
 function notificationsCol(uid: string) {
   return collection(firebase().db, "users", uid, "notifications");
@@ -26,12 +27,12 @@ type NewNotification = {
 };
 
 /**
- * Leaves a notification for another member. Written by the member who acted,
- * since there is no server yet; a failure never blocks the action itself.
+ * Leaves a notification for another member and rings their phone. Written by
+ * the member who acted; a failure never blocks the action itself.
  */
 export async function notify(toUid: string, fromUid: string, notification: NewNotification) {
   try {
-    await addDoc(notificationsCol(toUid), {
+    const ref = await addDoc(notificationsCol(toUid), {
       ...notification,
       title: notification.title.slice(0, 120),
       body: notification.body.slice(0, 300),
@@ -39,6 +40,7 @@ export async function notify(toUid: string, fromUid: string, notification: NewNo
       read: false,
       createdAt: serverTimestamp(),
     });
+    void pushAlert(toUid, ref.id);
   } catch (error) {
     console.warn("Notification not sent", error);
   }

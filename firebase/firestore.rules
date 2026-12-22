@@ -360,7 +360,8 @@ service cloud.firestore {
     match /users/{uid}/notifications/{notificationId} {
       allow read, delete: if isOwner(uid);
 
-      // Written by the member whose action caused it (there is no server yet).
+      // Written by the member whose action caused it. Reminders and matches
+      // come from the server, which these rules do not apply to.
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'link', 'fromUid', 'read', 'createdAt'])
         && request.resource.data.fromUid == request.auth.uid

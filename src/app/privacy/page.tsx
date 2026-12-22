@@ -91,7 +91,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Google Firebase</strong> for sign-in and the database that holds profiles, listings, deals
-            and messages.
+            and messages, and for sending notifications to your phone if you turn them on in the app.
           </li>
           <li>
             <strong>Cloudinary</strong> for storing and resizing photos.

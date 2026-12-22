@@ -1,0 +1,37 @@
+import "server-only";
+import type { z } from "zod";
+import { adminAuth, serverReady } from "./firebase-admin";
+
+const reply = (status: number, error: string) => Response.json({ error }, { status });
+
+/**
+ * Wraps a route that members' phones and browsers call. Checks the Firebase ID
+ * token in the Authorization header and the shape of the body, then runs the
+ * handler with the caller's uid.
+ */
+export function memberRoute<T>(shape: z.ZodType<T>, handle: (uid: string, body: T) => Promise<object>) {
+  return async (request: Request) => {
+    const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+    if (!token) return reply(401, "Sign in first.");
+    if (!serverReady) return reply(503, "Phone notifications aren't set up yet.");
+
+    let uid: string;
+    try {
+      const claims = await adminAuth().verifyIdToken(token);
+      if (claims.firebase.sign_in_provider === "anonymous") return reply(401, "Sign in first.");
+      uid = claims.uid;
+    } catch {
+      return reply(401, "Sign in again.");
+    }
+
+    const body = shape.safeParse(await request.json().catch(() => null));
+    if (!body.success) return reply(400, "Unexpected request.");
+
+    try {
+      return Response.json(await handle(uid, body.data));
+    } catch (error) {
+      console.error("Push request failed", error);
+      return reply(500, "That didn't work.");
+    }
+  };
+}

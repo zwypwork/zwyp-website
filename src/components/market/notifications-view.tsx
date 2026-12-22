@@ -20,6 +20,10 @@ const ICON: Record<NotificationType, IconName> = {
   message: "chat",
   done_reminder: "check",
   rate_request: "star",
+  rated_you: "star",
+  offer_expiring: "bell",
+  meet_reminder: "check",
+  item_match: "tag",
 };
 
 /** One row on the page: a single alert, or several messages from the same chat folded together. */
@@ -122,7 +126,7 @@ export function NotificationsView() {
       </div>
 
       {groups.length === 0 ? (
-        <EmptyState title="No alerts yet" body="You'll hear here when someone makes an offer, replies, or sends a message." />
+        <EmptyState title="No alerts yet" body="You'll hear here when someone makes an offer, replies, or lists something you want." />
       ) : (
         <div className="flex flex-col gap-7">
           {groups.map((group) => (

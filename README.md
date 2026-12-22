@@ -91,3 +91,5 @@ Sign in on the site, copy your uid from Firebase console → Authentication, the
 ## Deployment
 
 Import the repository into Vercel. The framework preset (Next.js) and pnpm are detected automatically. Add the environment variables listed under **Configuration**.
+
+Phone notifications need two more, for the server only: `FIREBASE_SERVICE_ACCOUNT` (the Firebase service account key file) and `CRON_SECRET` (any long random text, for the daily reminders in `vercel.json`). See `.env.example`; how it works is in `firebase/SCHEMA.md`.

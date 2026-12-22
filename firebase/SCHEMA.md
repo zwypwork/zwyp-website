@@ -141,7 +141,31 @@ One per member per completed deal. `{ dealId, raterId, rateeId, raterName, stars
 
 ### `users/{uid}/notifications/{id}`
 
-Written by the member who acted (there is no server yet). `{ type, title, body, link, fromUid, read, createdAt }`. `link` is an in-site path. Only the recipient reads them, and can only change `read` or delete.
+`{ type, title, body, link, fromUid, read, createdAt, pushedAt? }`. `link` is an in-site path. Only the recipient reads them, and can only change `read` or delete.
+
+| Written by | Types |
+| --- | --- |
+| The member who acted | `deal_new`, `deal_accepted`, `deal_declined`, `deal_countered`, `deal_cancelled`, `message`, `done_reminder`, `rate_request`, `rated_you` |
+| The website's server | `item_match` (someone nearby listed a thing you want), `offer_expiring` (your answer is due within a day), `meet_reminder` (an accepted deal has gone quiet for 3 days) |
+
+`pushedAt` is set by the server when it sends the alert to the recipient's phones, so each goes out once.
+
+### Phone notifications (server only)
+
+Phones are rung by the website's server (`src/lib/server`, `src/app/api`) through Firebase Cloud Messaging. No security rule opens these collections, so clients can't read or write them.
+
+| Collection | Contents |
+| --- | --- |
+| `devices/{sha256 of token}` | `{ uid, token, platform (android \| ios), updatedAt }`. One per phone; it belongs to whoever signed in last. Removed at sign-out, or when the app is gone from the phone. |
+| `matchRuns/{listingId}` | `{ at }`. The item has already been matched to members' wants. |
+| `matchRhythm/{uid}` | `{ at }`. When the member's phone last rang for a match (at most every 3 hours). |
+
+| Route | Called by | Does |
+| --- | --- | --- |
+| `POST` / `DELETE /api/push/device` | The app | Signs a phone up, or removes it. |
+| `POST /api/push/alert` | App and website | Sends an alert the caller just wrote to the recipient's phones, if both are in the deal and neither the alert was sent before nor the caller is blocked. |
+| `POST /api/push/listing` | App and website | Alerts members in the same city who want the item. |
+| `GET /api/cron/reminders` | Vercel, daily at 10:00 India time | Sends `offer_expiring` and `meet_reminder`. |
 
 ### `users/{uid}/blocks/{blockedUid}`
 

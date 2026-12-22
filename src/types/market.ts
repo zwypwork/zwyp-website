@@ -126,7 +126,12 @@ export type NotificationType =
   | "deal_cancelled"
   | "message"
   | "done_reminder"
-  | "rate_request";
+  | "rate_request"
+  | "rated_you"
+  /** The next three are written by the server. */
+  | "offer_expiring"
+  | "meet_reminder"
+  | "item_match";
 
 export type AppNotification = {
   id: string;

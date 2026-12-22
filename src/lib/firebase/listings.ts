@@ -16,6 +16,7 @@ import type { Listing, ListingDraft, ListingSnapshot, ListingStatus } from "@/ty
 import type { UserProfile } from "@/types/user";
 import { firebase } from "./client";
 import { toDate } from "./convert";
+import { pushListing } from "./push";
 
 const LISTINGS = "listings";
 
@@ -87,6 +88,7 @@ export async function createListing(owner: UserProfile, draft: ListingDraft, sta
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+  if (status === "active") void pushListing(ref.id);
   return ref.id;
 }
 
@@ -99,6 +101,8 @@ export async function updateListing(id: string, owner: UserProfile, draft: Listi
     ...(status ? { status } : {}),
     updatedAt: serverTimestamp(),
   });
+  // Only the first time an item goes live tells anyone; the server keeps count.
+  if (status === "active") void pushListing(id);
 }
 
 /** Publish, pause or remove. Reserved and finished listings change through their deal. */

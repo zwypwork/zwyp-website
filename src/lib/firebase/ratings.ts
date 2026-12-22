@@ -15,6 +15,7 @@ import type { UserProfile } from "@/types/user";
 import { firebase } from "./client";
 import { toDate } from "./convert";
 import { otherParty } from "./deals";
+import { notify } from "./notifications";
 
 export type RatingSummary = { average: number | null; count: number };
 
@@ -39,6 +40,12 @@ export async function submitRating(deal: Deal, me: UserProfile, stars: number, r
   });
   batch.update(doc(firebase().db, "deals", deal.id), { ratedBy: arrayUnion(me.uid), updatedAt: serverTimestamp() });
   await batch.commit();
+  await notify(other.uid, me.uid, {
+    type: "rated_you",
+    title: `${me.displayName} gave you ${stars} ${stars === 1 ? "star" : "stars"}`,
+    body: review?.trim() || `For ${deal.listing.title}.`,
+    link: `/deals/${deal.id}`,
+  });
 }
 
 /** Ratings a member has received, newest first. */

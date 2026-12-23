@@ -10,6 +10,7 @@ import { useNotifications } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { AppNotification, NotificationType } from "@/types/market";
 import { EmptyState, PageLoader } from "./page-bits";
+import { PushPrompt } from "./push-prompt";
 
 const ICON: Record<NotificationType, IconName> = {
   deal_new: "swap",
@@ -124,6 +125,8 @@ export function NotificationsView() {
           </button>
         )}
       </div>
+
+      <PushPrompt place="alerts" />
 
       {groups.length === 0 ? (
         <EmptyState title="No alerts yet" body="You'll hear here when someone makes an offer, replies, or lists something you want." />

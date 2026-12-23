@@ -156,13 +156,13 @@ Phones are rung by the website's server (`src/lib/server`, `src/app/api`) throug
 
 | Collection | Contents |
 | --- | --- |
-| `devices/{sha256 of token}` | `{ uid, token, platform (android \| ios), updatedAt }`. One per phone; it belongs to whoever signed in last. Removed at sign-out, or when the app is gone from the phone. |
+| `devices/{sha256 of token}` | `{ uid, token, platform (android \| ios \| web), updatedAt }`. One per phone or browser; it belongs to whoever signed in last. Removed at sign-out, or when the app is gone from the phone. |
 | `matchRuns/{listingId}` | `{ at }`. The item has already been matched to members' wants. |
 | `matchRhythm/{uid}` | `{ at }`. When the member's phone last rang for a match (at most every 3 hours). |
 
 | Route | Called by | Does |
 | --- | --- | --- |
-| `POST` / `DELETE /api/push/device` | The app | Signs a phone up, or removes it. |
+| `POST` / `DELETE /api/push/device` | App and website | Signs a phone up, or removes it. |
 | `POST /api/push/alert` | App and website | Sends an alert the caller just wrote to the recipient's phones, if both are in the deal and neither the alert was sent before nor the caller is blocked. |
 | `POST /api/push/listing` | App and website | Alerts members in the same city who want the item. |
 | `GET /api/cron/reminders` | Vercel, daily at 10:00 India time | Sends `offer_expiring` and `meet_reminder`. |

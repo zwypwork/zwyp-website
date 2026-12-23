@@ -49,7 +49,7 @@ The version 1 flow from the client's "Zwyp Full Working Flow":
 - Both sides confirm, the items become swapped or given away, and each rates the other 1–5.
 - Alerts, report and block, a 7-day "raise an issue" nudge, and an admin reports queue at `/admin`.
 
-Every step of a deal is a batch of client writes that `firebase/firestore.rules` checks, so rule changes must go live together with the site. The server code (`src/lib/server`) only sends phone notifications.
+Every step of a deal is a batch of client writes that `firebase/firestore.rules` checks, so rule changes must go live together with the site. The server code (`src/lib/server`) only sends notifications to phones and browsers.
 
 Members used to be able to sell to each other. Items listed for "swap or sell" carry on as swaps, items that were only for sale are hidden until their owner chooses again, and buy requests that were already open can still be finished.
 
@@ -107,4 +107,4 @@ Sign in on the site, copy your uid from Firebase console → Authentication, the
 
 Import the repository into Vercel. The framework preset (Next.js) and pnpm are detected automatically. Add the environment variables listed under **Configuration**.
 
-Phone notifications need two more, for the server only: `FIREBASE_SERVICE_ACCOUNT` (the Firebase service account key file) and `CRON_SECRET` (any long random text, for the daily reminders in `vercel.json`). See `.env.example`; how it works is in `firebase/SCHEMA.md`.
+Phone and browser notifications need two more, for the server only: `FIREBASE_SERVICE_ACCOUNT` (the Firebase service account key file) and `CRON_SECRET` (any long random text, for the daily reminders in `vercel.json`). See `.env.example`; how it works is in `firebase/SCHEMA.md`.

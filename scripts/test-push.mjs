@@ -67,6 +67,9 @@ check("a phone signs up", (await call("POST", "/api/push/device", meera, { token
 await call("DELETE", "/api/push/device", tara, { token: meera.phone });
 check("others can't remove it", (await db.collection("devices").where("uid", "==", meera.uid).get()).size, 1);
 
+check("a browser signs up", (await call("POST", "/api/push/device", tara, { token: tara.phone, platform: "web" })).status, 200);
+check("an unknown kind is refused", (await call("POST", "/api/push/device", tara, { token: tara.phone, platform: "tv" })).status, 400);
+
 console.log("Alerts");
 const first = await leave(meera, aarav);
 check("strangers can't send it", (await call("POST", "/api/push/alert", tara, { to: meera.uid, id: first })).sent, 0);

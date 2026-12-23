@@ -13,6 +13,7 @@ import {
   updateProfile,
   type AuthProvider,
 } from "firebase/auth";
+import { turnOffPush } from "./browser-push";
 import { firebase } from "./client";
 
 export type SocialProvider = "google" | "apple";
@@ -135,6 +136,8 @@ export async function sendPasswordReset(email: string) {
 
 export async function signOut() {
   const { auth } = firebase();
+  // While still signed in: only the owner may remove this browser.
+  await turnOffPush().catch((error) => console.warn("Notifications not turned off", error));
   await firebaseSignOut(auth);
 }
 

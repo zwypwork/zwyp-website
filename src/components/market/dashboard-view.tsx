@@ -13,6 +13,7 @@ import { useProfile } from "@/stores/session-store";
 import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
 import { NewTypeNotice } from "./new-type-notice";
+import { PushPrompt } from "./push-prompt";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 import { SetupPrompt } from "@/components/session/setup-prompt";
 import { SwapLoop } from "@/components/landing/swap-scene";
@@ -43,6 +44,7 @@ export function DashboardView() {
     <div className="flex flex-col gap-8 sm:gap-10">
       <SetupPrompt className="-mb-4 sm:-mb-6" />
       <NewTypeNotice listings={myListings} />
+      <PushPrompt place="home" />
       <div className="flex flex-col gap-3">
         <section className="relative isolate grid items-center gap-2 overflow-hidden rounded-[20px] bg-ink-violet p-5 text-white shadow-lift sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-6">
           <div

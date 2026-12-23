@@ -5,7 +5,7 @@ import type { MulticastMessage } from "firebase-admin/messaging";
 import type { NotificationType } from "@/types/market";
 import { adminDb, adminMessaging, usingEmulators } from "./firebase-admin";
 
-/** Phones signed in to an account. Server only: no security rule opens it. */
+/** Phones and browsers signed in to an account. Server only: no security rule opens it. */
 const DEVICES = "devices";
 
 /** More phones than anyone uses; the oldest are ignored beyond this. */
@@ -62,6 +62,8 @@ export async function push(uid: string, id: string, alert: Alert, photo?: string
     notification: { title: alert.title, body: alert.body, ...(photo ? { imageUrl: photo } : {}) },
     data: { id, to: uid, type: alert.type, link: alert.link },
     android: { priority: "high", notification: { channelId: CHANNEL[alert.type], tag } },
+    // Browsers show it themselves; see public/sw.js. Undelivered ones are dropped after a day.
+    webpush: { headers: { Urgency: "high", TTL: "86400" } },
     apns: { payload: { aps: { sound: "default", threadId: alert.link } } },
   };
 

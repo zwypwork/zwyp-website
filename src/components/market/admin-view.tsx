@@ -8,9 +8,19 @@ import { setListingStatus } from "@/lib/firebase/listings";
 import { REPORT_REASONS } from "@/lib/firebase/safety";
 import { timeAgo } from "@/lib/market/format";
 import { useIsAdmin } from "@/stores/market-store";
-import type { Report } from "@/types/market";
+import type { Report, ReportTarget } from "@/types/market";
 import { EmptyState, PageLoader, PageTitle } from "./page-bits";
 import { StatusPill } from "./status-pill";
+
+const TARGET: Record<ReportTarget, { label: string; page: string }> = {
+  listing: { label: "Listing", page: "/listings/" },
+  user: { label: "Member", page: "/members/" },
+  product: { label: "Product", page: "/shop/products/" },
+  brand: { label: "Brand", page: "/shop/brands/" },
+  order: { label: "Order", page: "/shop/orders/" },
+  post: { label: "Post", page: "/community/" },
+  comment: { label: "Comment", page: "/community/" },
+};
 
 /** Reports queue for admins: remove a listing, or close the report. */
 export function AdminView() {
@@ -61,10 +71,10 @@ export function AdminView() {
               </div>
               <p className="text-[15px] text-ink">
                 <Link
-                  href={report.targetType === "listing" ? `/listings/${report.targetId}` : `/members/${report.targetId}`}
+                  href={TARGET[report.targetType].page + report.targetId.split("_")[0]}
                   className="font-semibold text-violet hover:underline"
                 >
-                  {report.targetType === "listing" ? "Listing" : "Member"}: {report.targetLabel}
+                  {TARGET[report.targetType].label}: {report.targetLabel}
                 </Link>
                 {" for "}
                 {reasonLabel(report.reason).toLowerCase()}

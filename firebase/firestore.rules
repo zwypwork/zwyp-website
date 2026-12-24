@@ -19,6 +19,23 @@ service cloud.firestore {
       return value == null || (value is string && value.size() <= maxLength);
     }
 
+    // Photos come from our own uploads or a Google account. A link to any other
+    // site would tell that site who is looking. Unsplash is sample data only.
+    function trustedPhoto(url) {
+      return url is string && url.size() <= 2048
+        && url.matches('^https://(res[.]cloudinary[.]com|images[.]unsplash[.]com|lh[0-9]+[.]googleusercontent[.]com)/.*$');
+    }
+
+    function photoOrNone(url) {
+      return url == null || trustedPhoto(url);
+    }
+
+    function validPerson(p) {
+      return p is map && p.keys().hasOnly(['displayName', 'photoUrl'])
+        && p.displayName is string && p.displayName.size() <= 40
+        && photoOrNone(p.get('photoUrl', null));
+    }
+
     function validLocation(loc) {
       return loc == null || (
         loc is map
@@ -63,17 +80,19 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // Public profiles are visible to every signed-in member so swaps can be matched.
-      allow read: if signedIn();
+      // A member can open a profile, but nobody can list or search them all.
+      allow get: if signedIn();
 
       allow create: if isOwner(uid)
         && validProfile(request.resource.data, uid)
+        && photoOrNone(request.resource.data.photoUrl)
         && request.resource.data.stats == { 'itemsListed': 0, 'swapsCompleted': 0 }
         && request.resource.data.createdAt == request.time;
 
       // Stats are maintained by trusted backend code only.
       allow update: if isOwner(uid)
         && validProfile(request.resource.data, uid)
+        && (request.resource.data.photoUrl == resource.data.photoUrl || photoOrNone(request.resource.data.photoUrl))
         && request.resource.data.stats == resource.data.stats
         && request.resource.data.createdAt == resource.data.createdAt;
 
@@ -109,14 +128,20 @@ service cloud.firestore {
       return d.keys().hasOnly([
           'ownerId', 'owner', 'title', 'description', 'categoryId', 'condition', 'photos',
           'type', 'wantInReturn', 'price', 'location', 'status', 'dealId', 'searchText',
-          'createdAt', 'updatedAt'
+          'createdAt', 'updatedAt', 'views', 'featuredUntil'
         ])
-        && d.owner is map && d.owner.keys().hasOnly(['displayName', 'photoUrl'])
+        && validPerson(d.owner)
         && d.title is string && d.title.size() >= 3 && d.title.size() <= 80
         && d.description is string && d.description.size() <= 1000
         && d.categoryId is string && d.categoryId.size() <= 40
         && d.condition in ['new', 'like_new', 'good', 'fair']
         && d.photos is list && d.photos.size() >= 1 && d.photos.size() <= 6
+        && trustedPhoto(d.photos[0])
+        && (d.photos.size() < 2 || trustedPhoto(d.photos[1]))
+        && (d.photos.size() < 3 || trustedPhoto(d.photos[2]))
+        && (d.photos.size() < 4 || trustedPhoto(d.photos[3]))
+        && (d.photos.size() < 5 || trustedPhoto(d.photos[4]))
+        && (d.photos.size() < 6 || trustedPhoto(d.photos[5]))
         && d.type in ['swap', 'give', 'either']
         && (d.wantInReturn == null
               || (d.type != 'give' && d.wantInReturn is string
@@ -126,6 +151,11 @@ service cloud.firestore {
         && d.location != null && validLocation(d.location)
         && d.searchText is string && d.searchText.size() <= 400
         && d.updatedAt == request.time;
+    }
+
+    // The server counts views and features items; nobody sets these from the site.
+    function serverFieldsKept(before, after) {
+      return !after.diff(before).affectedKeys().hasAny(['views', 'featuredUntil']);
     }
 
     // Status changes the owner makes directly (publish, pause, remove).
@@ -199,6 +229,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && validListing(request.resource.data)
+        && !request.resource.data.keys().hasAny(['views', 'featuredUntil'])
         && request.resource.data.status in ['draft', 'active']
         && request.resource.data.dealId == null
         && request.resource.data.createdAt == request.time;
@@ -206,6 +237,7 @@ service cloud.firestore {
       allow update: if (
           isOwner(resource.data.ownerId)
           && validListing(request.resource.data)
+          && serverFieldsKept(resource.data, request.resource.data)
           && request.resource.data.ownerId == resource.data.ownerId
           && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.dealId == resource.data.dealId
@@ -225,7 +257,8 @@ service cloud.firestore {
 
     function snapshot(s) {
       return s is map && s.keys().hasOnly(['id', 'title', 'photo', 'price'])
-        && s.id is string && s.title is string;
+        && s.id is string && s.title is string
+        && photoOrNone(s.get('photo', null));
     }
 
     // Fields fixed when a deal is created.
@@ -259,6 +292,23 @@ service cloud.firestore {
         || (from == 'completed' && to == 'completed');
     }
 
+    // What a member may set besides the status: only things about themselves.
+    function dealDetailsHonest(before, after) {
+      let me = request.auth.uid;
+      return (after.lastMessage == before.lastMessage
+            // The chat is open from being picked until both confirm.
+            || (before.status == 'accepted'
+                && after.lastMessage.keys().hasOnly(['text', 'senderId', 'at'])
+                && after.lastMessage.senderId == me
+                && after.lastMessage.text is string && after.lastMessage.text.size() <= 140
+                && after.lastMessage.at == request.time))
+        && (after.cancelledBy == before.cancelledBy
+            || (before.status != 'cancelled' && after.status == 'cancelled' && after.cancelledBy == me))
+        && (after.firstDoneAt == before.firstDoneAt
+            || (before.status == 'accepted' && before.firstDoneAt == null && after.firstDoneAt == request.time))
+        && (after.ratedBy == before.ratedBy || before.status == 'completed');
+    }
+
     match /deals/{dealId} {
       // Owner and requester filters keep inbox queries provable by these rules.
       allow read: if signedIn()
@@ -273,6 +323,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(resource.data.keys())
         && dealCoreUnchanged(request.resource.data, resource.data)
         && dealTransition(resource.data, request.resource.data)
+        && dealDetailsHonest(resource.data, request.resource.data)
         && addsOnlyMe(request.resource.data.doneBy, resource.data.doneBy)
         && addsOnlyMe(request.resource.data.ratedBy, resource.data.ratedBy)
         // The offered item changes only when the requester takes a counter.
@@ -299,7 +350,9 @@ service cloud.firestore {
 
         allow create: if signedIn()
           && request.auth.uid in deal().participants
-          && deal().status in ['accepted', 'completed']
+          // Closed once both confirm. The last person's comment is saved in the
+          // same step as their confirmation, so it still gets in.
+          && deal().status == 'accepted'
           && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
           && request.resource.data.senderId == request.auth.uid
           && request.resource.data.text is string
@@ -320,7 +373,9 @@ service cloud.firestore {
         && d.requesterId == me
         && d.ownerId == target.ownerId && d.ownerId != me
         && d.participants == [me, d.ownerId]
-        && d.people is map && d.people.keys().hasOnly(d.participants)
+        && !exists(/databases/$(database)/documents/users/$(d.ownerId)/blocks/$(me))
+        && d.people is map && d.people.keys().hasOnly(d.participants) && d.people.keys().hasAll(d.participants)
+        && validPerson(d.people[me]) && validPerson(d.people[d.ownerId])
         && target.status == 'active'
         && snapshot(d.listing)
         && d.status == 'pending'
@@ -377,18 +432,27 @@ service cloud.firestore {
 
     // ----------------------------------------------- notifications and blocks
 
+    function alertDealValid(to, deal) {
+      return to in deal.participants && request.auth.uid in deal.participants
+        && (request.resource.data.type != 'message' || deal.status == 'accepted');
+    }
+
     match /users/{uid}/notifications/{notificationId} {
       allow read, delete: if isOwner(uid);
 
-      // Written by the member whose action caused it. Reminders and matches
-      // come from the server, which these rules do not apply to.
-      allow create: if signedIn()
+      // Written by the member whose action caused it, and only to the other
+      // person in the deal it links to, so nobody can write to strangers or
+      // pretend to be Zwyp. Everything else comes from the server, which these
+      // rules do not apply to.
+      allow create: if signedIn() && uid != request.auth.uid
         && request.resource.data.keys().hasOnly(['type', 'title', 'body', 'link', 'fromUid', 'read', 'createdAt'])
         && request.resource.data.fromUid == request.auth.uid
-        && request.resource.data.type is string && request.resource.data.type.size() <= 30
+        && request.resource.data.type in ['deal_new', 'deal_accepted', 'deal_declined', 'deal_countered',
+             'deal_cancelled', 'message', 'done_reminder', 'rate_request', 'rated_you']
         && request.resource.data.title is string && request.resource.data.title.size() <= 120
         && request.resource.data.body is string && request.resource.data.body.size() <= 300
-        && request.resource.data.link is string && request.resource.data.link.matches('^/[A-Za-z0-9/_-]*$')
+        && request.resource.data.link is string && request.resource.data.link.matches('^/deals/[A-Za-z0-9_-]+$')
+        && alertDealValid(uid, get(/databases/$(database)/documents/deals/$(request.resource.data.link.split('/')[2])).data)
         && request.resource.data.read == false
         && request.resource.data.createdAt == request.time;
 
@@ -411,7 +475,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'targetLabel', 'reason', 'details', 'status', 'createdAt'])
         && request.resource.data.reporterId == request.auth.uid
-        && request.resource.data.targetType in ['listing', 'user']
+        && request.resource.data.targetType in ['listing', 'user', 'product', 'brand', 'order', 'post', 'comment']
         && request.resource.data.targetId is string && request.resource.data.targetId.size() <= 128
         && request.resource.data.targetLabel is string && request.resource.data.targetLabel.size() <= 120
         && request.resource.data.reason in ['scam', 'prohibited', 'offensive', 'no_show', 'other']
@@ -426,6 +490,87 @@ service cloud.firestore {
     match /admins/{uid} {
       allow read: if isOwner(uid);
       allow write: if false;
+    }
+
+    // --------------------------------- views, coins, shop and community
+    //
+    // Everything below is written only by the server (or the admin panel), so
+    // balances, prices, stock and counts can't be changed from a browser.
+
+    match /users/{uid}/saves/{listingId} {
+      allow read: if isOwner(uid);
+    }
+
+    // Views, saves and the daily chart: for the item's owner.
+    match /listingStats/{listingId} {
+      allow get: if signedIn() && (resource == null || resource.data.ownerId == request.auth.uid);
+    }
+
+    match /settings/market {
+      allow get: if true;
+    }
+
+    match /wallets/{uid} {
+      allow get: if isOwner(uid);
+    }
+
+    match /coinLedger/{entryId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // The prize stays in cardPrizes, which nobody can read, until it is opened.
+    match /scratchCards/{cardId} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /brands/{brandId} {
+      allow read: if signedIn() && (resource.data.status == 'approved' || request.auth.uid == brandId);
+      // Lets a member find out they don't have a shop yet.
+      allow get: if isOwner(brandId);
+    }
+
+    // Contact, tax and payment details: for the shop's owner.
+    match /brandPrivate/{brandId} {
+      allow get: if isOwner(brandId);
+    }
+
+    match /products/{productId} {
+      // Members only: a product can hold the brand's pickup address.
+      allow read: if signedIn()
+        && (resource.data.status == 'active' || resource.data.brandId == request.auth.uid);
+    }
+
+    match /orders/{orderId} {
+      // The brand sees an order, with the shopper's address, once it is paid.
+      allow read: if signedIn()
+        && (resource.data.buyerId == request.auth.uid
+            || (resource.data.brandId == request.auth.uid
+                && resource.data.status in ['placed', 'packed', 'sent', 'delivered', 'cancelled']));
+    }
+
+    // They name the shopper and what they bought, so members only.
+    match /brandReviews/{orderId} {
+      allow read: if signedIn();
+    }
+
+    match /brandChats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/brandChats/$(chatId)).data.participants;
+      }
+    }
+
+    match /posts/{postId} {
+      allow read: if signedIn() && resource.data.status == 'live';
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && resource.data.status == 'live';
+      }
+      match /likes/{uid} {
+        allow get: if isOwner(uid);
+      }
     }
 
     // Deny everything not matched above.

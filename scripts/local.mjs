@@ -74,7 +74,7 @@ async function seed() {
   };
 
   const people = {};
-  for (const [uid, displayName] of [["priya", "Priya Rao"], ["rohan", "Rohan Das"], ["meera", "Meera Iyer"]]) {
+  for (const [uid, displayName] of [["priya", "Priya Rao"], ["rohan", "Rohan Das"], ["meera", "Meera Iyer"], ["nila", "Nila Shah"]]) {
     await getAuth(app).createUser({ uid, email: `${uid}@example.test`, password: PASSWORD, displayName, emailVerified: true });
     await db.doc(`users/${uid}`).set({
       uid, displayName, photoUrl: null, bio: null, location,
@@ -121,9 +121,73 @@ async function seed() {
   await response("offer-headphones", "rohan", "headphones", "I can swap my study lamp, it's barely used.", "lamp");
   await response("ask-chair", "meera", "chair", "It would go to my grandmother, who reads all day.");
 
+  // A swap both sides confirmed: signing in as either gives them a scratch card.
+  await item("tripod", "priya", "Camera tripod", "cameras", "photo-1516035069371-29a1b244cc32", "swap", null, { status: "swapped", dealId: "done-swap" });
+  await item("speaker", "rohan", "Bluetooth speaker", "electronics", "photo-1608043152269-423dbba4e7e1", "swap", null, { status: "swapped", dealId: "done-swap" });
+  await response("done-swap", "rohan", "tripod", "Happy to swap my speaker for it.", "speaker");
+  await db.doc("deals/done-swap").update({ status: "completed", doneBy: ["rohan", "priya"], firstDoneAt: Timestamp.now(), updatedAt: Timestamp.now() });
+
+  // Enough interest for Trending.
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 18.5 * 3600e3).toISOString().slice(0, 10);
+  for (const [id, views] of [["camera", 14], ["cycle", 9], ["lamp", 5], ["headphones", 3]]) {
+    for (let i = 0; i < views; i++) {
+      await db.collection("listingActivity").add({ type: "view", listingId: id, cityId: location.cityId, uid: `visitor-${i}`, at: ago(i) });
+    }
+    await db.doc(`listingStats/${id}`).set({ ownerId: items[id].owner, views, saves: 0, days: { [yesterday]: Math.floor(views / 3), [today]: views - Math.floor(views / 3) } });
+    await db.doc(`listings/${id}`).update({ views });
+  }
+
+  // Coins to try the Shop with. Real ones only come from swaps.
+  await db.doc("coinLedger/sample").set({
+    uid: "priya", amount: 1200, type: "admin", label: "Sample coins", refId: null, createdAt: ago(48),
+    open: true, state: "available", remaining: 1200, availableAt: ago(24), expiresAt: Timestamp.fromMillis(Date.now() + 120 * 86400e3),
+  });
+  await db.doc("wallets/priya").set({ available: 1200, pending: 0, firstRewardDone: false, expiring: null, updatedAt: ago(1) });
+
+  // Nila's shop is open; Rohan's is waiting for the admin panel to approve it.
+  const brand = (name, about, more) => ({ name, about, logoUrl: null, city: "Bengaluru", statusNote: null, canSell: false, rating: { sum: 0, count: 0 }, createdAt: ago(60), updatedAt: ago(60), ...more });
+  await db.doc("brands/nila").set(brand("Nila Home", "Small-batch coffee, clay and cotton for the house.", { status: "approved", canSell: true, rating: { sum: 9, count: 2 } }));
+  await db.doc("brandPrivate/nila").set({ contactName: "Nila Shah", phone: "9000000001", email: "nila@example.test", gstin: null, paymentAccount: "acc_sample", updatedAt: ago(60) });
+  await db.doc("brands/rohan").set(brand("Das Lighting", "Table lamps made from old bicycle parts.", { status: "pending" }));
+  await db.doc("brandPrivate/rohan").set({ contactName: "Rohan Das", phone: "9000000002", email: "rohan@example.test", gstin: null, updatedAt: ago(5) });
+  const products = {};
+  async function product(id, title, categoryId, photo, price, more = {}) {
+    products[id] = { id, title, price, photo: `https://images.unsplash.com/${photo}?w=900&q=80` };
+    await db.doc(`products/${id}`).set({
+      brandId: "nila", brandName: "Nila Home", title, description: "Made in Bengaluru in small batches.", categoryId, photos: [products[id].photo], price, stock: 12,
+      coinPercent: 10, fulfilment: ["ship", "pickup"], shippingFee: 0, pickupAddress: "14 Sample Street, Indiranagar, Bengaluru 560038",
+      returnPolicy: "Returns within 7 days if unused.", status: "active", sold: 0, createdAt: ago(50 - Object.keys(products).length), updatedAt: ago(40), ...more,
+    });
+  }
+  await product("coffee", "Coffee box, 500 g", "food", "photo-1447933601403-0c6688de566e", 500);
+  await product("mug", "Clay mug, pair", "home", "photo-1514228742587-6b1558fcca3d", 640, { stock: 3, shippingFee: 60 });
+  await product("tshirt", "Cotton T-shirt", "fashion", "photo-1521572163474-6864f9cf17ab", 899);
+  await product("candle", "Soy candle", "home", "photo-1603006905003-be475563bc59", 350, { stock: 0 });
+
+  async function order(id, number, buyer, productId, more = {}) {
+    const { price } = products[productId];
+    await db.doc(`orders/${id}`).set({
+      number, buyerId: buyer, buyerName: people[buyer].displayName, brandId: "nila", brandName: "Nila Home", product: products[productId], quantity: 1,
+      itemTotal: price, shippingFee: 0, coinsUsed: 0, coinValue: 0, payable: price, commission: Math.round(price * 0.05), fulfilment: "ship",
+      address: { name: people[buyer].displayName, phone: "9000000003", line1: "22 Sample Road", line2: "Indiranagar", city: "Bengaluru", pincode: "560038" },
+      pickupAddress: null, tracking: null, status: "placed", cancelledBy: null, refund: null, reviewed: false, posted: false,
+      payment: { orderId: `test_${id}`, paymentId: `pay_test_${id}` }, payBy: null, createdAt: ago(30), updatedAt: ago(10), ...more,
+    });
+  }
+  await order("order-1", "ZW-1001", "meera", "coffee", { status: "delivered", posted: true, reviewed: true });
+  await order("order-2", "ZW-1002", "priya", "tshirt", { status: "delivered" });
+  await order("order-3", "ZW-1003", "meera", "mug");
+  await db.doc("counters/orders").set({ last: 1003 });
+  await db.doc("posts/order-1").set({
+    authorId: "meera", author: people.meera, product: products.coffee, brandId: "nila", brandName: "Nila Home", usedCoins: false,
+    text: "Fresh and strong. The whole flat smells good now.", photo: null, likes: 0, comments: 1, status: "live", createdAt: ago(8),
+  });
+  await db.collection("posts/order-1/comments").add({ authorId: "rohan", author: people.rohan, text: "How long did it take to reach you?", status: "live", createdAt: ago(7) });
+
   console.log(`\nSample members, all with the password ${PASSWORD}:`);
   for (const uid of Object.keys(people)) console.log(`  ${uid}@example.test`);
-  console.log("Priya has responses waiting. Use a private window to be a second person at the same time.\n");
+  console.log("Priya has responses waiting, a scratch card and coins to spend. Nila runs a shop. No money moves here: paying is a button.\nUse a private window to be a second person at the same time.\n");
 }
 
 if (process.argv.includes("--seed")) {

@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { fetchTrending, subscribeStats } from "@/lib/firebase/activity";
 import { subscribeDeal, subscribeMessages } from "@/lib/firebase/deals";
 import { subscribeListing, subscribePublicMemberListings } from "@/lib/firebase/listings";
 import { subscribeRatingsFor } from "@/lib/firebase/ratings";
 import { subscribeToProfile } from "@/lib/firebase/users";
-import type { ChatMessage, Deal, Listing, Rating } from "@/types/market";
+import { useMarketStore } from "@/stores/market-store";
+import { useSessionUser } from "@/stores/session-store";
+import type { ChatMessage, Deal, Listing, ListingStats, Rating } from "@/types/market";
 import type { UserProfile } from "@/types/user";
 
 /** `undefined` while loading, `null` when missing or unreadable. */
-type Loadable<T> = T | null | undefined;
+export type Loadable<T> = T | null | undefined;
 
-function useLive<T>(
+/** Keeps one live subscription for `key`. `subscribe` must not change between renders. */
+export function useLive<T>(
   key: string | null,
   subscribe: (key: string, onChange: (value: T) => void, onError: (error: Error) => void) => () => void,
   missing: T,
@@ -90,3 +94,33 @@ const serverClock = () => 0;
 export function useNow() {
   return useSyncExternalStore(subscribeClock, readClock, serverClock);
 }
+
+const TRENDING_FOR_MS = 10 * 60_000;
+
+/** What is popular in the member's city. Asked for once, then kept for a few minutes. */
+export function useTrending(wanted = true) {
+  const trending = useMarketStore((state) => state.trending);
+  const uid = useSessionUser()?.uid;
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!wanted || !uid) return;
+    const kept = useMarketStore.getState().trending;
+    if (kept && Date.now() - kept.at < TRENDING_FOR_MS) return;
+    let active = true;
+    fetchTrending().then(
+      (result) => active && useMarketStore.getState().set({ trending: { ...result, at: Date.now() } }),
+      (error) => {
+        console.warn("Trending not loaded", error);
+        if (active) setFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [wanted, uid]);
+
+  return { trending, failed: failed && !trending };
+}
+
+export const useStats = (listingId: string | null) => useLive<ListingStats | null>(listingId, subscribeStats, null);

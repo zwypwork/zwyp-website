@@ -70,13 +70,15 @@ async function expectDenied(label, action) {
   }
 }
 
+// Fresh addresses, so it can run again on the same emulators.
+const stamp = Date.now().toString(36);
 async function member(name) {
   const app = initializeApp(config, name);
   const auth = getAuth(app);
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   const db = getFirestore(app);
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
-  const { user } = await createUserWithEmailAndPassword(auth, `${name}@example.test`, "test-password-1");
+  const { user } = await createUserWithEmailAndPassword(auth, `${name}-${stamp}@flow.test`, "test-password-1");
   await setDoc(doc(db, "users", user.uid), {
     uid: user.uid,
     displayName: name,
@@ -227,15 +229,31 @@ await expectDenied("Kabir can't read the chat", () => getDocs(collection(kabir.d
 await expectDenied("Meera can't complete before Aarav marks done", () =>
   updateDoc(doc(meera.db, "deals", swapId), { status: "completed", doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() }),
 );
-await expectOk("Aarav marks done", () =>
-  updateDoc(doc(aarav.db, "deals", swapId), { doneBy: arrayUnion(aarav.uid), firstDoneAt: serverTimestamp(), updatedAt: serverTimestamp() }),
-);
+await expectOk("Aarav marks done with a comment", async () => {
+  const batch = writeBatch(aarav.db);
+  const said = { text: "All good", senderId: aarav.uid };
+  batch.update(doc(aarav.db, "deals", swapId), {
+    doneBy: arrayUnion(aarav.uid),
+    firstDoneAt: serverTimestamp(),
+    lastMessage: { ...said, at: serverTimestamp() },
+    updatedAt: serverTimestamp(),
+  });
+  batch.set(doc(collection(aarav.db, "deals", swapId, "messages")), { ...said, createdAt: serverTimestamp() });
+  await batch.commit();
+});
 await expectDenied("Aarav can't mark Meera as done", () =>
   updateDoc(doc(aarav.db, "deals", swapId), { doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() }),
 );
 await expectOk("Meera marks done: deal completes, both items swapped", async () => {
   const batch = writeBatch(meera.db);
-  batch.update(doc(meera.db, "deals", swapId), { status: "completed", doneBy: arrayUnion(meera.uid), updatedAt: serverTimestamp() });
+  const said = { text: "Thanks!", senderId: meera.uid };
+  batch.update(doc(meera.db, "deals", swapId), {
+    status: "completed",
+    doneBy: arrayUnion(meera.uid),
+    lastMessage: { ...said, at: serverTimestamp() },
+    updatedAt: serverTimestamp(),
+  });
+  batch.set(doc(collection(meera.db, "deals", swapId, "messages")), { ...said, createdAt: serverTimestamp() });
   for (const id of [cycle, books]) batch.update(doc(meera.db, "listings", id), { status: "swapped", updatedAt: serverTimestamp() });
   await batch.commit();
 });
@@ -459,7 +477,9 @@ async function pick(owner, dealId, ids) {
   await batch.commit();
 }
 async function finish(first, second, dealId, ids, status) {
-  await set(first, `deals/${dealId}`, { doneBy: arrayUnion(first.uid), firstDoneAt: serverTimestamp() });
+  // As the site does: the time of the first confirmation is set once.
+  const already = (await getDoc(doc(first.db, "deals", dealId))).get("firstDoneAt");
+  await set(first, `deals/${dealId}`, { doneBy: arrayUnion(first.uid), ...(already ? {} : { firstDoneAt: serverTimestamp() }) });
   const batch = writeBatch(second.db);
   batch.update(doc(second.db, "deals", dealId), { status: "completed", doneBy: arrayUnion(second.uid), updatedAt: serverTimestamp() });
   for (const id of ids) batch.update(doc(second.db, "listings", id), { status, updatedAt: serverTimestamp() });
@@ -581,7 +601,7 @@ console.log("A new member who skips setup");
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   const db = getFirestore(app);
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
-  const { user } = await createUserWithEmailAndPassword(auth, "newcomer@example.test", "test-password-1");
+  const { user } = await createUserWithEmailAndPassword(auth, `newcomer-${stamp}@flow.test`, "test-password-1");
   await expectOk("A starter profile is created without a location", async () => {
     const batch = writeBatch(db);
     batch.set(doc(db, "users", user.uid), {
@@ -590,7 +610,7 @@ console.log("A new member who skips setup");
       onboarding: { completed: false, completedAt: null }, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     batch.set(doc(db, "users", user.uid, "private", "account"), {
-      email: "newcomer@example.test", providers: ["password"], createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      email: `newcomer-${stamp}@flow.test`, providers: ["password"], createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     });
     await batch.commit();
   });

@@ -29,6 +29,8 @@ import { STATUS_TONE } from "./deals-view";
 import { Dialog } from "./dialog";
 import { useDeal, useMemberListings, useMessages, useNow } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
+import { SwapCard } from "@/components/coins/swap-card";
+import { TextArea } from "@/components/shop/bits";
 import { BackLink, EmptyState, PageLoader } from "./page-bits";
 import { ReportDialog } from "./report-dialog";
 import { StatusPill } from "./status-pill";
@@ -42,6 +44,13 @@ const DONE_LABEL: Record<DealKind, string> = {
   swap: "Mark swap completed",
   give: "Mark as handed over",
   buy: "Mark as done",
+};
+
+/** The question asked before it counts, and the answer that confirms it. */
+const DONE_ASK: Record<DealKind, { title: string; yes: string }> = {
+  swap: { title: "Did the swap happen?", yes: "Yes, swap completed" },
+  give: { title: "Was it handed over?", yes: "Yes, handed over" },
+  buy: { title: "Is the sale done?", yes: "Yes, it's done" },
 };
 
 export function DealView({ params }: { params: Promise<{ id: string }> }) {
@@ -107,7 +116,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
           {chatOpen ? (
-            <Chat deal={deal} me={profile} />
+            <Chat deal={deal} me={profile} closed={status === "completed"} />
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) border-2 border-dashed border-lilac/70 px-6 py-12 text-center">
               <Icon name="chat" className="size-8 text-lilac" />
@@ -210,6 +219,8 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   const [error, setError] = useState<string | null>(null);
   const [countering, setCountering] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmDone, setConfirmDone] = useState(false);
+  const [comment, setComment] = useState("");
   const [reporting, setReporting] = useState(false);
   const myDeals = useDeals();
   const now = useNow();
@@ -256,7 +267,15 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
       },
       "That didn't go through. Try again.",
     );
-  const done = () => run("done", () => markDealDone(deal, me), "That didn't save. Try again.");
+  const done = () =>
+    run(
+      "done",
+      async () => {
+        await markDealDone(deal, me, comment);
+        setConfirmDone(false);
+      },
+      "That didn't save. Try again.",
+    );
 
   let panel: React.ReactNode = null;
 
@@ -359,7 +378,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
           </p>
         )}
         {!iDone && (
-          <Button onClick={done} loading={busy === "done"} disabled={busy !== null} leading={<Icon name="check" className="size-[18px]" />}>
+          <Button onClick={() => setConfirmDone(true)} disabled={busy !== null} leading={<Icon name="check" className="size-[18px]" />}>
             {DONE_LABEL[deal.kind]}
           </Button>
         )}
@@ -383,6 +402,14 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
     ) : (
       <RateForm deal={deal} me={me} />
     );
+    if (deal.kind === "swap") {
+      panel = (
+        <>
+          <SwapCard cardId={`${deal.id}_${me.uid}`} now={now} />
+          {panel}
+        </>
+      );
+    }
   } else {
     const mine = itemOf(deal, me.uid);
     const messages: Record<string, string> = {
@@ -406,7 +433,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
   return (
     <div className="flex flex-col gap-4">
       {panel}
-      <FormAlert message={error} />
+      {!confirmDone && <FormAlert message={error} />}
       <button
         type="button"
         onClick={() => setReporting(true)}
@@ -417,6 +444,38 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
       </button>
 
       <CounterDialog deal={deal} me={me} open={countering} onClose={() => setCountering(false)} />
+      <Dialog open={confirmDone} onClose={() => setConfirmDone(false)} title={DONE_ASK[deal.kind].title}>
+        <p className="text-[15px] leading-relaxed text-ink/85">
+          {deal.doneBy.includes(other.uid)
+            ? `${other.displayName} has already confirmed, so your answer finishes the deal.`
+            : `The deal finishes once ${other.displayName} confirms too.`}
+          {deal.kind === "swap" && " Then you can each open a scratch card, if this swap counts for coins."}
+        </p>
+        <TextArea
+          label="Add a comment (optional)"
+          hint={`${other.displayName} sees it in your chat${deal.doneBy.includes(other.uid) ? ", which closes after this" : ""}.`}
+          rows={3}
+          maxLength={300}
+          value={comment}
+          onChange={(event) => setComment(event.target.value)}
+        />
+        <FormAlert message={error} />
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setConfirmDone(false);
+              setReporting(true);
+            }}
+            disabled={busy !== null}
+          >
+            Report a problem
+          </Button>
+          <Button onClick={done} loading={busy === "done"} loadingLabel="Saving">
+            {DONE_ASK[deal.kind].yes}
+          </Button>
+        </div>
+      </Dialog>
       <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)} title="Cancel this deal?">
         <p className="text-[15px] leading-relaxed text-ink/85">
           {deal.kind === "swap" ? "Both items stop being reserved" : "The item stops being reserved"} and {other.displayName} gets an alert.
@@ -591,7 +650,8 @@ function RateForm({ deal, me }: { deal: Deal; me: UserProfile }) {
   );
 }
 
-function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
+/** Open from being picked until both confirm; after that it can only be read. */
+function Chat({ deal, me, closed }: { deal: Deal; me: UserProfile; closed: boolean }) {
   const messages = useMessages(deal.id);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -636,7 +696,7 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
           <PageLoader />
         ) : messages.length === 0 ? (
           <p className="m-auto max-w-[30ch] text-center text-sm text-muted">
-            Say hello and suggest a time and a busy public place to meet.
+            {closed ? "No messages." : "Say hello and suggest a time and a busy public place to meet."}
           </p>
         ) : (
           messages.map((message) => {
@@ -658,6 +718,11 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
         )}
         <div ref={end} />
       </div>
+      {closed ? (
+        <p className="border-t border-line bg-mist/50 px-5 py-4 text-center text-sm text-muted">
+          You both confirmed, so this chat is closed. You can still read it.
+        </p>
+      ) : (
       <form onSubmit={send} className="flex items-end gap-2 border-t border-line p-3">
         <label className="flex-1">
           <span className="sr-only">Message</span>
@@ -680,7 +745,8 @@ function Chat({ deal, me }: { deal: Deal; me: UserProfile }) {
           <Icon name="send" className="size-[18px]" />
         </Button>
       </form>
-      {error && <p className="px-4 pb-3 text-[13px] text-danger">{error}</p>}
+      )}
+      {error && !closed && <p className="px-4 pb-3 text-[13px] text-danger">{error}</p>}
     </section>
   );
 }

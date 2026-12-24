@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, type PointerEvent } from "react";
 import { Icon } from "@/components/icons/icon";
 import { formatLocation } from "@/lib/data/locations";
-import { askingFor, LISTING_STATUS_LABEL, needsNewType, TYPE_LABEL } from "@/lib/market/format";
+import { askingFor, countOf, LISTING_STATUS_LABEL, needsNewType, TYPE_LABEL } from "@/lib/market/format";
 import type { Listing } from "@/types/market";
 import { ListingPhoto } from "./listing-photo";
 import { StatusPill } from "./status-pill";
@@ -16,6 +16,8 @@ type ListingCardProps = {
   priority?: boolean;
   /** Called instead of opening the listing, e.g. to ask a visitor to sign in first. */
   onOpen?: (listing: Listing) => void;
+  /** Shown on the photo, e.g. "Trending". */
+  tag?: string | null;
 };
 
 const MAX_TILT = 7;
@@ -25,7 +27,7 @@ const MAX_TILT = 7;
  * owner would take for it. On a desktop it tilts toward the pointer with a
  * soft glare, like turning a tagged item over in your hand.
  */
-export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCardProps) {
+export function ListingCard({ listing, showStatus, priority, onOpen, tag }: ListingCardProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const location = formatLocation(listing.location);
 
@@ -85,9 +87,15 @@ export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCa
         ) : listing.type ? (
           <span className="chip absolute top-2.5 left-2.5 inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-ink-violet">
             <Icon name={listing.type === "give" ? "gift" : "swap"} className="size-3" />
-            {TYPE_LABEL[listing.type]}
+            {/* Two labels don't fit side by side on a phone. */}
+            <span className={tag ? "max-sm:sr-only" : undefined}>{TYPE_LABEL[listing.type]}</span>
           </span>
         ) : null}
+        {tag && (
+          <span className="absolute top-2.5 right-2.5 inline-flex h-6 items-center rounded-full bg-marigold px-2.5 text-[11px] font-bold text-ink-violet">
+            {tag}
+          </span>
+        )}
       </div>
       <span
         className="swap-tag relative -mt-4 ml-2 w-fit max-w-[calc(100%-1rem)] !min-h-0 py-1.5 text-[13px] font-semibold shadow-press transition-transform duration-500 ease-(--ease-out-soft) group-hover:-rotate-2 sm:text-sm"
@@ -108,6 +116,15 @@ export function ListingCard({ listing, showStatus, priority, onOpen }: ListingCa
       <p className="mt-1 flex items-center gap-1 px-2 text-[13px] text-muted">
         <Icon name="pin" className="size-3.5 shrink-0 text-violet" />
         <span className="truncate">{location}</span>
+        {listing.views > 0 && (
+          <span className="ml-auto flex shrink-0 items-center gap-1 pl-2 tabular-nums">
+            <Icon name="eye" className="size-3.5" />
+            <span className="max-sm:hidden">{countOf(listing.views, "view")}</span>
+            <span className="sm:hidden" aria-label={countOf(listing.views, "view")}>
+              {countOf(listing.views, "view").split(" ")[0]}
+            </span>
+          </span>
+        )}
       </p>
     </Link>
   );

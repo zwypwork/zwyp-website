@@ -13,33 +13,47 @@ import { useBlocked, useFeed, useFeedFailed, useMyListings } from "@/stores/mark
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
+import { useNow, useTrending } from "./hooks";
 import { EmptyState } from "./page-bits";
 import { Segmented } from "./segmented";
+import { TrendingList } from "./trending-list";
 
 type Kind = "all" | "swap" | "give";
 type Range = "anywhere" | "state" | "city" | "area";
-type Sort = "nearest" | "newest";
+type Tab = "all" | "near" | "trending" | "new";
 
 const RANGE_LIMIT: Record<Range, number> = { area: 0, city: 1, state: 2, anywhere: 3 };
 const PAGE = 20;
+/** One full row on most screens; the whole list has its own tab. */
+const TRENDING_ROW = 4;
 
 type Filters = {
   kind: Kind;
   categoryId: string | null;
   range: Range;
-  sort: Sort;
+  tab: Tab;
   search: string;
   visible: number;
 };
 
-const DEFAULTS: Filters = { kind: "all", categoryId: null, range: "anywhere", sort: "nearest", search: "", visible: PAGE };
+const DEFAULTS: Filters = { kind: "all", categoryId: null, range: "anywhere", tab: "all", search: "", visible: PAGE };
 
 /** Kept for the whole visit, so going back to Browse keeps your filters and place. */
 const useFilters = create<Filters & { update: (patch: Partial<Filters>) => void; clear: () => void }>()((set) => ({
   ...DEFAULTS,
   update: (patch) => set({ visible: PAGE, ...patch }),
-  clear: () => set(DEFAULTS),
+  clear: () => set(({ tab }) => ({ ...DEFAULTS, tab })),
 }));
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "near", label: "Nearby" },
+  { id: "trending", label: "Trending" },
+  { id: "new", label: "New" },
+];
+
+/** 1 while its owner's coins keep it first. */
+const featured = (item: Listing, now: number) => (item.featuredUntil && item.featuredUntil.getTime() > now ? 1 : 0);
 
 type Result = { item: Listing; distance: number };
 
@@ -63,8 +77,12 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
   const myLive = myListings?.filter(isLive).length ?? 0;
   const filters = useFilters();
   const { kind, categoryId, search, visible, update, clear } = filters;
-  const range: Range = place ? filters.range : "anywhere";
-  const sort: Sort = place ? filters.sort : "newest";
+  const tab: Tab = place ? filters.tab : "new";
+  const range: Range = !place ? "anywhere" : tab === "near" && filters.range !== "area" ? "city" : filters.range;
+  const nearestFirst = tab !== "new";
+  const now = useNow();
+  // Also marks popular items on their cards.
+  const { trending } = useTrending(Boolean(place));
   const query = useDeferredValue(search);
   const loaded = Boolean(listings) && (guest || Boolean(profile));
 
@@ -86,27 +104,36 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
         return words.every((word) => haystack.includes(word));
       })
       .sort((a, b) =>
-        sort === "nearest" && a.distance !== b.distance
+        nearestFirst && a.distance !== b.distance
           ? a.distance - b.distance
-          : (b.item.createdAt?.getTime() ?? 0) - (a.item.createdAt?.getTime() ?? 0),
+          : featured(b.item, now) - featured(a.item, now) || (b.item.createdAt?.getTime() ?? 0) - (a.item.createdAt?.getTime() ?? 0),
       );
-  }, [listings, loaded, profile?.uid, place, blocked, kind, categoryId, range, sort, query]);
+  }, [listings, loaded, profile?.uid, place, blocked, kind, categoryId, range, nearestFirst, now, query]);
 
-  const shown = results.slice(0, visible);
+  const filtered = kind !== "all" || categoryId !== null || filters.range !== "anywhere" || search.trim() !== "";
+  // Popular items lead the page until the member starts looking for something.
+  const popular = useMemo(() => {
+    if (tab !== "all" || filtered || !trending) return [];
+    return trending.items
+      .flatMap(({ id }) => results.find(({ item }) => item.id === id)?.item ?? [])
+      .slice(0, TRENDING_ROW);
+  }, [tab, filtered, trending, results]);
+  const rest = useMemo(() => results.filter(({ item }) => !popular.includes(item)), [results, popular]);
+
+  const shown = useMemo(() => rest.slice(0, visible), [rest, visible]);
   const groups = useMemo(() => {
-    if (sort === "newest") return [{ label: null as string | null, items: shown.map((result) => result.item) }];
+    if (!nearestFirst) return [{ label: null as string | null, items: shown.map((result) => result.item) }];
     const byDistance = new Map<number, Listing[]>();
     for (const { item, distance } of shown) byDistance.set(distance, [...(byDistance.get(distance) ?? []), item]);
     return [...byDistance.entries()].map(([distance, items]) => ({
       label: CLOSENESS_LABEL[distance],
-      count: results.filter((result) => result.distance === distance).length,
+      count: rest.filter((result) => result.distance === distance).length,
       items,
     }));
-  }, [shown, results, sort]);
+  }, [shown, rest, nearestFirst]);
 
   const city = place?.cityName;
-  const filtered = kind !== "all" || categoryId !== null || range !== "anywhere" || search.trim() !== "";
-  const more = results.length > visible;
+  const more = rest.length > visible;
 
   return (
     <div className="flex flex-col gap-6">
@@ -119,90 +146,125 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
             <p className="text-[15px] text-muted">Tell the owner why it should go to you, and offer something in return if you like.</p>
           </div>
         )}
-        {listings && (
+        {listings && tab !== "trending" && (
           <p className="text-sm font-semibold text-muted tabular-nums" aria-live="polite">
             {results.length === 1 ? "1 item" : `${results.length} items`}
           </p>
         )}
       </div>
 
-      <FilterBar
-        hasPlace={Boolean(place)}
-        profileHasArea={Boolean(place?.areaId)}
-        filters={{ kind, categoryId, range, sort, search }}
-        update={update}
-        clear={filtered ? clear : undefined}
-      />
-
-      {failed ? (
-        <EmptyState title="Browse didn't load" body="Check your connection, then reload the page." />
-      ) : !loaded ? (
-        <ListingGridSkeleton count={10} />
-      ) : results.length === 0 && !filtered && !guest && myLive > 0 ? (
-        <EmptyState
-          title="Nothing from other members yet"
-          body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items appear on this page the moment they list them.`}
-          action={
-            <Link href="/dashboard" className={buttonStyles("primary", "sm")}>
-              Go to your dashboard
-            </Link>
-          }
-        />
-      ) : results.length === 0 ? (
-        <EmptyState
-          title={filtered ? "Nothing matches" : "No listings yet"}
-          body={
-            filtered
-              ? "Try another search, a wider area, or a different category."
-              : "Be the first near you. List something you no longer use, to swap or give away."
-          }
-          action={
-            filtered ? (
-              <button type="button" onClick={clear} className={buttonStyles("secondary", "sm")}>
-                Clear filters
-              </button>
-            ) : (
-              <Link href={guest ? "/sign-up" : "/listings/new"} className={buttonStyles("primary", "sm")}>
-                <Icon name="plus" className="size-[18px]" />
-                List an item
-              </Link>
-            )
-          }
-        />
-      ) : (
-        <div className="flex flex-col gap-12">
-          {groups.map((group, groupIndex) => (
-            <section key={group.label ?? "all"} aria-label={group.label ?? "Listings"} className="flex flex-col gap-5">
-              {group.label && (
-                <h2 className="flex items-baseline gap-3 font-display text-[1.6rem] text-ink-violet">
-                  {group.label}
-                  <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-sans text-xs font-bold text-muted tabular-nums ring-1 ring-line">
-                    {"count" in group ? group.count : group.items.length}
-                  </span>
-                </h2>
-              )}
-              <ListingGrid listings={group.items} priorityCount={groupIndex === 0 ? 5 : 0} onOpen={onOpen} />
-            </section>
-          ))}
-          {more && <LoadMore onMore={() => useFilters.setState({ visible: visible + PAGE })} left={results.length - visible} />}
+      {place && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Segmented
+            label="Show"
+            value={tab}
+            onChange={(value) => update({ tab: value })}
+            className="w-full sm:w-auto [&>button]:max-sm:px-2"
+            options={TABS}
+          />
+          <Link href="/saved" className="flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline">
+            <Icon name="bookmark" className="size-[18px]" />
+            Saved items
+          </Link>
         </div>
+      )}
+
+      {tab === "trending" ? (
+        <TrendingList />
+      ) : (
+        <>
+          <FilterBar
+            hasRange={Boolean(place) && tab !== "near"}
+            profileHasArea={Boolean(place?.areaId)}
+            filters={{ kind, categoryId, range, search }}
+            update={update}
+            clear={filtered ? clear : undefined}
+          />
+
+          {failed ? (
+            <EmptyState title="Browse didn't load" body="Check your connection, then reload the page." />
+          ) : !loaded ? (
+            <ListingGridSkeleton count={10} />
+          ) : results.length === 0 && !filtered && !guest && myLive > 0 ? (
+            <EmptyState
+              title="Nothing from other members yet"
+              body={`Your ${myLive === 1 ? "listing is" : `${myLive} listings are`} live, and people near you will see ${myLive === 1 ? "it" : "them"} here. Their items appear on this page the moment they list them.`}
+              action={
+                <Link href="/dashboard" className={buttonStyles("primary", "sm")}>
+                  Go to your dashboard
+                </Link>
+              }
+            />
+          ) : results.length === 0 ? (
+            <EmptyState
+              title={filtered ? "Nothing matches" : "No listings yet"}
+              body={
+                filtered
+                  ? "Try another search, a wider area, or a different category."
+                  : "Be the first near you. List something you no longer use, to swap or give away."
+              }
+              action={
+                filtered ? (
+                  <button type="button" onClick={clear} className={buttonStyles("secondary", "sm")}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <Link href={guest ? "/sign-up" : "/listings/new"} className={buttonStyles("primary", "sm")}>
+                    <Icon name="plus" className="size-[18px]" />
+                    List an item
+                  </Link>
+                )
+              }
+            />
+          ) : (
+            <div className="flex flex-col gap-12">
+              {popular.length > 0 && (
+                <section aria-labelledby="trending-now" className="flex flex-col gap-5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h2 id="trending-now" className="font-display text-[1.6rem] text-ink-violet">
+                      Trending now
+                    </h2>
+                    <button type="button" onClick={() => update({ tab: "trending" })} className="text-sm font-semibold text-violet hover:underline">
+                      See all
+                    </button>
+                  </div>
+                  <ListingGrid listings={popular} priorityCount={TRENDING_ROW} onOpen={onOpen} />
+                </section>
+              )}
+              {groups.map((group, groupIndex) => (
+                <section key={group.label ?? "all"} aria-label={group.label ?? "Listings"} className="flex flex-col gap-5">
+                  {group.label && (
+                    <h2 className="flex items-baseline gap-3 font-display text-[1.6rem] text-ink-violet">
+                      {group.label}
+                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-sans text-xs font-bold text-muted tabular-nums ring-1 ring-line">
+                        {"count" in group ? group.count : group.items.length}
+                      </span>
+                    </h2>
+                  )}
+                  <ListingGrid listings={group.items} priorityCount={groupIndex === 0 && popular.length === 0 ? 5 : 0} onOpen={onOpen} />
+                </section>
+              ))}
+              {more && <LoadMore onMore={() => useFilters.setState({ visible: visible + PAGE })} left={rest.length - visible} />}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 }
 
 type FilterBarProps = {
-  /** Whether "how far" and "nearest first" mean anything for this visitor. */
-  hasPlace: boolean;
+  /** Whether "how far" means anything here. */
+  hasRange: boolean;
   profileHasArea: boolean;
-  filters: Omit<Filters, "visible">;
+  filters: Omit<Filters, "visible" | "tab">;
   update: (patch: Partial<Filters>) => void;
   clear?: () => void;
 };
 
 /** Search and filters; sticks under the header while you scroll the results. */
-function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterBarProps) {
-  const { kind, categoryId, range, sort, search } = filters;
+function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterBarProps) {
+  const { kind, categoryId, range, search } = filters;
   const rail = useRef<HTMLDivElement>(null);
 
   const scrollRail = (direction: 1 | -1) =>
@@ -244,14 +306,13 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
               { id: "give", label: "Give away" },
             ]}
           />
-          {hasPlace && (
-            <>
+          {hasRange && (
               <Select
                 label="How far"
                 icon="pin"
                 value={range}
                 onChange={(value) => update({ range: value })}
-                className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
+                className="col-span-2 min-w-0 sm:col-span-1 sm:min-w-[10.5rem] sm:flex-none"
                 options={[
                   { value: "anywhere", label: "Anywhere" },
                   { value: "state", label: "In my state" },
@@ -259,18 +320,6 @@ function FilterBar({ hasPlace, profileHasArea, filters, update, clear }: FilterB
                   { value: "area", label: "In my area", disabled: !profileHasArea },
                 ]}
               />
-              <Select
-                label="Sort by"
-                icon="sliders"
-                value={sort}
-                onChange={(value) => update({ sort: value })}
-                className="min-w-0 sm:min-w-[10.5rem] sm:flex-none"
-                options={[
-                  { value: "nearest", label: "Nearest first" },
-                  { value: "newest", label: "Newest first" },
-                ]}
-              />
-            </>
           )}
           {clear && (
             <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[10px] px-3 text-sm font-semibold text-violet hover:bg-mist">

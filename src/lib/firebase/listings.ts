@@ -2,6 +2,7 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   limit,
   onSnapshot,
   orderBy,
@@ -54,6 +55,8 @@ export function toListing(id: string, data: DocumentData): Listing {
     wantInReturn: data.wantInReturn ?? null,
     location: data.location,
     status: data.status ?? "active",
+    views: data.views ?? 0,
+    featuredUntil: toDate(data.featuredUntil),
     dealId: data.dealId ?? null,
     createdAt: toDate(data.createdAt),
     updatedAt: toDate(data.updatedAt),
@@ -156,6 +159,19 @@ export function subscribePublicMemberListings(
     (snapshot) => onChange(snapshot.docs.map((item) => toListing(item.id, item.data()))),
     onError,
   );
+}
+
+/** Several items at once. Ones the member may not see any more are left out. */
+export async function fetchListings(ids: string[]): Promise<Listing[]> {
+  const found = await Promise.all(
+    ids.map((id) =>
+      getDoc(listingRef(id)).then(
+        (snapshot) => (snapshot.exists() ? toListing(snapshot.id, snapshot.data()) : null),
+        () => null,
+      ),
+    ),
+  );
+  return found.filter((item) => item !== null);
 }
 
 /** All of the signed-in member's own listings, newest first. */

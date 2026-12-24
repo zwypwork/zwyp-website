@@ -27,6 +27,11 @@ const CHANNEL: Record<NotificationType, "deals" | "messages" | "reminders" | "ma
   offer_expiring: "reminders",
   meet_reminder: "reminders",
   item_match: "matches",
+  scratch_card: "deals",
+  order_new: "deals",
+  order_update: "deals",
+  post_comment: "messages",
+  brand_update: "deals",
 };
 
 const deviceRef = (token: string) =>

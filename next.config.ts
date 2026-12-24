@@ -2,10 +2,20 @@ import type { NextConfig } from "next";
 
 /** Sent with every page. Google sign-in opens a popup, so the opener policy allows popups. */
 const securityHeaders = [
+  {
+    // Photos load only from where ours are kept, so nobody can slip in one that reports who saw it.
+    key: "Content-Security-Policy",
+    value: [
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://*.googleusercontent.com https://*.razorpay.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "frame-ancestors 'none'",
+    ].join("; "),
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
@@ -24,7 +34,7 @@ const FIREBASE_PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
  * the popup as closed while the person is still choosing an account.
  */
 const authHelperHeaders = securityHeaders
-  .filter((header) => header.key !== "Cross-Origin-Opener-Policy")
+  .filter((header) => !["Cross-Origin-Opener-Policy", "Content-Security-Policy"].includes(header.key))
   .map((header) => (header.key === "X-Frame-Options" ? { ...header, value: "SAMEORIGIN" } : header));
 
 const nextConfig: NextConfig = {

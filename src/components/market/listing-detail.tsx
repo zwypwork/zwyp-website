@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -12,26 +12,30 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { categoryLabel } from "@/lib/data/categories";
 import { sizedPhoto } from "@/lib/media/photos";
 import { formatLocation } from "@/lib/data/locations";
+import { recordView } from "@/lib/firebase/activity";
 import { effectiveStatus, OPEN_STATUSES, openOffersFor, removeListingAndCloseOffers } from "@/lib/firebase/deals";
 import { setListingStatus } from "@/lib/firebase/listings";
-import { conditionLabel, dealStatusLabel, isLive, LISTING_STATUS_LABEL, needsNewType, timeAgo, TYPE_LABEL } from "@/lib/market/format";
+import { conditionLabel, countOf, dealStatusLabel, isLive, LISTING_STATUS_LABEL, needsNewType, timeAgo, TYPE_LABEL } from "@/lib/market/format";
 import { useBlocked, useDeals } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
 import { Dialog } from "./dialog";
 import { DealRow } from "./deals-view";
+import { FeatureButton } from "./feature-button";
 import { useListing, useNow } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
 import { NewTypeNotice } from "./new-type-notice";
 import { BackLink, EmptyState } from "./page-bits";
 import { ReportDialog } from "./report-dialog";
 import { ResponseForm } from "./response-form";
+import { SaveButton } from "./save-button";
 import { StatusPill } from "./status-pill";
 
 export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const listing = useListing(id);
   const profile = useProfile();
+  const views = useCountedView(listing, profile?.uid);
 
   if (listing === undefined || !profile) return <DetailSkeleton />;
   if (!listing || (listing.status === "removed" && listing.ownerId !== profile.uid)) {
@@ -51,7 +55,7 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
         <Gallery listing={listing} />
         <div className="surface flex flex-col gap-7 self-start rounded-[20px] p-5 ring-1 ring-white sm:p-8">
-          <Summary listing={listing} />
+          <Summary listing={listing} views={mine ? null : views} />
           {mine ? <OwnerPanel listing={listing} /> : <VisitorPanel listing={listing} />}
           {listing.description && (
             <section aria-labelledby="details-heading" className="flex flex-col gap-2">
@@ -65,6 +69,24 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
       </div>
     </>
   );
+}
+
+/** Counts this visit once, and gives the up-to-date total. */
+function useCountedView(listing: Listing | null | undefined, uid: string | undefined) {
+  const [counted, setCounted] = useState<{ id: string; views: number } | null>(null);
+  const id = listing && uid && listing.status === "active" && listing.ownerId !== uid ? listing.id : null;
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    recordView(id).then(
+      ({ views }) => active && setCounted({ id, views }),
+      (error) => console.warn("View not counted", error),
+    );
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return Math.max(listing?.views ?? 0, counted && counted.id === listing?.id ? counted.views : 0);
 }
 
 /**
@@ -176,7 +198,7 @@ function Gallery({ listing }: { listing: Listing }) {
   );
 }
 
-function Summary({ listing }: { listing: Listing }) {
+function Summary({ listing, views }: { listing: Listing; views: number | null }) {
   return (
     <div className="flex flex-col gap-5">
       {listing.status !== "active" && (
@@ -219,6 +241,12 @@ function Summary({ listing }: { listing: Listing }) {
           <dt className="text-[13px] text-muted">Listed</dt>
           <dd className="font-medium text-ink">{timeAgo(listing.createdAt)}</dd>
         </div>
+        {views !== null && views > 0 && (
+          <div>
+            <dt className="text-[13px] text-muted">Interest</dt>
+            <dd className="font-medium text-ink">{countOf(views, "view")}</dd>
+          </div>
+        )}
       </dl>
     </div>
   );
@@ -250,6 +278,8 @@ function VisitorPanel({ listing }: { listing: Listing }) {
         </span>
         <Icon name="chevronRight" className="ml-auto text-muted" />
       </Link>
+
+      {isLive(listing) && !blocked.has(listing.ownerId) && <SaveButton listingId={listing.id} className="w-fit" />}
 
       {blocked.has(listing.ownerId) ? (
         <p className="rounded-(--radius-field) bg-line/50 px-4 py-3 text-sm text-muted">
@@ -358,6 +388,21 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           </Button>
         )}
       </div>
+      {listing.status !== "draft" && (
+        <Link
+          href={`/listings/${listing.id}/stats`}
+          className="flex items-center gap-3 rounded-xl bg-white p-4 text-[15px] font-semibold text-ink ring-1 ring-line hover:ring-lilac"
+        >
+          <Icon name="chart" className="text-violet" />
+          {listing.views > 0 ? `${countOf(listing.views, "view")} so far` : "Views and saves"}
+          <Icon name="chevronRight" className="ml-auto text-muted" />
+        </Link>
+      )}
+      {isLive(listing) && (
+        <div>
+          <FeatureButton listing={listing} now={now} />
+        </div>
+      )}
       {chooseAgain && <NewTypeNotice listings={[listing]} />}
       {listing.status === "paused" && !chooseAgain && <p className="text-sm text-muted">Paused listings are hidden from the feed.</p>}
       {listing.status === "reserved" && (

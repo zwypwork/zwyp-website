@@ -7,6 +7,6 @@ export const LEGAL = {
   operator: "Zwyp",
   contactEmail: "aabhishekkpers@gmail.com",
   /** Date the current versions of both documents took effect. */
-  effectiveDate: "5 December 2026",
+  effectiveDate: "24 December 2026",
   minimumAge: 18,
 } as const;

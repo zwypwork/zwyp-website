@@ -19,7 +19,9 @@ type ReportDialogProps = {
   initialReason?: ReportReason;
 };
 
-/** Sends a listing or member to the admin team for review. */
+const TITLE: Partial<Record<ReportTarget, string>> = { listing: "Report this listing", product: "Report this product", post: "Report this post", comment: "Report this comment" };
+
+/** Sends a listing, member, shop or post to the admin team for review. */
 export function ReportDialog({ open, onClose, targetType, targetId, targetLabel, initialReason }: ReportDialogProps) {
   const profile = useProfile();
   const [reason, setReason] = useState<ReportReason | null>(initialReason ?? null);
@@ -53,7 +55,7 @@ export function ReportDialog({ open, onClose, targetType, targetId, targetLabel,
   }
 
   return (
-    <Dialog open={open} onClose={close} title={targetType === "listing" ? "Report this listing" : `Report ${targetLabel}`}>
+    <Dialog open={open} onClose={close} title={TITLE[targetType] ?? `Report ${targetLabel}`}>
       {sent ? (
         <div className="flex flex-col gap-5">
           <p className="text-[15px] leading-relaxed text-ink/85">

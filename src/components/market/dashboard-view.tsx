@@ -8,7 +8,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { effectiveStatus, OPEN_STATUSES } from "@/lib/firebase/deals";
 import { needsMe } from "@/lib/market/deal-actions";
 import { closeness, isLive } from "@/lib/market/format";
-import { useBlocked, useDeals, useFeed, useMyListings, useNotifications } from "@/stores/market-store";
+import { useBlocked, useDeals, useFeed, useMyListings, useWallet } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import { DealRow } from "./deals-view";
 import { useNow } from "./hooks";
@@ -23,7 +23,7 @@ export function DashboardView() {
   const profile = useProfile();
   const deals = useDeals();
   const myListings = useMyListings();
-  const notifications = useNotifications();
+  const wallet = useWallet();
   const nearby = useNearby();
   const now = useNow();
 
@@ -34,7 +34,6 @@ export function DashboardView() {
   const live = myListings.filter(isLive);
   const shelf = myListings.filter((item) => isLive(item) || item.status === "reserved");
   const drafts = myListings.filter((item) => item.status === "draft" || item.status === "paused").length;
-  const unread = notifications?.filter((item) => !item.read).length ?? 0;
   const firstName = profile.displayName.split(" ")[0];
   const place = profile.location?.areaName ?? profile.location?.cityName;
   // New members (profile under a day old, or no profile date yet) get a first welcome, not "back".
@@ -93,7 +92,7 @@ export function DashboardView() {
           <li className="flex"><Count href="/deals" icon="swap" label="Waiting on you" value={waiting.length} highlight={waiting.length > 0} /></li>
           <li className="flex"><Count href="/deals" icon="chat" label="Open deals" value={open.length} /></li>
           <li className="flex"><Count href="/profile" icon="tag" label="Live listings" value={live.length} /></li>
-          <li className="flex"><Count href="/notifications" icon="bell" label="Unread alerts" value={unread} highlight={unread > 0} /></li>
+          <li className="flex"><Count href="/coins" icon="coin" label="Zwyp Coins" value={wallet?.available ?? 0} /></li>
         </ul>
       </div>
 

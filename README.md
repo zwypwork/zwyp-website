@@ -49,7 +49,16 @@ The version 1 flow from the client's "Zwyp Full Working Flow":
 - Both sides confirm, the items become swapped or given away, and each rates the other 1–5.
 - Alerts, report and block, a 7-day "raise an issue" nudge, and an admin reports queue at `/admin`.
 
-Every step of a deal is a batch of client writes that `firebase/firestore.rules` checks, so rule changes must go live together with the site. The server code (`src/lib/server`) only sends notifications to phones and browsers.
+The user flow document adds:
+
+- **Browse** tabs: All, Nearby, Trending and New. Items can be saved, and owners see views, responses and saves for each item.
+- **Zwyp Coins**: both people get a scratch card when a swap is confirmed. Coins wait a day, then feature a listing or take money off in the Shop. Give-aways earn nothing.
+- **Shop**: approved brands add products, shoppers pay by UPI (Razorpay), the brand packs, sends and delivers. Reviews and chat with the brand.
+- **Community**: share something you bought, with likes and comments.
+
+Coins, the Shop and Community are written only by the server (`src/lib/server`, `src/app/api`), never from the browser. Prizes, limits, coin value and commission are set in the admin panel (`zwyp-admin`, under Coins and settings).
+
+Every step of a deal is a batch of client writes that `firebase/firestore.rules` checks, so rule changes must go live together with the site. They need the indexes in `firebase/firestore.indexes.json` too.
 
 Members used to be able to sell to each other. Items listed for "swap or sell" carry on as swaps, items that were only for sale are hidden until their owner chooses again, and buy requests that were already open can still be finished.
 
@@ -108,3 +117,17 @@ Sign in on the site, copy your uid from Firebase console → Authentication, the
 Import the repository into Vercel. The framework preset (Next.js) and pnpm are detected automatically. Add the environment variables listed under **Configuration**.
 
 Phone and browser notifications need two more, for the server only: `FIREBASE_SERVICE_ACCOUNT` (the Firebase service account key file) and `CRON_SECRET` (any long random text, for the daily reminders in `vercel.json`). See `.env.example`; how it works is in `firebase/SCHEMA.md`.
+
+### Shop payments
+
+Checkout stays closed until the three `RAZORPAY_*` variables are set. To open it:
+
+1. Get a Razorpay account with **Route** switched on.
+2. Add the API key and secret to Vercel, and a webhook to `/api/payments/webhook` with the events `payment.captured` and `payment.authorized`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+3. For each brand, create a linked account in Razorpay Route and paste its ID on the brand's page in the admin panel.
+
+Try it with Razorpay's test keys first.
+
+## Tests
+
+With `pnpm local` running: `node scripts/test-market.mjs` (views, coins, shop, community) and `node scripts/test-push.mjs`. The rules tests need fresh emulators; see `firebase/SCHEMA.md`.

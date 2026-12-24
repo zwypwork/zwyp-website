@@ -26,7 +26,7 @@ function useBadges() {
   );
 }
 
-type NavItem = { href: string; label: string; icon: IconName; badge?: number };
+type NavItem = { href: string; label: string; icon: IconName };
 
 function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -49,8 +49,9 @@ export function AppHeader() {
   const items: NavItem[] = [
     { href: "/dashboard", label: "Home", icon: "home" },
     { href: "/feed", label: "Browse", icon: "search" },
-    { href: "/deals", label: "Deals", icon: "swap", badge: badges.deals },
-    { href: "/notifications", label: "Alerts", icon: "bell", badge: badges.alerts },
+    { href: "/shop", label: "Shop", icon: "bag" },
+    { href: "/community", label: "Community", icon: "people" },
+    { href: "/coins", label: "Coins", icon: "coin" },
   ];
 
   return (
@@ -67,13 +68,16 @@ export function AppHeader() {
             <WithPath render={(pathname) => <DesktopNav items={items} pathname={pathname} />} />
           </Suspense>
 
-          <div className="flex items-center gap-3">
-            <Link href="/listings/new" className={clsx(buttonStyles("primary", "sm"), "max-lg:hidden")}>
+          <div className="flex items-center gap-1 sm:gap-1.5">
+            <HeaderLink href="/feed" label="Browse items" icon="search" className="lg:hidden" />
+            <HeaderLink href="/deals" label="Deals" icon="swap" count={badges.deals} />
+            <HeaderLink href="/notifications" label="Alerts" icon="bell" count={badges.alerts} dot />
+            <Link href="/listings/new" className={clsx(buttonStyles("primary", "sm"), "mx-1.5 max-xl:hidden")}>
               <Icon name="plus" className="size-[18px]" />
               List an item
             </Link>
             {profile && (
-              <Link href="/profile" aria-label="My profile" className="rounded-[32%]">
+              <Link href="/profile" aria-label="My profile" className="ml-1 rounded-[32%]">
                 <Avatar name={profile.displayName} src={profile.photoUrl} size={38} />
               </Link>
             )}
@@ -86,6 +90,23 @@ export function AppHeader() {
         <WithPath render={(pathname) => <MobileNav items={items} pathname={pathname} />} />
       </Suspense>
     </>
+  );
+}
+
+/** An icon in the top bar, with how many things are waiting there. */
+function HeaderLink({ href, label, icon, count = 0, dot, className }: { href: string; label: string; icon: IconName; count?: number; dot?: boolean; className?: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={count ? `${label}, ${count} waiting` : label}
+      title={label}
+      className={clsx("grid size-10 place-items-center rounded-lg text-ink-violet transition-colors hover:bg-mist", className)}
+    >
+      <span className="relative">
+        <Icon name={icon} className="size-[22px]" />
+        {dot ? count > 0 && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-danger ring-2 ring-white" /> : <Badge count={count} />}
+      </span>
+    </Link>
   );
 }
 
@@ -105,7 +126,7 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
             href={item.href}
             aria-current={current ? "page" : undefined}
             className={clsx(
-              "relative flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-200",
+              "relative flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors duration-200",
               current ? "text-ink-violet" : "text-muted hover:text-ink-violet",
             )}
           >
@@ -118,7 +139,6 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
             )}
             <span className="relative">
               <Icon name={item.icon} className="size-[19px]" />
-              <Badge count={item.badge} />
             </span>
             <span className="relative">{item.label}</span>
           </Link>
@@ -129,7 +149,8 @@ function DesktopNav({ items, pathname }: { items: NavItem[]; pathname: string })
 }
 
 function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) {
-  const row = [items[0], items[1], null, items[2], items[3]];
+  // Browse sits in the top bar on small screens.
+  const row = [items[0], items[2], null, items[3], items[4]];
   return (
     <nav
       aria-label="Main"
@@ -169,7 +190,6 @@ function MobileNav({ items, pathname }: { items: NavItem[]; pathname: string }) 
               )}
               <span className="relative">
                 <Icon name={item.icon} className="size-[22px]" />
-                <Badge count={item.badge} />
               </span>
               <span className="relative">{item.label}</span>
             </Link>

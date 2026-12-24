@@ -437,8 +437,15 @@ export async function recordExpiry(deal: Deal) {
 /** What the items in a finished deal become. The rules check the same pairs. */
 const FINAL_STATUS: Record<DealKind, ListingStatus> = { swap: "swapped", give: "given", buy: "sold" };
 
-/** Marks the meet-up done for one side; the second confirmation completes the deal. */
-export async function markDealDone(deal: Deal, me: UserProfile) {
+/**
+ * Marks the meet-up done for one side; the second confirmation completes the
+ * deal. A comment is saved with it, as a message in the chat.
+ */
+export async function markDealDone(deal: Deal, me: UserProfile, comment = "") {
+  const text = comment.trim().slice(0, 300);
+  const said = text
+    ? { lastMessage: { text: text.slice(0, 140), senderId: me.uid, at: serverTimestamp() } }
+    : {};
   const bothDone = deal.doneBy.some((uid) => uid !== me.uid);
   const batch = writeBatch(firebase().db);
 
@@ -446,6 +453,7 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
     batch.update(dealRef(deal.id), {
       status: "completed",
       doneBy: arrayUnion(me.uid),
+      ...said,
       updatedAt: serverTimestamp(),
     });
     for (const id of deal.listingIds) {
@@ -455,9 +463,11 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
     batch.update(dealRef(deal.id), {
       doneBy: arrayUnion(me.uid),
       ...(deal.firstDoneAt ? {} : { firstDoneAt: serverTimestamp() }),
+      ...said,
       updatedAt: serverTimestamp(),
     });
   }
+  if (text) batch.set(doc(messagesCol(deal.id)), { senderId: me.uid, text, createdAt: serverTimestamp() });
   await batch.commit();
 
   const other = otherParty(deal, me.uid);
@@ -468,13 +478,13 @@ export async function markDealDone(deal: Deal, me: UserProfile) {
       ? {
           type: "rate_request",
           title: deal.kind === "swap" ? `Swap complete with ${me.displayName}` : `${deal.listing.title} was handed over`,
-          body: `Rate how it went with ${me.displayName}.`,
+          body: text ? `${me.displayName}: ${text}`.slice(0, 140) : `Rate how it went with ${me.displayName}.`,
           link: dealLink(deal.id),
         }
       : {
           type: "done_reminder",
           title: deal.kind === "swap" ? `${me.displayName} says you've swapped` : `${me.displayName} says it's handed over`,
-          body: `Confirm it too, to finish the ${deal.listing.title} deal.`,
+          body: text ? `${me.displayName}: ${text}`.slice(0, 140) : `Confirm it too, to finish the ${deal.listing.title} deal.`,
           link: dealLink(deal.id),
         },
   );

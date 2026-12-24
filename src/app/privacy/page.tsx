@@ -39,6 +39,19 @@ export default function PrivacyPage() {
             chat messages exchanged in a deal.
           </li>
           <li>
+            <strong>Views and saves:</strong> which listings you open and save. Owners see how many people did, never who.
+          </li>
+          <li>
+            <strong>Orders and coins:</strong> what you buy in the Shop, your delivery name, address and phone number, your
+            messages with brands, and your coin history.
+          </li>
+          <li>
+            <strong>Community:</strong> the posts, comments and likes you make.
+          </li>
+          <li>
+            <strong>Brand details:</strong> if you sell in the Shop, your contact name, phone, email and GST number.
+          </li>
+          <li>
             <strong>Ratings, reports and blocks:</strong> ratings and reviews you give or receive, reports you
             make, and members you block.
           </li>
@@ -48,7 +61,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          We don&apos;t ask for your exact address or GPS position. We don&apos;t use advertising or tracking
+          We only ask for your exact address when you have something delivered from the Shop, and never for your GPS position. We don&apos;t use advertising or tracking
           cookies. Your browser stores a sign-in token so you stay signed in.
         </p>
       </Section>
@@ -64,21 +77,31 @@ export default function PrivacyPage() {
             from the cases below.
           </li>
           <li>
-            <strong>Zwyp staff</strong> can see reports and the content they point to, and may look at a deal or
-            chat when it has been reported, to keep members safe.
+            <strong>The brand you buy from</strong> can see your name, what you ordered, your messages to them and, for
+            delivery, your address and phone number.
+          </li>
+          <li>
+            <strong>All signed-in members</strong> can see your Community posts and comments, with your name and photo.
+          </li>
+          <li>
+            <strong>Zwyp staff</strong> can see orders, reports and the content they point to, and may look at a deal or
+            chat when it has been reported or there is a problem with an order, to keep members safe.
           </li>
           <li>
             <strong>Anyone with the link</strong> can open a photo you upload, because photos are served from a
             public image service. Don&apos;t upload photos that show private information.
           </li>
         </ul>
-        <p>Your email address is never shown to other members.</p>
+        <p>Your email address and coin balance are never shown to other members.</p>
       </Section>
 
       <Section title="How we use it">
         <ul>
           <li>To run your account and show your listings to people nearby.</li>
           <li>To pass offers, requests, messages and alerts between you and other members.</li>
+          <li>To take payment for orders, get them to you, and handle refunds.</li>
+          <li>To give out coins and stop people abusing them.</li>
+          <li>To show which listings are popular in your city.</li>
           <li>To work out distance groupings, ratings and swap counts shown on profiles.</li>
           <li>To look into reports, prevent fraud and abuse, and enforce our terms.</li>
           <li>To send emails about your account, such as address verification and password resets.</li>
@@ -100,6 +123,9 @@ export default function PrivacyPage() {
             <strong>Vercel</strong> for hosting the website.
           </li>
           <li>
+            <strong>Razorpay</strong> for payments and refunds in the Shop. You give your UPI details to Razorpay, not to us.
+          </li>
+          <li>
             <strong>Google</strong>, if you choose to sign in with your Google account.
           </li>
         </ul>
@@ -114,6 +140,7 @@ export default function PrivacyPage() {
           reports for up to 180 days after that where we need them to resolve a dispute, deal with abuse, or meet
           a legal obligation.
         </p>
+        <p>We keep order and payment records for as long as tax and accounting law requires, even after an account is deleted.</p>
       </Section>
 
       <Section title="Your choices and rights">

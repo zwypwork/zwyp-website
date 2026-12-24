@@ -7,6 +7,13 @@ export function formatPrice(price: number | null) {
   return price === null ? null : rupees.format(price);
 }
 
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+
+/** "1 view", "1.2k views". */
+export function countOf(count: number, one: string, many = `${one}s`) {
+  return `${compact.format(count).toLowerCase()} ${count === 1 ? one : many}`;
+}
+
 export const CONDITIONS: { id: ListingCondition; label: string; hint: string }[] = [
   { id: "new", label: "New", hint: "Unused, with tags or box" },
   { id: "like_new", label: "Like new", hint: "Barely used, no marks" },

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { COINS_START } from "@/lib/config/market";
+import { subscribeSaves } from "@/lib/firebase/activity";
 import { checkIsAdmin } from "@/lib/firebase/admin";
+import { rewardSwap, subscribeSettings, subscribeWallet } from "@/lib/firebase/coins";
 import { closeStuckOffers, releaseCancelledDealItems, releaseStaleReservations, subscribeMemberDeals } from "@/lib/firebase/deals";
 import { subscribeActiveListings, subscribeMemberListings } from "@/lib/firebase/listings";
 import { subscribeNotifications } from "@/lib/firebase/notifications";
@@ -35,6 +38,9 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       ),
       subscribeNotifications(uid, (notifications) => set({ notifications }), logError("Notifications")),
       subscribeBlocks(uid, (blocked) => set({ blocked }), logError("Blocks")),
+      subscribeSaves(uid, (saves) => set({ saves }), logError("Saves")),
+      subscribeWallet(uid, (wallet) => set({ wallet }), logError("Wallet")),
+      subscribeSettings((settings) => set({ settings }), logError("Settings")),
     ];
     let active = true;
     checkIsAdmin(uid).then((isAdmin) => active && set({ isAdmin }));
@@ -45,8 +51,28 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   }, [uid]);
 
   useReservationRepair(uid);
+  useSwapRewards(uid);
 
   return children;
+}
+
+const REWARD_WINDOW_MS = 7 * 86400_000;
+
+/** Asks for the scratch card as soon as a swap completes. The server gives each one out once. */
+function useSwapRewards(uid: string | undefined) {
+  const deals = useDeals();
+  const asked = useRef(new Set<string>());
+
+  useEffect(() => {
+    if (!uid || !deals) return;
+    const since = Math.max(COINS_START, Date.now() - REWARD_WINDOW_MS);
+    for (const deal of deals) {
+      const key = `${uid}:${deal.id}`;
+      if (deal.kind !== "swap" || deal.status !== "completed" || (deal.firstDoneAt?.getTime() ?? 0) < since || asked.current.has(key)) continue;
+      asked.current.add(key);
+      rewardSwap(deal.id).catch((error) => console.warn("Scratch card not ready", error));
+    }
+  }, [uid, deals]);
 }
 
 /**

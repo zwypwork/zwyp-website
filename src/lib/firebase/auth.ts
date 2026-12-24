@@ -13,6 +13,8 @@ import {
   updateProfile,
   type AuthProvider,
 } from "firebase/auth";
+import { clearIndexedDbPersistence, terminate } from "firebase/firestore";
+import { clearReturnTo } from "@/lib/navigation/return-to";
 import { turnOffPush } from "./browser-push";
 import { firebase } from "./client";
 
@@ -139,6 +141,25 @@ export async function signOut() {
   // While still signed in: only the owner may remove this browser.
   await turnOffPush().catch((error) => console.warn("Notifications not turned off", error));
   await firebaseSignOut(auth);
+  await forgetThisDevice();
+}
+
+/**
+ * Removes the copy of the member's deals, chats and orders kept in this
+ * browser, and starts the page afresh so nothing of theirs stays in memory for
+ * the next person. Another open Zwyp tab can hold on to the stored copy.
+ */
+async function forgetThisDevice() {
+  const { db } = firebase();
+  try {
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  } catch (error) {
+    console.warn("Saved copy not cleared", error);
+  }
+  // The next person starts on their own home screen, not where this one was.
+  clearReturnTo();
+  window.location.replace("/sign-in");
 }
 
 /** A second click while a popup was already open; nothing to tell the user. */

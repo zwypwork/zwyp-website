@@ -37,6 +37,10 @@ export type Listing = {
   wantInReturn: string | null;
   location: UserLocation;
   status: ListingStatus;
+  /** People who opened it, once a day each. Counted by the server. */
+  views: number;
+  /** Shown first on Browse until then; paid for with coins. */
+  featuredUntil: Date | null;
   /** The deal that has reserved this listing, while reserved or after completion. */
   dealId: string | null;
   createdAt: Date | null;
@@ -136,10 +140,30 @@ export type NotificationType =
   | "done_reminder"
   | "rate_request"
   | "rated_you"
-  /** The next three are written by the server. */
+  /** The rest are written by the server. */
   | "offer_expiring"
   | "meet_reminder"
-  | "item_match";
+  | "item_match"
+  | "scratch_card"
+  | "order_new"
+  | "order_update"
+  | "post_comment"
+  | "brand_update";
+
+/** For the item's owner, mirrored from `listingStats/{listingId}`. */
+export type ListingStats = { views: number; saves: number; /** Views by day in India, e.g. "2026-12-24". */ days: Record<string, number> };
+
+/** A row of a city's Trending list, worked out by the server. */
+export type TrendingItem = {
+  id: string;
+  ownerId: string;
+  title: string;
+  photo: string | null;
+  views: number;
+  /** In the last 48 hours. */
+  responses: number;
+  move: "up" | "down" | "same" | "new";
+};
 
 export type AppNotification = {
   id: string;
@@ -152,7 +176,7 @@ export type AppNotification = {
   createdAt: Date | null;
 };
 
-export type ReportTarget = "listing" | "user";
+export type ReportTarget = "listing" | "user" | "product" | "brand" | "order" | "post" | "comment";
 
 export type ReportReason = "scam" | "prohibited" | "offensive" | "no_show" | "other";
 

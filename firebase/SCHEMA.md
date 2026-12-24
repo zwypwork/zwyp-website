@@ -13,7 +13,7 @@ Conventions:
 
 ### `users/{uid}` — public profile
 
-Readable by any signed-in member; writable by the owner only.
+Any signed-in member can open one by its ID, but nobody can list or search them; writable by the owner only.
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -97,6 +97,8 @@ Live (`active`) listings are readable by anyone, so visitors can browse before s
 | `status` | string | `draft`, `active`, `paused`, `reserved`, `swapped`, `given`, `removed`. `sold` only on items bought before selling ended. |
 | `dealId` | string \| null | The deal that reserved it. |
 | `searchText` | string | Lower-case title for search. |
+| `views` | int | People who opened it, once a day each. Server only. |
+| `featuredUntil` | timestamp \| null | Shown first on Browse until then. Server only. |
 | `createdAt` / `updatedAt` | timestamp | |
 
 ### `deals/{id}`: responses and the deals they become
@@ -133,7 +135,7 @@ When an offer is accepted, other open offers involving the same items can never 
 | `firstDoneAt` | timestamp \| null | Starts the 7-day "raise an issue" nudge. |
 | `createdAt` / `updatedAt` | timestamp | |
 
-`deals/{id}/messages/{id}`: chat, open once a deal is accepted. `{ senderId, text (1–1000), createdAt }`. Messages can't be edited or deleted.
+`deals/{id}/messages/{id}`: chat, open while the deal is `accepted`. Once both confirm it can only be read; the last person's comment is saved in the same batch as their confirmation. `{ senderId, text (1–1000), createdAt }`. Messages can't be edited or deleted.
 
 ### `ratings/{dealId}_{raterId}`
 
@@ -141,12 +143,12 @@ One per member per completed deal. `{ dealId, raterId, rateeId, raterName, stars
 
 ### `users/{uid}/notifications/{id}`
 
-`{ type, title, body, link, fromUid, read, createdAt, pushedAt? }`. `link` is an in-site path. Only the recipient reads them, and can only change `read` or delete.
+`{ type, title, body, link, fromUid, read, createdAt, pushedAt? }`. `link` is an in-site path. Members can only write to the other person in the deal `link` points to (`message` only while its chat is open). Only the recipient reads them, and can only change `read` or delete.
 
 | Written by | Types |
 | --- | --- |
 | The member who acted | `deal_new`, `deal_accepted`, `deal_declined`, `deal_countered`, `deal_cancelled`, `message`, `done_reminder`, `rate_request`, `rated_you` |
-| The website's server | `item_match` (someone nearby listed a thing you want), `offer_expiring` (your answer is due within a day), `meet_reminder` (an accepted deal has gone quiet for 3 days) |
+| The website's server | `item_match` (someone nearby listed a thing you want), `offer_expiring` (your answer is due within a day), `meet_reminder` (an accepted deal has gone quiet for 3 days), `scratch_card`, `order_new`, `order_update`, `post_comment`, `brand_update` |
 
 `pushedAt` is set by the server when it sends the alert to the recipient's phones, so each goes out once.
 
@@ -165,7 +167,7 @@ Phones are rung by the website's server (`src/lib/server`, `src/app/api`) throug
 | `POST` / `DELETE /api/push/device` | App and website | Signs a phone up, or removes it. |
 | `POST /api/push/alert` | App and website | Sends an alert the caller just wrote to the recipient's phones, if both are in the deal and neither the alert was sent before nor the caller is blocked. |
 | `POST /api/push/listing` | App and website | Alerts members in the same city who want the item. |
-| `GET /api/cron/reminders` | Vercel, daily at 10:00 India time | Sends `offer_expiring` and `meet_reminder`. |
+| `GET /api/cron/reminders` | Vercel, daily at 10:00 India time | Sends `offer_expiring` and `meet_reminder`, gives missed scratch cards, drops unpaid orders, retries refunds and clears old activity. |
 
 ### `users/{uid}/blocks/{blockedUid}`
 
@@ -173,13 +175,43 @@ Phones are rung by the website's server (`src/lib/server`, `src/app/api`) throug
 
 ### `reports/{id}`
 
-`{ reporterId, targetType (listing | user), targetId, targetLabel, reason, details, status (open | resolved | dismissed), createdAt }`. Any member can create; only admins can read and update.
+`{ reporterId, targetType (listing | user | product | brand | order | post | comment), targetId, targetLabel, reason, details, status (open | resolved | dismissed), createdAt }`. Any member can create; only admins can read and update.
+
+A comment's `targetId` is `{postId}_{commentId}`.
+
+### Views, coins, Shop and Community
+
+Written only by the website's server and the admin panel. Browsers read what the last column says and can't write any of it.
+
+| Path | Contents | Read by |
+| --- | --- | --- |
+| `settings/market` | Prizes, limits, coin value, commission, `shopOpen`. Missing values fall back to `src/lib/config/market.ts`. | Anyone |
+| `users/{uid}/saves/{listingId}` | Saved items | The member |
+| `listingActivity/{id}` | One per view, save or response in the last days, for Trending | Nobody |
+| `listingStats/{listingId}` | `{ ownerId, views, saves, days }` | The owner |
+| `trending/{cityId}` | `{ items, updatedAt }`, worked out again when it is over 10 minutes old | Nobody; `POST /api/listings/trending` serves it |
+| `wallets/{uid}` | `{ available, pending, expiring, firstRewardDone }`. Always the total of the member's open lots. | The member |
+| `coinLedger/{id}` | Every coin change. Coins that came in also hold `remaining`, `availableAt` and `expiresAt`. | The member |
+| `scratchCards/{dealId}_{uid}` | `{ state, amount (null until opened), bonus, expiresAt }` | The member |
+| `cardPrizes/{same id}` | The prize before the card is opened | Nobody |
+| `swapRewards`, `rewardPairs`, `rewardDays`, `limits`, `counters` | Keep rewards to once a swap, and stop abuse | Nobody |
+| `brands/{ownerUid}` | `{ name, about, status (pending, approved, rejected, suspended), canSell, rating }` | Members once approved, and the owner |
+| `brandPrivate/{ownerUid}` | Contact, GSTIN, Razorpay linked account | The owner |
+| `products/{id}` | Price in whole rupees, stock, `coinPercent`, delivery, returns | Members while active, and the brand |
+| `orders/{id}` | `awaiting_payment`, `placed`, `packed`, `sent`, `delivered` or `cancelled`; amounts, address, `refund (due, done)`. The address is removed if it was never paid | Shopper, and the brand once paid |
+| `brandReviews/{orderId}` | One per delivered order | Members |
+| `brandChats/{brandId}_{shopperId}` | With `messages` | Both sides |
+| `posts/{orderId}` | One per delivered order, with `comments` and `likes` | Members, while live |
+
+Coin balances must only change through `src/lib/server/coins.ts`, or `src/lib/coins.ts` in the admin panel.
 
 ### `admins/{uid}`
 
 Marks a member as an admin, which opens `/admin`. Add the document by hand in the Firebase console (any fields, e.g. `{ note: "founder" }`). Clients can't write it.
 
 ## Photos
+
+The rules accept photo links from Cloudinary, Google accounts and Unsplash (sample data) only. The website's Content-Security-Policy loads images from the same places.
 
 Photos are stored on **Cloudinary** while the Firebase project stays on the free Spark plan. Both clients upload with an unsigned upload preset and save the returned `secure_url` as `photoUrl`; Cloudinary resizes and crops on delivery.
 
@@ -228,3 +260,5 @@ Check the rules against the whole deal flow (about 100 checks):
 ```bash
 firebase emulators:exec --only auth,firestore --project demo-zwyp "node ../scripts/test-flow.mjs"
 ```
+
+The same way, `test-rules.mjs` checks who can read coins, orders and posts, and that no browser can write them. With `pnpm local` running, `node scripts/test-security.mjs` plays an outsider and tries to read or change other members' data through the rules and every server route.

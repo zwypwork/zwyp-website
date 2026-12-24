@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import type { AppNotification, Deal, Listing } from "@/types/market";
+import { DEFAULT_SETTINGS, type MarketSettings } from "@/lib/config/market";
+import type { Wallet } from "@/types/coins";
+import type { AppNotification, Deal, Listing, TrendingItem } from "@/types/market";
 
 /**
  * Live data shared by every signed-in screen: the member's deals, their own
@@ -13,6 +15,12 @@ type MarketState = {
   feedFailed: boolean;
   notifications: AppNotification[] | null;
   blocked: Set<string>;
+  /** IDs of saved items; `null` while loading. */
+  saves: Set<string> | null;
+  wallet: Wallet | null;
+  settings: MarketSettings;
+  /** What is popular in the member's city; `null` until a screen asks for it. */
+  trending: { city: string | null; items: TrendingItem[]; at: number } | null;
   isAdmin: boolean;
   set: (partial: Partial<Omit<MarketState, "set" | "reset">>) => void;
   reset: () => void;
@@ -25,6 +33,10 @@ const EMPTY = {
   feedFailed: false,
   notifications: null,
   blocked: new Set<string>(),
+  saves: null,
+  wallet: null,
+  settings: DEFAULT_SETTINGS,
+  trending: null,
   isAdmin: false,
 };
 
@@ -40,4 +52,7 @@ export const useFeed = () => useMarketStore((state) => state.feed);
 export const useFeedFailed = () => useMarketStore((state) => state.feedFailed);
 export const useNotifications = () => useMarketStore((state) => state.notifications);
 export const useBlocked = () => useMarketStore((state) => state.blocked);
+export const useSaves = () => useMarketStore((state) => state.saves);
+export const useWallet = () => useMarketStore((state) => state.wallet);
+export const useSettings = () => useMarketStore((state) => state.settings);
 export const useIsAdmin = () => useMarketStore((state) => state.isAdmin);

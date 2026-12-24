@@ -1,6 +1,7 @@
 import "server-only";
 import type { z } from "zod";
 import { adminAuth, serverReady } from "./firebase-admin";
+import { Refused } from "./market";
 
 const reply = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -13,7 +14,7 @@ export function memberRoute<T>(shape: z.ZodType<T>, handle: (uid: string, body: 
   return async (request: Request) => {
     const token = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
     if (!token) return reply(401, "Sign in first.");
-    if (!serverReady) return reply(503, "Phone notifications aren't set up yet.");
+    if (!serverReady) return reply(503, "This isn't set up yet.");
 
     let uid: string;
     try {
@@ -30,7 +31,8 @@ export function memberRoute<T>(shape: z.ZodType<T>, handle: (uid: string, body: 
     try {
       return Response.json(await handle(uid, body.data));
     } catch (error) {
-      console.error("Push request failed", error);
+      if (error instanceof Refused) return reply(error.status, error.message);
+      console.error("Request failed", new URL(request.url).pathname, error);
       return reply(500, "That didn't work.");
     }
   };

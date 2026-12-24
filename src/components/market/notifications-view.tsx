@@ -25,6 +25,11 @@ const ICON: Record<NotificationType, IconName> = {
   offer_expiring: "bell",
   meet_reminder: "check",
   item_match: "tag",
+  scratch_card: "coin",
+  order_new: "bag",
+  order_update: "bag",
+  post_comment: "chat",
+  brand_update: "bag",
 };
 
 /** One row on the page: a single alert, or several messages from the same chat folded together. */

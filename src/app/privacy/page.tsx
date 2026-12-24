@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink, LegalDocument, Section } from "@/components/legal/legal-document";
 import { LEGAL } from "@/lib/config/legal";
+import { pageMeta } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy policy",
   description: "What Zwyp collects, who can see it, and how to have it changed or deleted.",
-};
+});
 
 export default function PrivacyPage() {
   return (

@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink, LegalDocument, Section } from "@/components/legal/legal-document";
 import { LEGAL } from "@/lib/config/legal";
+import { pageMeta } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
+  path: "/terms",
   title: "Terms of service",
   description: "The rules for swapping, giving things away and shopping on Zwyp.",
-};
+});
 
 export default function TermsPage() {
   return (

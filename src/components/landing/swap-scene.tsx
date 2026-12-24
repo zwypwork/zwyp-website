@@ -33,15 +33,20 @@ export function HomeHero() {
   return (
     <section className="shell grid items-center gap-4 pt-6 pb-8 sm:pt-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-4 lg:pt-10 lg:pb-10">
       <h1 className="sr-only">{ACTS[0].title}</h1>
-      <div aria-hidden className="grid font-display text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] tracking-[-0.025em] text-ink-violet text-balance">
-        {ACTS.map((item, index) => (
-          <p
-            key={index === act ? `on-${index}` : index}
-            className={`col-start-1 row-start-1 max-w-[14ch] ${index === act ? "rise-in" : "invisible"}`}
-          >
-            {item.title}
-          </p>
-        ))}
+      <div>
+        <div aria-hidden className="grid font-display text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] tracking-[-0.025em] text-ink-violet text-balance">
+          {ACTS.map((item, index) => (
+            <p
+              key={index === act ? `on-${index}` : index}
+              className={`col-start-1 row-start-1 max-w-[14ch] ${index === act ? "rise-in" : "invisible"}`}
+            >
+              {item.title}
+            </p>
+          ))}
+        </div>
+        <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-muted">
+          Zwyp is a free barter app for India. Exchange things with people nearby, or give them away. No money needed.
+        </p>
       </div>
       <SwapScene act={act} onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className="w-full" />
     </section>

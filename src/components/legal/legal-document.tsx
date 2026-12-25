@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Lights } from "@/components/season/season";
 import { Valance } from "@/components/brand/stall";
 import { SiteHeader } from "@/components/landing/site-header";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -11,6 +12,7 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
       <SiteHeader />
       <main>
         <header className="stall tone-ink">
+          <Lights />
           <div className="stall-top">
             <div className="shell pt-8 pb-6 lg:pt-12">
               <h1 className="font-display text-[clamp(2.2rem,5.4vw,4.2rem)] leading-[1] tracking-[-0.015em]">{title}</h1>

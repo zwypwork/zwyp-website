@@ -5,6 +5,7 @@ import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Valance } from "@/components/brand/stall";
 import { SwapLoop } from "@/components/landing/swap-scene";
+import { Lights, LogoHat } from "@/components/season/season";
 import { LogoMark } from "@/components/brand/logo-mark";
 
 /** Example trades shown on the board; each pair is "have" then "want". */
@@ -53,9 +54,13 @@ export function TradeBoard() {
       aria-label="How Zwyp works"
       className="stall tone-violet lg:sticky lg:top-0 lg:h-dvh"
     >
+      <Lights className="lg:absolute lg:inset-x-0 lg:top-0" />
       <div className="stall-top flex flex-col justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-10 lg:h-[calc(100%-36px)] lg:px-14 lg:pt-10 lg:pb-0">
       <Link href="/" aria-label="Zwyp home" className="flex w-fit items-center gap-3 rounded-lg">
-        <LogoMark className="size-9" />
+        <span className="relative">
+          <LogoMark className="size-9" />
+          <LogoHat />
+        </span>
         <span className="font-display text-[26px] leading-none tracking-tight">zwyp</span>
       </Link>
 

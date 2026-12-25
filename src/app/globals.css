@@ -669,6 +669,97 @@
   @keyframes rises { from { opacity: 0.2; transform: translateY(56px); } }
 }
 
+/* ---------- New Year (see lib/server/season.ts) ---------- */
+
+.tone-night { --stall: #1a0842; --stall-2: var(--color-marigold); --stall-ink: #fff; }
+.tone-berry { --stall: #b3123f; --stall-2: #fff; --stall-ink: #fff; }
+
+/* A string of bulbs along the top of a stall. Two sets of glow take turns; only their opacity moves. */
+.lights {
+  --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='42' viewBox='0 0 240 42'%3E%3Cpath d='M0 3Q60 27 120 3Q180 27 240 3' fill='none' stroke='rgba(255,255,255,.6)' stroke-width='1.6'/%3E%3C/svg%3E");
+  pointer-events: none;
+  position: relative;
+  z-index: 2;
+  height: 42px;
+  margin-bottom: -10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='42' viewBox='0 0 240 42'%3E%3Crect x='14.3' y='7.8' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='16.8' cy='18.3' rx='4.6' ry='6.3' fill='%23ffb020' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='43.1' y='13.3' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='45.6' cy='23.8' rx='4.6' ry='6.3' fill='%23ff6ea6' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='71.9' y='13.3' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='74.4' cy='23.8' rx='4.6' ry='6.3' fill='%237cc8ff' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='100.7' y='7.8' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='103.2' cy='18.3' rx='4.6' ry='6.3' fill='%235fd3a0' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='134.3' y='7.8' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='136.8' cy='18.3' rx='4.6' ry='6.3' fill='%23ffb020' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='163.1' y='13.3' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='165.6' cy='23.8' rx='4.6' ry='6.3' fill='%23ff6ea6' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='191.9' y='13.3' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='194.4' cy='23.8' rx='4.6' ry='6.3' fill='%237cc8ff' stroke='%232a0f5e' stroke-width='1'/%3E%3Crect x='220.7' y='7.8' width='5' height='5' rx='1' fill='%2312062e'/%3E%3Cellipse cx='223.2' cy='18.3' rx='4.6' ry='6.3' fill='%235fd3a0' stroke='%232a0f5e' stroke-width='1'/%3E%3C/svg%3E") 50% 0 repeat-x, var(--wire) 50% 0 repeat-x, var(--stall, transparent);
+}
+.tone-marigold > .lights, .tone-rani > .lights, .tone-sky > .lights { --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='42' viewBox='0 0 240 42'%3E%3Cpath d='M0 3Q60 27 120 3Q180 27 240 3' fill='none' stroke='%232a0f5e' stroke-width='1.6'/%3E%3C/svg%3E"); }
+.lights::before, .lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='42' viewBox='0 0 240 42'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%23ffb020' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ffb020' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%23ff6ea6' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ff6ea6' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%237cc8ff' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%237cc8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%235fd3a0' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%235fd3a0' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16.8' cy='18.3' r='13' fill='url(%23g0)'/%3E%3Ccircle cx='74.4' cy='23.8' r='13' fill='url(%23g2)'/%3E%3Ccircle cx='136.8' cy='18.3' r='13' fill='url(%23g0)'/%3E%3Ccircle cx='194.4' cy='23.8' r='13' fill='url(%23g2)'/%3E%3C/svg%3E") 50% 0 repeat-x;
+  animation: bulbs 1.9s ease-in-out infinite alternate;
+}
+.lights::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='42' viewBox='0 0 240 42'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%23ffb020' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ffb020' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%23ff6ea6' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ff6ea6' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g2'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%237cc8ff' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%237cc8ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g3'%3E%3Cstop offset='.15' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.4' stop-color='%235fd3a0' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%235fd3a0' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='45.6' cy='23.8' r='13' fill='url(%23g1)'/%3E%3Ccircle cx='103.2' cy='18.3' r='13' fill='url(%23g3)'/%3E%3Ccircle cx='165.6' cy='23.8' r='13' fill='url(%23g1)'/%3E%3Ccircle cx='223.2' cy='18.3' r='13' fill='url(%23g3)'/%3E%3C/svg%3E"); animation-delay: -1.9s; }
+@keyframes bulbs { 0%, 20% { opacity: 0.15; } 80%, 100% { opacity: 1; } }
+
+.sky { pointer-events: none; position: absolute; inset: 0; z-index: -1; overflow: clip; }
+/* Stars stay clear of the words. */
+.sky::before { content: ""; position: absolute; inset: 50% 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='620'%3E%3Ccircle cx='674' cy='501' r='1.4' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='85' cy='76' r='1.4' fill='%23c4b5fd' opacity='0.6'/%3E%3Ccircle cx='268' cy='391' r='1.9' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='255' cy='512' r='0.9' fill='%23c4b5fd' opacity='0.85'/%3E%3Ccircle cx='90' cy='445' r='1.9' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='460' cy='368' r='0.9' fill='%23ffd48a' opacity='0.6'/%3E%3Ccircle cx='150' cy='355' r='1.1' fill='%23c4b5fd' opacity='0.45'/%3E%3Ccircle cx='111' cy='411' r='1.4' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='553' cy='96' r='1.1' fill='%23ffd48a' opacity='0.85'/%3E%3Ccircle cx='165' cy='281' r='0.9' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='25' cy='472' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='598' cy='435' r='0.9' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='845' cy='488' r='1.4' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='170' cy='281' r='1.1' fill='%23ffd48a' opacity='0.6'/%3E%3Ccircle cx='538' cy='72' r='1.1' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='792' cy='510' r='0.9' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='792' cy='68' r='1.9' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='127' cy='319' r='1.4' fill='%23c4b5fd' opacity='0.85'/%3E%3Ccircle cx='716' cy='94' r='1.4' fill='%23ffd48a' opacity='0.6'/%3E%3Ccircle cx='301' cy='535' r='0.9' fill='%23c4b5fd' opacity='0.45'/%3E%3Ccircle cx='301' cy='231' r='1.9' fill='%23c4b5fd' opacity='0.85'/%3E%3Ccircle cx='711' cy='133' r='0.9' fill='%23c4b5fd' opacity='0.45'/%3E%3Ccircle cx='391' cy='204' r='1.4' fill='%23c4b5fd' opacity='0.45'/%3E%3Ccircle cx='42' cy='585' r='1.9' fill='%23ffd48a' opacity='0.85'/%3E%3Ccircle cx='481' cy='13' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='24' cy='204' r='1.1' fill='%23ffd48a' opacity='0.45'/%3E%3Ccircle cx='868' cy='347' r='1.9' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='53' cy='197' r='0.9' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='248' cy='150' r='1.9' fill='%23c4b5fd' opacity='0.6'/%3E%3Ccircle cx='114' cy='248' r='1.4' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='684' cy='512' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='488' cy='228' r='1.9' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='218' cy='531' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='718' cy='69' r='1.1' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='632' cy='91' r='1.1' fill='%23ffd48a' opacity='0.6'/%3E%3Ccircle cx='323' cy='54' r='1.1' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='98' cy='393' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='764' cy='30' r='1.1' fill='%23ffd48a' opacity='0.45'/%3E%3Ccircle cx='604' cy='543' r='1.9' fill='%23c4b5fd' opacity='0.45'/%3E%3Ccircle cx='237' cy='297' r='1.1' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='622' cy='569' r='1.9' fill='%23fff' opacity='0.6'/%3E%3Ccircle cx='660' cy='524' r='1.1' fill='%23ffd48a' opacity='0.85'/%3E%3Ccircle cx='205' cy='175' r='0.9' fill='%23fff' opacity='0.45'/%3E%3Ccircle cx='543' cy='215' r='1.4' fill='%23ffd48a' opacity='0.6'/%3E%3C/svg%3E"); }
+@media (min-width: 1024px) { .sky::before { inset: 0 0 0 44%; } }
+.burst { position: absolute; overflow: visible; }
+.sky .burst { opacity: 0; animation: burst 5.6s linear infinite; }
+[data-resting].lights::before, [data-resting].lights::after, [data-resting] .digit, .sky[data-resting] .burst { animation-play-state: paused; }
+@keyframes burst {
+  0% { opacity: 0; transform: scale(0.08); animation-timing-function: cubic-bezier(0.12, 0.8, 0.3, 1); }
+  3% { opacity: 1; }
+  24% { opacity: 1; transform: scale(1); }
+  42%, 100% { opacity: 0; transform: scale(1.1) translateY(4%); }
+}
+
+/* The year as four hanging tags. Without scroll timelines it simply reads 2027. */
+.year { view-timeline: --year block; }
+.digits { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5%; margin-top: -42px; }
+.digit { --cord: calc(var(--drop) * var(--long, 1)); position: relative; padding-top: var(--cord); transform-origin: 50% 0; animation: digit-sway 6s ease-in-out infinite alternate; }
+.digit:nth-child(even) { animation-direction: alternate-reverse; }
+.digit-cord { position: absolute; z-index: 1; top: 0; left: 50%; width: 3px; height: calc(var(--cord) + 8%); margin-left: -1.5px; background: #fff; }
+.digit-body { position: relative; display: block; perspective: none; transform-style: preserve-3d; }
+.digit-face {
+  display: grid;
+  aspect-ratio: 0.72;
+  place-items: center;
+  padding-top: 16%;
+  background: radial-gradient(circle at 50% 11%, var(--color-ink-violet) 5.5%, transparent 6%) #fff;
+  color: var(--color-ink-violet);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 23vw, 11.5rem);
+  line-height: 1;
+  clip-path: polygon(0 16%, 22% 0, 78% 0, 100% 16%, 100% 100%, 0 100%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+@media (min-width: 640px) { .digit-face { font-size: clamp(9rem, 12.5vw, 12rem); } }
+.digit-next { position: absolute; inset: 0; background-color: var(--color-marigold); transform: rotateY(180deg); }
+.digit-turns { transform: perspective(1100px) rotateY(180deg); }
+.burst-scroll { opacity: 0; }
+@media (min-width: 1024px) { .digits { --long: 1.9; align-self: start; } }
+@keyframes digit-sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .digit-turns { animation: digit-turn linear both; animation-timeline: --year; animation-range: cover 32% cover 52%; }
+    .burst-scroll { animation: burst-scroll linear both; animation-timeline: --year; animation-range: cover 42% cover 80%; }
+  }
+}
+@keyframes digit-turn {
+  from { transform: perspective(1100px) rotateY(0deg); }
+  80% { transform: perspective(1100px) rotateY(196deg); }
+  to { transform: perspective(1100px) rotateY(180deg); }
+}
+@keyframes burst-scroll {
+  0% { opacity: 0; transform: scale(0.1); }
+  12% { opacity: 1; }
+  45%, 65% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lights::before, .lights::after, .digit, .sky .burst { animation: none; }
+  .sky .burst { opacity: 0.55; }
+}
+
 /* Tab bar with a scoop cut out for the round button. */
 .scoop {
   background: radial-gradient(circle 40px at 50% 0, transparent 39.5px, #fff 40px);

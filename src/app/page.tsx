@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/landing/site-header";
 import { ClosingActions } from "@/components/landing/session-actions";
 import { HomeHero } from "@/components/landing/swap-scene";
 import { PublicMarket } from "@/components/landing/public-market";
+import { YearTurn } from "@/components/season/year-turn";
 import { GUIDES } from "@/lib/content/guides";
 import { newestListings } from "@/lib/server/public-listings";
 import { SITE_DESCRIPTION, pageMeta } from "@/lib/seo/site";
@@ -75,6 +76,7 @@ export default async function HomePage() {
           <PublicMarket initial={newest} />
         </section>
 
+        <YearTurn />
         <HowItWorks />
         <MarketStalls />
 

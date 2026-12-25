@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Lights } from "@/components/season/season";
 import { toneClass, Valance, type Tone } from "@/components/brand/stall";
 import { JsonLd } from "@/components/content/json-ld";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -29,6 +30,7 @@ export function ContentPage({ crumbs, heading, intro, aside, tone = "violet", ar
       <SiteHeader />
       <main>
         <header className={clsx("stall", toneClass(tone))}>
+          <Lights />
           <div className="stall-top">
             <div className="shell grid items-center gap-8 pt-5 pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:pt-8 lg:pb-8">
               <div>

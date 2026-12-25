@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Lights } from "@/components/season/season";
 import { Valance } from "@/components/brand/stall";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { SessionGate } from "@/components/session/session-gate";
@@ -52,6 +53,7 @@ function OnboardingFlow() {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="stall tone-violet">
+        <Lights />
         <div className="stall-top pt-[max(0.75rem,env(safe-area-inset-top))] pb-4">
           <div className="mx-auto w-full max-w-[600px] px-5 sm:px-8">
       {/* The finish screen carries its own large mark, so the header steps aside. */}

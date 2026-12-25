@@ -22,6 +22,7 @@ import { PushPrompt } from "./push-prompt";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
 import { EmptyRope } from "./page-bits";
 import type { ScratchCard } from "@/types/coins";
+import { Lights, useSeason } from "@/components/season/season";
 import { SetupPrompt } from "@/components/session/setup-prompt";
 import { SwapLoop } from "@/components/landing/swap-scene";
 
@@ -34,6 +35,7 @@ export function DashboardView() {
   const nearby = useNearby();
   const now = useNow();
   const cards = useScratchCards();
+  const greeting = useSeason() === "new-year" ? "Happy New Year," : "Hi";
 
   if (!profile || !deals || !myListings) return <DashboardSkeleton />;
 
@@ -49,10 +51,13 @@ export function DashboardView() {
     <div className="flex flex-col gap-9 sm:gap-12">
       <div>
         <header className="stall bleed tone-ink -mt-(--main-top)">
+          <Lights />
           <div className="stall-top overflow-hidden">
             <div className="shell grid items-end gap-x-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div className="self-center pt-6 md:py-8">
-                <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02] tracking-[-0.01em] text-balance break-words">Hi {firstName}</h1>
+                <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02] tracking-[-0.01em] text-balance break-words">
+                  {greeting} {firstName}
+                </h1>
                 <p className="mt-2 max-w-[44ch] text-[1.0625rem] leading-relaxed text-white/90">
                   {waiting.length > 0
                     ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, responses close after 48 hours.`
@@ -154,6 +159,7 @@ function DashboardSkeleton() {
     <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-9 sm:gap-12">
       <div>
         <div className="stall bleed tone-ink -mt-(--main-top)">
+          <Lights />
           <div className="stall-top grid h-[25rem] place-items-center md:h-72">
             <PlateLoader label="Loading your dashboard" />
           </div>

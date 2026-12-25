@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, Tilt_Warp } from "next/font/google";
 import { ServiceWorker } from "@/components/app/service-worker";
+import { SeasonProvider } from "@/components/season/season";
 import { SessionProvider } from "@/components/session/session-provider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { currentSeason } from "@/lib/server/season";
 import "./globals.css";
 
 /** Lettering in the manner of shop signs. */
@@ -34,11 +36,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const season = await currentSeason();
   return (
     <html lang="en-IN" className={`${tiltWarp.variable} ${schibsted.variable} h-full`}>
       <body className="min-h-full">
-        <SessionProvider>{children}</SessionProvider>
+        <SeasonProvider season={season}>
+          <SessionProvider>{children}</SessionProvider>
+        </SeasonProvider>
         <ServiceWorker />
       </body>
     </html>

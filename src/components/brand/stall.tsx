@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons/icon";
+import { Lights } from "@/components/season/season";
 
 /** Each part of the market has its own stall colour. */
 export type Tone = "violet" | "ink" | "leaf" | "marigold" | "rani" | "sky";
@@ -30,6 +31,7 @@ type StallProps = {
 export function Stall({ tone = "violet", title, note, back, children, lead, narrow, art, className }: StallProps) {
   return (
     <header className={clsx("stall bleed -mt-(--main-top) mb-6 sm:mb-8", toneClass(tone), className)}>
+      <Lights />
       <div className="stall-top">
         <div className="shell">
           <div className={clsx("mx-auto flex w-full items-end justify-between gap-6", narrow && "max-w-2xl")}>

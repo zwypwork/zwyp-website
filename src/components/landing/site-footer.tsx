@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { Lights } from "@/components/season/season";
 import { CATEGORY_GUIDES, categoryPath } from "@/lib/content/categories";
 import { ALL_GUIDES } from "@/lib/content/guides";
 
@@ -22,7 +23,9 @@ const COLUMNS = [
 /** Footer for public pages: the brand line and a way to every other public page. */
 export function SiteFooter() {
   return (
-    <footer className="bg-ink-violet pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[15px] text-white/85 lg:pb-8"><div className="shell pt-10">
+    <footer className="bg-ink-violet pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[15px] text-white/85 lg:pb-8">
+      <Lights />
+      <div className="shell pt-10">
       <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1.6fr]">
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>

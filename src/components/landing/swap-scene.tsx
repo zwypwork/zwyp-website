@@ -4,20 +4,33 @@ import { useEffect, useRef, useState, type AnimationEvent, type ReactNode } from
 import { ARROW_BOTTOM, ARROW_TOP } from "@/components/brand/logo-mark";
 import { Valance } from "@/components/brand/stall";
 import { ItemRing } from "@/components/landing/item-ring";
+import { HatShape, Lights, NightSky, useSeason } from "@/components/season/season";
 import { HeroActions } from "@/components/landing/session-actions";
 import type { Listing } from "@/types/market";
 import { GLYPHS, type GlyphName } from "@/components/landing/object-glyphs";
 
+type Year = "2026" | "2027";
+
 /** `null` means empty hands: that person is receiving something free. */
-type Prop = GlyphName | null;
+type Prop = GlyphName | Year | null;
+
+type Act = { title: string; give: Prop; get: Prop; ask: string; reply: string };
 
 /** One short trade per loop: what each person holds and what they say. */
-const ACTS: { title: string; give: Prop; get: Prop; ask: string; reply: string }[] = [
+const ACTS: Act[] = [
   { title: "Swap what you have for what you want.", give: "guitar", get: "camera", ask: "Swap my guitar for your camera?", reply: "Deal, it's a swap!" },
   { title: "Ask for what you need from people nearby.", give: null, get: "headphones", ask: "I need them for my classes.", reply: "Then they're yours, free!" },
   { title: "Trade what you're done with for something new.", give: "book", get: "gamepad", ask: "My books for your controller?", reply: "You're on!" },
   { title: "Give away what you no longer use.", give: "bike", get: null, ask: "Want my old cycle? It's free.", reply: "Yes please, thank you!" },
 ];
+
+/** Opens the show around New Year. */
+const YEAR_ACTS: Act[] = [
+  { title: "Swap your old 2026 for a brand new 2027.", give: "2026", get: "2027", ask: "Swap my 2026 for your 2027?", reply: "Deal. Happy New Year!" },
+  ...ACTS,
+];
+
+const useActs = () => (useSeason() ? YEAR_ACTS : ACTS);
 
 const GROUND = 252;
 const WIDTH = 640;
@@ -32,16 +45,20 @@ const GAP = RIGHT - LEFT - HAND * 2;
  * heading stays fixed for search engines and screen readers.
  */
 export function HomeHero({ items }: { items: Listing[] }) {
+  const acts = useActs();
+  const season = useSeason();
   const [act, setAct] = useState(0);
 
   return (
-    <section className="tone-violet overflow-x-clip text-white">
-      <div className="bg-(--stall)">
+    <section className={`${season ? "tone-night" : "tone-violet"} overflow-x-clip text-white`}>
+      <div className="relative isolate bg-(--stall)">
+        {season && <NightSky />}
+        <Lights className="!bg-transparent lg:-mb-9" />
         <div className="shell grid gap-x-6 pt-7 sm:pt-10 lg:min-h-[min(41rem,calc(100svh-7rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:pt-0">
           <div className="flex flex-col justify-center lg:py-12">
             <h1 className="sr-only">{ACTS[0].title}</h1>
             <div aria-hidden className="grid font-display text-[clamp(2.35rem,5.2vw,4.7rem)] leading-[1] tracking-[-0.015em] text-balance">
-              {ACTS.map((item, index) => (
+              {acts.map((item, index) => (
                 <p key={index === act ? `on-${index}` : index} className={`col-start-1 row-start-1 max-w-[13ch] ${index === act ? "rise-in" : "invisible"}`}>
                   {item.title}
                 </p>
@@ -58,7 +75,7 @@ export function HomeHero({ items }: { items: Listing[] }) {
             <div className="-mb-24 grid h-[17.5rem] place-items-center sm:-mb-28 sm:h-[22rem] lg:-mb-32 lg:h-[27rem]">
               <ItemRing items={items} />
             </div>
-            <SwapScene act={act} tone="dark" onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className="pointer-events-none relative -mb-2 w-full" />
+            <SwapScene act={act} tone="dark" onLoop={() => setAct((current) => (current + 1) % acts.length)} className={`pointer-events-none relative -mb-2 w-full ${season ? "[--legs:var(--color-lilac)]" : ""}`} />
           </div>
         </div>
       </div>
@@ -75,8 +92,9 @@ export function HomeHero({ items }: { items: Listing[] }) {
  */
 /** The scene on its own, cycling through every trade. For places without the changing headline. */
 export function SwapLoop({ className, tone }: { className?: string; tone?: "light" | "dark" }) {
+  const acts = useActs();
   const [act, setAct] = useState(0);
-  return <SwapScene act={act} tone={tone} onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className={className} />;
+  return <SwapScene act={act} tone={tone} onLoop={() => setAct((current) => (current + 1) % acts.length)} className={className} />;
 }
 
 function SwapScene({
@@ -117,7 +135,9 @@ function SwapScene({
     if (event.animationName === "scene-clock") onLoop();
   }
 
-  const { give, get, ask, reply } = ACTS[act];
+  const { give, get, ask, reply } = useActs()[act];
+  // Hats need the room the lower bubble usually takes.
+  const lift = useSeason() ? 12 : 0;
 
   return (
     <svg
@@ -172,13 +192,14 @@ function SwapScene({
         </g>
       </g>
 
-      <Bubble anim="say-a" text={ask} anchor={LEFT - 58} top={20} tail={LEFT - 22} align="start" />
-      <Bubble anim="say-b" text={reply} anchor={RIGHT + 58} top={76} tail={RIGHT + 22} align="end" />
+      <Bubble anim="say-a" text={ask} anchor={LEFT - 58} top={20 - lift} tail={LEFT - 22} align="start" />
+      <Bubble anim="say-b" text={reply} anchor={RIGHT + 58} top={76 - lift} tail={RIGHT + 22} align="end" />
     </svg>
   );
 }
 
 export function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
+  const season = useSeason();
   return (
     <>
       <ellipse cy="2" rx="28" ry="5" fill="#000" opacity="0.14" />
@@ -187,6 +208,11 @@ export function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
       <g data-anim="bob">
         <rect x={facing === 1 ? 20 : -36} y="-76" width="16" height="10" rx="5" fill={color} />
         <rect x="-30" y="-114" width="60" height="86" rx="28" fill={color} />
+        {season && (
+          <g transform={`translate(${facing * -5} -108) rotate(${facing * -10})`}>
+            <HatShape stripe={color === "var(--color-rani)" ? "var(--color-spark)" : "var(--color-rani)"} />
+          </g>
+        )}
         <g data-anim="blink">
           <circle cx={-9 + facing * 4} cy="-88" r="4.5" fill="var(--color-ink-violet)" />
           <circle cx={9 + facing * 4} cy="-88" r="4.5" fill="var(--color-ink-violet)" />
@@ -205,7 +231,18 @@ export function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
   );
 }
 
-function Thing({ prop }: { prop: GlyphName }) {
+function Thing({ prop }: { prop: GlyphName | Year }) {
+  if (prop === "2026" || prop === "2027") {
+    return (
+      <g transform="translate(0 9) scale(0.84)">
+        <path d="M-33 -12 L-21 -22 H33 V22 H-21 L-33 12Z" fill={prop === "2027" ? "var(--color-marigold)" : "#fff"} />
+        <circle cx="-23" r="3.5" fill="var(--color-ink-violet)" />
+        <text x="6" y="7.5" textAnchor="middle" fill="var(--color-ink-violet)" fontSize="21" fontFamily="var(--font-display)">
+          {prop}
+        </text>
+      </g>
+    );
+  }
   return (
     <g>
       <rect x="-24" y="-24" width="48" height="48" rx="10" fill="#fff" stroke="var(--color-line)" strokeWidth="1.5" />

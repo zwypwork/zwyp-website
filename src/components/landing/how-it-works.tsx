@@ -36,7 +36,7 @@ export function HowItWorks() {
               <div data-play="bar" className="h-full origin-left rounded-full bg-marigold" />
             </div>
           </div>
-          <div aria-hidden className="how-stage relative min-h-0 flex-1 lg:h-full lg:flex-none [--w:128px] sm:[--w:190px] lg:[--w:224px]">
+          <div aria-hidden className="how-stage relative min-h-0 flex-1 lg:h-full lg:flex-none [--drop:-24%] [--w:128px] sm:[--w:190px] lg:[--drop:-130%] lg:[--w:224px]">
             <Offer play="left" glyph="lamp" tone="bg-sky" />
             <Offer play="right" glyph="book" tone="bg-rani" />
             <Offer play="theirs" glyph="camera" tone="bg-marigold" label="Theirs" />

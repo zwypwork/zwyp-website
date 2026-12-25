@@ -616,7 +616,8 @@
     .how-pin { position: sticky; top: 4rem; height: calc(100svh - 4rem); overflow: clip; }
     .how-stage { display: block; }
     .how-steps > li { grid-area: 1 / 1; }
-    .how [data-play] { animation: linear both; animation-timeline: --how; animation-range: contain 0% contain 100%; }
+    /* Written out in full: the build shortens a nameless "animation: linear both" to "none", which leaves every step showing at once. */
+    .how [data-play] { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --how; animation-range: contain 0% contain 100%; }
     .how [data-play="s1"] { animation-name: how-s1; }
     .how [data-play="s2"] { animation-name: how-s2; }
     .how [data-play="s3"] { animation-name: how-s3; }
@@ -629,12 +630,12 @@
   }
 }
 
-@keyframes how-s1 { 0%, 26% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; transform: translateY(-24px); } }
-@keyframes how-s2 { 0%, 30% { opacity: 0; transform: translateY(24px); } 36%, 60% { opacity: 1; transform: none; } 66%, 100% { opacity: 0; transform: translateY(-24px); } }
-@keyframes how-s3 { 0%, 64% { opacity: 0; transform: translateY(24px); } 70%, 100% { opacity: 1; transform: none; } }
+@keyframes how-s1 { 0%, 26% { opacity: 1; transform: none; } 31%, 100% { opacity: 0; transform: translateY(-24px); } }
+@keyframes how-s2 { 0%, 31% { opacity: 0; transform: translateY(24px); } 36%, 60% { opacity: 1; transform: none; } 65%, 100% { opacity: 0; transform: translateY(-24px); } }
+@keyframes how-s3 { 0%, 65% { opacity: 0; transform: translateY(24px); } 70%, 100% { opacity: 1; transform: none; } }
 @keyframes how-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes how-yours {
-  0% { transform: translate(0, -130%) rotate(-14deg); }
+  0% { transform: translate(0, var(--drop)) rotate(-14deg); }
   12% { transform: translate(0, 0) rotate(6deg); }
   20%, 30% { transform: translate(0, 0) rotate(0deg); }
   40%, 66% { transform: translate(-72%, -8%) rotate(-5deg); }

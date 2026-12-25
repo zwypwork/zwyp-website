@@ -1,3 +1,5 @@
+import type { ListingType } from "./market";
+
 export type BrandStatus = "pending" | "approved" | "rejected" | "suspended";
 
 /** A shop on Zwyp, mirrored from `brands/{ownerUid}`. */
@@ -100,15 +102,20 @@ export type BrandChat = {
   updatedAt: Date | null;
 };
 
+/** How many of their own items someone can put in one post. */
+export const MAX_POST_ITEMS = 3;
+
+/** A member's item in a post or comment, as it was then. */
+export type AttachedItem = { id: string; title: string; photo: string | null; type: ListingType };
+
 export type Post = {
   id: string;
   authorId: string;
   authorName: string;
   authorPhoto: string | null;
-  product: { id: string; title: string; photo: string | null };
-  brandId: string;
-  brandName: string;
-  usedCoins: boolean;
+  /** What they bought, if the post is about a Shop order. */
+  bought: { id: string; title: string; photo: string | null; brandName: string; usedCoins: boolean } | null;
+  items: AttachedItem[];
   text: string;
   photo: string | null;
   likes: number;
@@ -116,4 +123,4 @@ export type Post = {
   createdAt: Date | null;
 };
 
-export type PostComment = { id: string; authorId: string; authorName: string; authorPhoto: string | null; text: string; createdAt: Date | null };
+export type PostComment = { id: string; authorId: string; authorName: string; authorPhoto: string | null; text: string; item: AttachedItem | null; createdAt: Date | null };

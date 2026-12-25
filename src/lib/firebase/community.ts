@@ -10,10 +10,8 @@ function toPost(id: string, data: DocumentData): Post {
     authorId: data.authorId,
     authorName: data.author.displayName,
     authorPhoto: data.author.photoUrl ?? null,
-    product: data.product,
-    brandId: data.brandId,
-    brandName: data.brandName,
-    usedCoins: data.usedCoins === true,
+    bought: data.product ? { ...data.product, brandName: data.brandName, usedCoins: data.usedCoins === true } : null,
+    items: data.items ?? [],
     text: data.text,
     photo: data.photo ?? null,
     likes: data.likes ?? 0,
@@ -51,6 +49,7 @@ export function subscribeComments(postId: string, onChange: (comments: PostComme
             authorName: data.author.displayName,
             authorPhoto: data.author.photoUrl ?? null,
             text: data.text,
+            item: data.item ?? null,
             createdAt: toDate(data.createdAt),
           };
         }),
@@ -61,7 +60,9 @@ export function subscribeComments(postId: string, onChange: (comments: PostComme
 
 export const hasLiked = async (postId: string, uid: string) => (await getDoc(doc(firebase().db, "posts", postId, "likes", uid))).exists();
 
-export const sharePurchase = (orderId: string, text: string, photo: string | null) => api<{ id: string }>("community/post", { orderId, text, photo });
+export type NewPost = { text: string; photo: string | null; /** Their own live items. */ listingIds: string[]; /** An order that has arrived. */ orderId: string | null };
+
+export const createPost = (post: NewPost) => api<{ id: string }>("community/post", post);
 export const likePost = (id: string, liked: boolean) => api("community/like", { id, liked });
-export const addComment = (id: string, text: string) => api("community/comment", { id, text });
+export const addComment = (id: string, text: string, listingId: string | null = null) => api("community/comment", { id, text, listingId });
 export const removeMine = (id: string, commentId: string | null = null) => api("community/remove", { id, commentId });

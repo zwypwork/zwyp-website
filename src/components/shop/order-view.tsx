@@ -172,7 +172,7 @@ function Actions({ order, seller }: { order: MyOrder; seller: boolean }) {
         </Button>
       )}
       {!seller && order.status === "delivered" && !order.posted && (
-        <Link href="/community/share" className={clsx(buttonStyles("primary", "md"), "sm:w-fit")}>
+        <Link href={`/community/share?order=${order.id}`} className={clsx(buttonStyles("primary", "md"), "sm:w-fit")}>
           Share it in Community
         </Link>
       )}

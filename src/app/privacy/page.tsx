@@ -82,7 +82,8 @@ export default function PrivacyPage() {
             delivery, your address and phone number.
           </li>
           <li>
-            <strong>All signed-in members</strong> can see your Community posts and comments, with your name and photo.
+            <strong>Anyone who opens the site</strong>, with or without an account, can see your Community posts and comments,
+            with your name and photo.
           </li>
           <li>
             <strong>Zwyp staff</strong> can see orders, reports and the content they point to, and may look at a deal or

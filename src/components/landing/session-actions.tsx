@@ -28,18 +28,21 @@ export function HeaderActions() {
     return (
       <Link href={member.href} className={clsx(buttonStyles("secondary", "sm"), "gap-2.5 pl-1.5")}>
         <Avatar name={name || "?"} src={profile?.photoUrl ?? user?.photoUrl} size={28} className="!rounded-lg" />
-        {member.label}
+        <span className="max-md:hidden">{member.label}</span>
+        <span className="md:hidden">Dashboard</span>
       </Link>
     );
   }
 
   return (
     <>
-      <Link href="/sign-in" className={buttonStyles("ghost", "sm")}>
+      <Link href="/sign-in" className={clsx(buttonStyles("ghost", "sm"), "max-md:!px-1.5")}>
         Sign in
       </Link>
       <Link href="/sign-up" className={buttonStyles("primary", "sm")}>
-        Join Zwyp
+        <span>
+          Join<span className="max-md:hidden"> Zwyp</span>
+        </span>
       </Link>
     </>
   );

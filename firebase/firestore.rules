@@ -562,11 +562,12 @@ service cloud.firestore {
       }
     }
 
+    // Live posts and comments are public, so visitors can read Community.
     match /posts/{postId} {
-      allow read: if signedIn() && resource.data.status == 'live';
+      allow read: if resource.data.status == 'live';
 
       match /comments/{commentId} {
-        allow read: if signedIn() && resource.data.status == 'live';
+        allow read: if resource.data.status == 'live';
       }
       match /likes/{uid} {
         allow get: if isOwner(uid);

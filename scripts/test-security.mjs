@@ -265,6 +265,8 @@ await refused("Write in their chat", "shop/message", { id: chat, text: "Hello" }
 await refused("Change Ben's product", "shop/product", { id: mug, draft });
 await refused("Take it down", "shop/product-status", { id: mug, status: "removed" });
 await refused("Share Asha's order as hers", "community/post", { orderId: paid, text: "Mine", photo: null });
+await refused("Post Asha's item as her own", "community/post", { text: "Mine", photo: null, listingIds: [chair] });
+await refused("Post with a photo from elsewhere", "community/post", { text: "Hello", photo: "https://evil.example/x.png" });
 await refused("Delete Asha's post", "community/remove", { id: post, commentId: null });
 await refused("Comment on it after being blocked", "community/comment", { id: post, text: "Hi" });
 await refused("Ben cancels Asha's unpaid order", "shop/abandon", { id: unpaid }, ben);

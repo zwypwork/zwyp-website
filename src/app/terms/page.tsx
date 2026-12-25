@@ -119,8 +119,9 @@ export default function TermsPage() {
 
       <Section title="Community">
         <p>
-          Only share things you bought in the Shop, in your own words and photos. Posts and comments can be seen by all
-          members. We may remove any that break these terms.
+          You can post in your own words and photos, and add items you have listed. Anyone can see posts and comments, even
+          without an account, so leave out phone numbers, addresses and anything private. Don&apos;t sell, advertise or post the same thing
+          again and again. We may remove anything that breaks these terms.
         </p>
       </Section>
 

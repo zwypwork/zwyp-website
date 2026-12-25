@@ -201,7 +201,7 @@ Written only by the website's server and the admin panel. Browsers read what the
 | `orders/{id}` | `awaiting_payment`, `placed`, `packed`, `sent`, `delivered` or `cancelled`; amounts, address, `refund (due, done)`. The address is removed if it was never paid | Shopper, and the brand once paid |
 | `brandReviews/{orderId}` | One per delivered order | Members |
 | `brandChats/{brandId}_{shopperId}` | With `messages` | Both sides |
-| `posts/{orderId}` | One per delivered order, with `comments` and `likes` | Members, while live |
+| `posts/{id}` | `text`, `photo`, and `items` (up to 3 of the author's own listings: `id, title, photo, type` as they were). A post about a delivered order takes the order's ID and adds `product`, `brandId`, `brandName`, `usedCoins`. With `comments` (each may carry one `item`) and `likes` | Everyone, while live. A like only by its member |
 
 Coin balances must only change through `src/lib/server/coins.ts`, or `src/lib/coins.ts` in the admin panel.
 

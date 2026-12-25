@@ -183,6 +183,12 @@ async function seed() {
     authorId: "meera", author: people.meera, product: products.coffee, brandId: "nila", brandName: "Nila Home", usedCoins: false,
     text: "Fresh and strong. The whole flat smells good now.", photo: null, likes: 0, comments: 1, status: "live", createdAt: ago(8),
   });
+  const attach = (id, type) => ({ id, title: items[id].title, photo: items[id].photo, type });
+  await db.doc("posts/looking").set({
+    authorId: "rohan", author: people.rohan, items: [attach("lamp", "swap"), attach("watch", "either")],
+    text: "Looking for a guitar to learn on. Happy to swap either of these for one.", photo: null, likes: 2, comments: 1, status: "live", createdAt: ago(2),
+  });
+  await db.collection("posts/looking/comments").add({ authorId: "priya", author: people.priya, text: "No guitar, but would this do?", item: attach("camera", "swap"), status: "live", createdAt: ago(1) });
   await db.collection("posts/order-1/comments").add({ authorId: "rohan", author: people.rohan, text: "How long did it take to reach you?", status: "live", createdAt: ago(7) });
 
   console.log(`\nSample members, all with the password ${PASSWORD}:`);

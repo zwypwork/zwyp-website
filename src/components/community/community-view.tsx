@@ -8,22 +8,23 @@ import { Button } from "@/components/ui/button";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { subscribePosts } from "@/lib/firebase/community";
 import { useBlocked } from "@/stores/market-store";
-import { useProfile } from "@/stores/session-store";
+import { useSessionStatus } from "@/stores/session-store";
 import type { Post } from "@/types/shop";
 import { PostCard } from "./post-card";
 
 const PAGE = 15;
 
-/** Things members bought in the Shop, newest first. */
+/** What members posted, newest first. */
 export function CommunityView() {
-  const uid = useProfile()?.uid;
+  // Visitors can read too, once it's known who is here.
+  const known = useSessionStatus() !== "initializing";
   const blocked = useBlocked();
   const [count, setCount] = useState(PAGE);
   const [posts, setPosts] = useState<Post[] | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!uid) return;
+    if (!known) return;
     return subscribePosts(
       count,
       (items) => {
@@ -35,15 +36,15 @@ export function CommunityView() {
         setFailed(true);
       },
     );
-  }, [uid, count]);
+  }, [known, count]);
 
   const shown = posts?.filter((post) => !blocked.has(post.authorId));
   return (
     <div className="mx-auto w-full max-w-2xl">
       <PageTitle title="Community">
         <Link href="/community/share" className={buttonStyles("primary", "sm")}>
-          <Icon name="camera" className="size-[18px]" />
-          Share a purchase
+          <Icon name="pencil" className="size-[18px]" />
+          Write a post
         </Link>
       </PageTitle>
       {failed ? (
@@ -53,10 +54,10 @@ export function CommunityView() {
       ) : shown.length === 0 ? (
         <EmptyState
           title="No posts yet"
-          body="When someone buys from the Shop, they can show what they got here."
+          body="Say what you're looking for, or show what you have to swap or give away."
           action={
-            <Link href="/shop" className={buttonStyles("secondary", "sm")}>
-              Go to the Shop
+            <Link href="/community/share" className={buttonStyles("secondary", "sm")}>
+              Write the first post
             </Link>
           }
         />

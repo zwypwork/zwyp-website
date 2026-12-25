@@ -132,7 +132,13 @@ await cannot("Nobody else does", list(other, `brandChats/${chat}/messages`));
 
 console.log("Community");
 await can("Members read live posts", list(other, "posts", where("status", "==", "live")));
-await cannot("Visitors don't", list(visitor, "posts", where("status", "==", "live")));
+await can("So do visitors", list(visitor, "posts", where("status", "==", "live")));
+await can("Visitors read live comments", list(visitor, `posts/${id("post")}/comments`, where("status", "==", "live")));
+await cannot("Visitors can't read a removed post", read(visitor, `posts/${id("down")}`));
+await cannot("Or list every post", list(visitor, "posts"));
+await cannot("Or a removed comment", read(visitor, `posts/${id("post")}/comments/d`));
+await cannot("Or who liked a post", read(visitor, `posts/${id("post")}/likes/${other.uid}`));
+await cannot("Or write one", () => setDoc(doc(visitor.db, `posts/${id("visitor")}`), { text: "Hi", status: "live" }));
 await cannot("A removed post is gone", read(other, `posts/${id("down")}`));
 await can("Members read live comments", list(other, `posts/${id("post")}/comments`, where("status", "==", "live")));
 await cannot("A removed comment is gone", read(shopper, `posts/${id("post")}/comments/d`));

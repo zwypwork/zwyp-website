@@ -227,6 +227,25 @@ await call(bala, "community/remove", { id: placed.id, commentId: comment.id });
 check("its writer can", (await read(`posts/${placed.id}`)).comments, 0);
 await call(asha, "community/remove", { id: placed.id, commentId: null });
 check("a deleted post takes no comments", (await call(bala, "community/comment", { id: placed.id, text: "Hm" })).status, 409);
+const mine = { ownerId: dina.uid, title: "Old radio", type: "swap", status: "active", photos: [], location: { cityId: "x" } };
+await Promise.all([
+  db.doc("listings/post-radio").set(mine),
+  db.doc("listings/post-paused").set({ ...mine, status: "paused" }),
+  db.doc("listings/post-other").set({ ...mine, ownerId: bala.uid, title: "Bala's lamp" }),
+]);
+const hello = { text: "Looking for a kettle", photo: null };
+const plain = await call(dina, "community/post", hello);
+check("anyone can write a post", [plain.status, (await read(`posts/${plain.id}`)).items], [200, []]);
+const offer = await call(dina, "community/post", { ...hello, listingIds: ["post-radio", "post-radio"] });
+check("with their own item, once", (await read(`posts/${offer.id}`)).items, [{ id: "post-radio", title: "Old radio", photo: null, type: "swap" }]);
+check("not someone else's item", (await call(dina, "community/post", { ...hello, listingIds: ["post-other"] })).status, 403);
+check("not a paused item", (await call(dina, "community/post", { ...hello, listingIds: ["post-paused"] })).status, 409);
+check("not an item that isn't there", (await call(dina, "community/post", { ...hello, listingIds: ["post-none"] })).status, 403);
+check("not more than three", (await call(dina, "community/post", { ...hello, listingIds: ["a", "b", "c", "d"] })).status, 400);
+const reply = await call(bala, "community/comment", { id: plain.id, text: "This?", listingId: "post-other" });
+check("a comment can carry an item", (await read(`posts/${plain.id}/comments/${reply.id}`)).item.title, "Bala's lamp");
+check("only the writer's own", (await call(bala, "community/comment", { id: plain.id, text: "This?", listingId: "post-radio" })).status, 403);
+await Promise.all(["post-radio", "post-paused", "post-other"].map((item) => db.doc(`listings/${item}`).delete()));
 let slowed = 200;
 for (let i = 0; i < 25 && slowed !== 429; i++) slowed = (await call(chen, "community/comment", { id: placed.id, text: "spam" })).status;
 check("someone who floods is slowed down", slowed, 429);

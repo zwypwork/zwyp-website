@@ -3,9 +3,10 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
+import { Parcel } from "@/components/brand/objects";
 import { Icon } from "@/components/icons/icon";
 import { useLive } from "@/components/market/hooks";
-import { EmptyState } from "@/components/market/page-bits";
+import { EmptyState, PageTitle } from "@/components/market/page-bits";
 import { ListingGridSkeleton } from "@/components/market/listing-grid";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { SHOP_CATEGORIES, categoryLabel } from "@/lib/data/categories";
@@ -39,29 +40,25 @@ export function ShopView() {
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-[2.3rem] leading-[1.05] text-ink-violet sm:text-[3rem]">Shop</h1>
-          <p className="mt-1 text-[15px] text-muted">New things from brands we&apos;ve checked. Use your coins to pay less.</p>
-        </div>
-        <nav aria-label="Shop" className="flex flex-wrap gap-2">
-          <Link href="/shop/orders" className={buttonStyles("secondary", "sm")}>
+      <PageTitle tone="rani" title="Shop" note="New things from brands we've checked. Use your coins to pay less." className="!mb-0" art={<span className="wakes -mb-3 block px-6"><Parcel size={92} /></span>}>
+        <nav aria-label="Shop" className="flex flex-wrap gap-3">
+          <Link href="/shop/orders" className={buttonStyles("inverse", "sm")}>
             <Icon name="box" className="size-[18px]" />
-            My orders
+            Orders
           </Link>
-          <Link href="/shop/chats" className={buttonStyles("secondary", "sm")}>
+          <Link href="/shop/chats" className={buttonStyles("inverse", "sm")}>
             <Icon name="chat" className="size-[18px]" />
             Messages
           </Link>
-          <Link href="/shop/sell" className={buttonStyles("secondary", "sm")}>
+          <Link href="/shop/sell" className={buttonStyles("inverse", "sm")}>
             <Icon name="bag" className="size-[18px]" />
-            {mine ? "My shop" : "Sell as a brand"}
+            {mine ? "My shop" : "Sell"}
           </Link>
         </nav>
-      </div>
+      </PageTitle>
 
       <div className="flex flex-col gap-3">
-        <label className="relative flex h-13 items-center rounded-(--radius-field) bg-white shadow-card ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-spark">
+        <label className="relative flex h-13 items-center rounded-(--radius-field) bg-white ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-spark">
           <span className="sr-only">Search the shop</span>
           <Icon name="search" className="pointer-events-none absolute left-4 text-muted" />
           <input
@@ -81,8 +78,8 @@ export function ShopView() {
                 aria-pressed={category === item.id}
                 onClick={() => setCategory(item.id)}
                 className={clsx(
-                  "h-9 shrink-0 rounded-lg px-4 text-sm font-semibold transition-colors",
-                  category === item.id ? "bg-violet text-white" : "bg-white text-ink ring-1 ring-line ring-inset hover:ring-lilac",
+                  "h-10 shrink-0 rounded-[11px] px-4 text-[15px] font-semibold transition-colors",
+                  category === item.id ? "bg-rani text-ink-violet" : "bg-white text-ink hover:bg-[#ffe3ee]",
                 )}
               >
                 {item.label}

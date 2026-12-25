@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { Coin } from "@/components/brand/objects";
 import { Icon } from "@/components/icons/icon";
 import { useLive, useNow } from "@/components/market/hooks";
 import { PageLoader, PageTitle } from "@/components/market/page-bits";
@@ -33,33 +34,30 @@ export function CoinsView() {
 
   return (
     <>
-      <PageTitle title="Zwyp Coins" />
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
-        <div className="flex flex-col gap-6">
-          <section aria-label="Your coins" className="rounded-[20px] bg-ink-violet p-6 text-white shadow-lift sm:p-7">
-            <dl className="grid grid-cols-[1.4fr_1fr] items-end gap-6">
-              <div>
-                <dt className="text-[15px] text-white/75">Available</dt>
-                <dd className="font-display text-[3.4rem] leading-none tabular-nums">{wallet.available}</dd>
-              </div>
-              <div>
-                <dt className="text-[15px] text-white/75">Pending</dt>
-                <dd className="font-display text-[2rem] leading-none tabular-nums">{wallet.pending}</dd>
-              </div>
-            </dl>
-            <p className="mt-5 text-sm leading-relaxed text-white/75">
-              {wallet.expiring
-                ? `${wallet.expiring.amount} coins expire on ${day.format(wallet.expiring.at)}. The oldest are used first.`
-                : `Coins can be used ${settings.pendingHours} hours after you win them, for ${settings.coinDays} days.`}
+      <PageTitle
+        tone="marigold"
+        title={<span className="tabular-nums">{wallet.available.toLocaleString("en-IN")} coins</span>}
+        note={
+          wallet.expiring
+            ? `${wallet.expiring.amount.toLocaleString("en-IN")} expire on ${day.format(wallet.expiring.at)}. The oldest are used first.`
+            : `Coins can be used ${settings.pendingHours} hours after you win them, for ${settings.coinDays} days.`
+        }
+        art={<span className="wakes -mb-6 block px-10"><Coin size={120} /></span>}
+      />
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
+        <div className="flex flex-col gap-7">
+          {wallet.pending > 0 && (
+            <p className="rounded-2xl bg-white px-5 py-4 text-ink">
+              <span className="font-display text-xl text-ink-violet tabular-nums">{wallet.pending}</span> more on the way. New coins wait {settings.pendingHours} hours before you can use them.
             </p>
-          </section>
+          )}
 
           {ready.map((card) => (
             <CardLink key={card.id} card={card} />
           ))}
 
           <section aria-labelledby="use-heading" className="flex flex-col gap-3">
-            <h2 id="use-heading" className="font-display text-[1.5rem] text-ink-violet">
+            <h2 id="use-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
               Use your coins
             </h2>
             <Way href="/shop" icon="bag" title="Pay less in the Shop" body={`${settings.coinsPerRupee} coins take ₹1 off, up to ${settings.maxCoinPercent}% of the price.`} />
@@ -67,7 +65,7 @@ export function CoinsView() {
           </section>
 
           <section aria-labelledby="earn-heading" className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted">
-            <h2 id="earn-heading" className="font-display text-[1.5rem] text-ink-violet">
+            <h2 id="earn-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
               Earn more
             </h2>
             <p>
@@ -81,8 +79,8 @@ export function CoinsView() {
           </section>
         </div>
 
-        <section aria-labelledby="history-heading" className="surface flex flex-col gap-3 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
-          <h2 id="history-heading" className="font-display text-[1.5rem] text-ink-violet">
+        <section aria-labelledby="history-heading" className="surface flex flex-col gap-3 rounded-(--radius-panel) p-5 sm:p-7">
+          <h2 id="history-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
             History
           </h2>
           {entries === undefined ? (
@@ -115,7 +113,7 @@ export function CoinsView() {
 
 function Way({ href, icon, title, body }: { href: string; icon: "bag" | "sparkle"; title: string; body: string }) {
   return (
-    <Link href={href} className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-line transition-shadow hover:ring-lilac">
+    <Link href={href} className="row-card">
       <Icon name={icon} className="size-6 text-violet" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold text-ink">{title}</span>

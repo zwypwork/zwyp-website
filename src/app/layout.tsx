@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
+import { Schibsted_Grotesk, Tilt_Warp } from "next/font/google";
 import { ServiceWorker } from "@/components/app/service-worker";
-import { PageBackground } from "@/components/brand/page-background";
 import { SessionProvider } from "@/components/session/session-provider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
-const youngSerif = Young_Serif({
-  variable: "--font-young-serif",
+/** Lettering in the manner of shop signs. */
+const tiltWarp = Tilt_Warp({
+  variable: "--font-tilt-warp",
   subsets: ["latin"],
-  weight: "400",
 });
 
 const schibsted = Schibsted_Grotesk({
@@ -29,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f2ff",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -37,9 +36,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${youngSerif.variable} ${schibsted.variable} h-full`}>
+    <html lang="en-IN" className={`${tiltWarp.variable} ${schibsted.variable} h-full`}>
       <body className="min-h-full">
-        <PageBackground />
         <SessionProvider>{children}</SessionProvider>
         <ServiceWorker />
       </body>

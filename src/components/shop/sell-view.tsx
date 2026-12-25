@@ -30,8 +30,7 @@ export function SellView() {
   if (!brand) {
     return (
       <div className="mx-auto w-full max-w-2xl">
-        <BackLink href="/shop" label="Shop" />
-        <PageTitle title="Sell as a brand" />
+        <PageTitle title="Sell as a brand" tone="rani" narrow note="For small brands selling new things." back={{ href: "/shop", label: "Shop" }} />
         <p className="-mt-4 mb-6 max-w-[60ch] text-[15px] leading-relaxed text-muted">
           Tell us about your brand. We check each one before it can sell. Shoppers pay by UPI, your share goes to your own bank account, and Zwyp keeps{" "}
           {settings.commissionPercent}% of each sale. You handle delivery and returns.
@@ -43,8 +42,7 @@ export function SellView() {
 
   return (
     <>
-      <BackLink href="/shop" label="Shop" />
-      <PageTitle title={brand.name}>
+      <PageTitle title={brand.name} tone="rani" back={{ href: "/shop", label: "Shop" }}>
         <div className="flex flex-wrap gap-2">
           <Link href="/shop/chats" className={buttonStyles("secondary", "sm")}>
             <Icon name="chat" className="size-[18px]" />
@@ -82,7 +80,7 @@ function Notice({ brand }: { brand: Brand }) {
           : !brand.canSell
             ? "Your brand is approved. Add your products now; people can buy them once the Zwyp team has set up your payments."
             : null;
-  return text && <p className="mb-8 rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-[15px] text-[#7a4f00]">{text}</p>;
+  return text && <p className="mb-8 rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-[15px] text-[#8a4b00]">{text}</p>;
 }
 
 const TABS: { id: string; label: string; has: OrderStatus[] }[] = [
@@ -98,7 +96,7 @@ function Orders({ uid }: { uid: string }) {
   const shown = orders?.filter((order) => TABS.find((item) => item.id === tab)!.has.includes(order.status));
   return (
     <section aria-labelledby="orders-heading" className="flex flex-col gap-4">
-      <h2 id="orders-heading" className="font-display text-[1.6rem] text-ink-violet">
+      <h2 id="orders-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
         Orders
       </h2>
       <Segmented
@@ -148,7 +146,7 @@ function Products({ uid, approved }: { uid: string; approved: boolean }) {
 
   return (
     <section aria-labelledby="products-heading" className="flex flex-col gap-4">
-      <h2 id="products-heading" className="font-display text-[1.6rem] text-ink-violet">
+      <h2 id="products-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
         Products
       </h2>
       <FormAlert message={error} />

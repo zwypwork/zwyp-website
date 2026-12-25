@@ -5,13 +5,19 @@ export class ApiError extends Error {}
 
 /** Calls one of the site's own routes as the signed-in member. */
 export async function api<T>(path: string, body: object = {}): Promise<T> {
-  const token = await firebase().auth.currentUser?.getIdToken();
-  if (!token) throw new ApiError("Sign in first.");
-  const response = await fetch(`/api/${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(body),
-  });
+  const { auth } = firebase();
+  const send = async (fresh: boolean) => {
+    const token = await auth.currentUser?.getIdToken(fresh);
+    if (!token) throw new ApiError("Sign in first.");
+    return fetch(`/api/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  };
+  let response = await send(false);
+  // The saved sign-in was refused. Get a new one and try once more before bothering anyone.
+  if (response.status === 401) response = await send(true);
   const result = await response.json().catch(() => null);
   if (response.ok) return result as T;
   if (response.status === 400 && !result?.error) throw new ApiError("Something in the form isn't right. Check it and try again.");

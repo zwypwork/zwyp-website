@@ -17,7 +17,7 @@ import { STATUS_TONE } from "./deals-view";
 import { Dialog } from "./dialog";
 import { useListing, useNow } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
-import { BackLink, EmptyState, PageLoader } from "./page-bits";
+import { BackLink, EmptyState, PageLoader, PageTitle } from "./page-bits";
 import { StatusPill } from "./status-pill";
 
 const nameOf = (deal: Deal) => deal.people[deal.requesterId]?.displayName ?? "Member";
@@ -57,22 +57,17 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <BackLink href={`/listings/${id}`} label="Back to listing" />
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-        <header className="flex items-center gap-4">
-          <ListingPhoto src={listing.photos[0] ?? null} alt="" width={80} ratio={1} className="size-16 shrink-0 rounded-xl sm:size-20" />
-          <div className="min-w-0">
-            <h1 className="font-display text-[1.9rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.4rem]">{listing.title}</h1>
-            <p className="mt-1 text-[15px] text-muted">
-              {open.length === 0
-                ? "No open responses"
-                : `${open.length} ${open.length === 1 ? "person is" : "people are"} waiting for your answer`}
-            </p>
-          </div>
-        </header>
+      <PageTitle
+        tone="violet"
+        title={listing.title}
+        back={{ href: `/listings/${id}`, label: "Back to the item" }}
+        lead={<ListingPhoto src={listing.photos[0] ?? null} alt="" width={80} ratio={1} className="size-18 shrink-0 rounded-2xl border-4 border-white sm:size-22" />}
+        note={open.length === 0 ? "No open responses" : `${open.length} ${open.length === 1 ? "person is" : "people are"} waiting for your answer`}
+      />
+      <div className="flex w-full max-w-3xl flex-col gap-8">
 
         {picked && (
-          <section className="flex flex-wrap items-center gap-4 rounded-[14px] bg-mist/70 p-5">
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5">
             <Avatar name={nameOf(picked)} src={picked.people[picked.requesterId]?.photoUrl} size={44} />
             <p className="min-w-0 flex-1 text-[15px] text-ink">
               <span className="font-semibold">
@@ -87,7 +82,7 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {listing.status === "paused" && open.length > 0 && (
-          <p className="rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
             This item is paused. Resume it from the listing before you pick someone.
           </p>
         )}
@@ -120,7 +115,7 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
             <h2 id="closed-heading" className="font-semibold text-ink">
               Closed
             </h2>
-            <ul className="flex flex-col divide-y divide-line rounded-[14px] bg-white ring-1 ring-line">
+            <ul className="flex flex-col divide-y divide-line rounded-2xl bg-white ring-1 ring-line">
               {closed.map((deal) => {
                 const status = effectiveStatus(deal, now);
                 return (
@@ -197,7 +192,7 @@ function ResponseCard({ deal, listing, me, deals, others, now, onPickError }: Re
   }
 
   return (
-    <article className="flex flex-col gap-4 rounded-[16px] bg-white p-5 shadow-card ring-1 ring-line/60">
+    <article className="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-line/60">
       <div className="flex items-center gap-3">
         <Link href={`/members/${deal.requesterId}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <Avatar name={name} src={deal.people[deal.requesterId]?.photoUrl} size={44} />
@@ -208,7 +203,7 @@ function ResponseCard({ deal, listing, me, deals, others, now, onPickError }: Re
         </Link>
         <span className="shrink-0 text-right text-[13px] text-muted">
           {timeAgo(deal.createdAt, now || undefined)}
-          {left && <span className="block font-semibold text-[#8a5a00]">{left}</span>}
+          {left && <span className="block font-semibold text-[#8a4b00]">{left}</span>}
         </span>
       </div>
 

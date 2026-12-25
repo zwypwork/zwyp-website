@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { create } from "zustand";
+import { Stall } from "@/components/brand/stall";
 import { Icon } from "@/components/icons/icon";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { Select } from "@/components/ui/select";
@@ -63,15 +64,18 @@ type FeedViewProps = {
   /** Replaces the default page heading. */
   heading?: ReactNode;
   onOpen?: (listing: Listing) => void;
+  /** The newest items, sent with the page, to show until the live list arrives. */
+  initial?: Listing[];
 };
 
 /** Browse: other members' live listings, nearest first, with filters and search. */
-export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {}) {
+export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewProps = {}) {
   const profile = useProfile();
   // Distance needs to know where you are; visitors and members who skipped setup see newest first.
   const place = guest ? null : (profile?.location ?? null);
   const blocked = useBlocked();
-  const listings = useFeed();
+  const live = useFeed();
+  const listings = live ?? (initial?.length ? initial : null);
   const failed = useFeedFailed();
   const myListings = useMyListings();
   const myLive = myListings?.filter(isLive).length ?? 0;
@@ -134,39 +138,39 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
 
   const city = place?.cityName;
   const more = rest.length > visible;
+  const count = live && tab !== "trending" ? (results.length === 1 ? "1 item" : `${results.length} items`) : undefined;
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className={clsx(heading && "flex items-baseline justify-between gap-3")}>
         {heading ?? (
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[2.3rem] leading-[1.02] text-ink-violet text-balance sm:text-[3.2rem]">
-              {city ? `Up for grabs around ${city}` : "Up for grabs on Zwyp"}
-            </h1>
-            <p className="text-[15px] text-muted">Tell the owner why it should go to you, and offer something in return if you like.</p>
-          </div>
+          <Stall
+            tone="violet"
+            title={city ? `Up for grabs around ${city}` : "Up for grabs on Zwyp"}
+            note={count ?? "Tell the owner why it should go to you, and offer something in return if you like."}
+            className="!mb-0"
+          >
+            <Link href="/saved" className={buttonStyles("inverse", "sm")}>
+              <Icon name="bookmark" className="size-[18px]" />
+              Saved
+            </Link>
+          </Stall>
         )}
-        {listings && tab !== "trending" && (
-          <p className="text-sm font-semibold text-muted tabular-nums" aria-live="polite">
-            {results.length === 1 ? "1 item" : `${results.length} items`}
+        {heading && count && (
+          <p className="shrink-0 text-[15px] font-semibold text-muted tabular-nums" aria-live="polite">
+            {count}
           </p>
         )}
       </div>
 
       {place && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Segmented
-            label="Show"
-            value={tab}
-            onChange={(value) => update({ tab: value })}
-            className="w-full sm:w-auto [&>button]:max-sm:px-2"
-            options={TABS}
-          />
-          <Link href="/saved" className="flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline">
-            <Icon name="bookmark" className="size-[18px]" />
-            Saved items
-          </Link>
-        </div>
+        <Segmented
+          label="Show"
+          value={tab}
+          onChange={(value) => update({ tab: value })}
+          className="w-full sm:w-auto sm:self-start [&>button]:max-sm:px-2"
+          options={TABS}
+        />
       )}
 
       {tab === "trending" ? (
@@ -181,9 +185,9 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
             clear={filtered ? clear : undefined}
           />
 
-          {failed ? (
+          {failed && !listings ? (
             <EmptyState title="Browse didn't load" body="Check your connection, then reload the page." />
-          ) : !loaded ? (
+          ) : !loaded || (!live && results.length === 0) ? (
             <ListingGridSkeleton count={10} />
           ) : results.length === 0 && !filtered && !guest && myLive > 0 ? (
             <EmptyState
@@ -221,7 +225,7 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
               {popular.length > 0 && (
                 <section aria-labelledby="trending-now" className="flex flex-col gap-5">
                   <div className="flex items-baseline justify-between gap-4">
-                    <h2 id="trending-now" className="font-display text-[1.6rem] text-ink-violet">
+                    <h2 id="trending-now" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
                       Trending now
                     </h2>
                     <button type="button" onClick={() => update({ tab: "trending" })} className="text-sm font-semibold text-violet hover:underline">
@@ -234,14 +238,14 @@ export function FeedView({ guest = false, heading, onOpen }: FeedViewProps = {})
               {groups.map((group, groupIndex) => (
                 <section key={group.label ?? "all"} aria-label={group.label ?? "Listings"} className="flex flex-col gap-5">
                   {group.label && (
-                    <h2 className="flex items-baseline gap-3 font-display text-[1.6rem] text-ink-violet">
+                    <h2 className="flex items-baseline gap-3 font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
                       {group.label}
-                      <span className="rounded-full bg-white/80 px-2.5 py-0.5 font-sans text-xs font-bold text-muted tabular-nums ring-1 ring-line">
+                      <span className="font-sans text-base font-semibold text-muted tabular-nums">
                         {"count" in group ? group.count : group.items.length}
                       </span>
                     </h2>
                   )}
-                  <ListingGrid listings={group.items} priorityCount={groupIndex === 0 && popular.length === 0 ? 5 : 0} onOpen={onOpen} />
+                  <ListingGrid still={Boolean(initial)} listings={group.items} priorityCount={groupIndex === 0 && popular.length === 0 ? 5 : 0} onOpen={onOpen} />
                 </section>
               ))}
               {more && <LoadMore onMore={() => useFilters.setState({ visible: visible + PAGE })} left={rest.length - visible} />}
@@ -271,9 +275,9 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
     rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
-    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+5.25rem)] -mx-1 flex flex-col gap-3 rounded-[16px] bg-white/95 p-2.5 shadow-float ring-1 ring-white/70 sm:p-3">
+    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+4.75rem)] flex flex-col gap-2.5 rounded-(--radius-panel) bg-white p-2.5 ring-1 ring-line sm:p-3">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <label className="relative flex h-11 items-center rounded-[10px] bg-white ring-1 ring-line ring-inset transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
+        <label className="relative flex h-12 items-center rounded-xl bg-paper transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
           <span className="sr-only">Search listings</span>
           <Icon name="search" className="pointer-events-none absolute left-3.5 size-[18px] text-muted" />
           <input
@@ -332,7 +336,7 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
       <div className="relative">
         <div
           ref={rail}
-          className="flex gap-2 overflow-x-auto scroll-smooth scrollbar-none [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-40px),transparent)]"
+          className="flex gap-2 overflow-x-auto scroll-smooth scrollbar-none [mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)]"
         >
           <CategoryChip label="Everything" selected={!categoryId} onClick={() => update({ categoryId: null })} />
           {CATEGORIES.map((category) => (
@@ -350,7 +354,7 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
             type="button"
             aria-label="Earlier categories"
             onClick={() => scrollRail(-1)}
-            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet shadow-press ring-1 ring-line hover:bg-mist"
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet ring-1 ring-line hover:bg-mist"
           >
             <Icon name="chevronLeft" className="size-4" />
           </button>
@@ -358,7 +362,7 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
             type="button"
             aria-label="More categories"
             onClick={() => scrollRail(1)}
-            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet shadow-press ring-1 ring-line hover:bg-mist"
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet ring-1 ring-line hover:bg-mist"
           >
             <Icon name="chevronRight" className="size-4" />
           </button>
@@ -375,8 +379,8 @@ function CategoryChip({ label, selected, onClick }: { label: string; selected: b
       onClick={onClick}
       aria-pressed={selected}
       className={clsx(
-        "h-9 shrink-0 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 active:scale-95",
-        selected ? "bg-violet text-white shadow-press" : "bg-white/90 text-ink ring-1 ring-line ring-inset hover:ring-lilac",
+        "h-10 shrink-0 rounded-[11px] px-4 text-[15px] font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,transform] duration-200 active:scale-95",
+        selected ? "bg-violet text-white" : "bg-paper text-ink hover:bg-mist",
       )}
     >
       {label}

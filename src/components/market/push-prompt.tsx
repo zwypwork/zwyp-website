@@ -96,7 +96,7 @@ export function PushPrompt({ place }: { place: "home" | "alerts" }) {
   return (
     <section
       className={clsx(
-        "flex flex-col gap-4 rounded-[14px] bg-white p-5 shadow-card ring-1 ring-line sm:flex-row sm:items-center",
+        "flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-line sm:flex-row sm:items-center",
         place === "alerts" && "mb-7",
       )}
     >

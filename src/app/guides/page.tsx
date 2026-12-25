@@ -22,7 +22,7 @@ export default function GuidesPage() {
       <ul className="mt-10 max-w-[68ch] divide-y divide-line border-y border-line">
         {ALL_GUIDES.map((guide) => (
           <li key={guide.path} className="py-6">
-            <h2 className="font-display text-[1.6rem] leading-tight">
+            <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
               <Link href={guide.path} className="text-ink-violet hover:text-violet">
                 {guide.heading}
               </Link>

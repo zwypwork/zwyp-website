@@ -11,9 +11,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <MarketProvider>
         <div className="flex min-h-dvh flex-col">
           <ShellHeader />
-          <main className="shell flex-1 pt-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] sm:pt-10 lg:pb-20">
+          <div className="page flex flex-1 flex-col">
+          <main className="shell flex-1 pt-(--main-top) pb-[calc(7.5rem+env(safe-area-inset-bottom))] [--main-top:1.25rem] sm:[--main-top:2rem] lg:pb-20">
             {children}
           </main>
+          </div>
         </div>
       </MarketProvider>
     </AppGate>

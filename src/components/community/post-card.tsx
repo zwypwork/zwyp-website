@@ -19,12 +19,12 @@ export function PostCard({ post, open }: { post: Post; /** On its own page, so n
   const photo = post.photo ?? bought?.photo ?? null;
   const body = (
     <>
-      {photo && <ListingPhoto src={photo} alt={bought?.title ?? `Photo from ${post.authorName}`} width={620} ratio={4 / 3} className="mb-4 w-full rounded-[14px]" />}
-      <p className="max-w-[65ch] text-base leading-relaxed break-words whitespace-pre-line text-ink">{post.text}</p>
+      {photo && <ListingPhoto src={photo} alt={bought?.title ?? `Photo from ${post.authorName}`} width={620} ratio={4 / 3} className="mb-4 w-full rounded-xl" />}
+      <p className="max-w-[65ch] text-[1.0625rem] leading-relaxed break-words sm:text-lg sm:leading-relaxed whitespace-pre-line text-ink">{post.text}</p>
     </>
   );
   return (
-    <article className="surface rounded-[20px] p-4 ring-1 ring-white sm:p-6">
+    <article className="post">
       <Link href={`/members/${post.authorId}`} className="mb-4 flex w-fit items-center gap-3">
         <Avatar name={post.authorName} src={post.authorPhoto} size={42} />
         <span className="flex flex-col leading-snug">
@@ -43,18 +43,18 @@ export function PostCard({ post, open }: { post: Post; /** On its own page, so n
         </ul>
       )}
       {bought && (
-        <Link href={`/shop/products/${bought.id}`} className="mt-4 flex items-center gap-3 rounded-xl bg-mist/60 p-3 text-[15px] hover:bg-mist">
+        <Link href={`/shop/products/${bought.id}`} className="row-card mt-4 !p-3 text-[15px] [--edge:var(--color-rani)]">
           <Icon name="bag" className="text-violet" />
           <span className="min-w-0 flex-1 truncate">
             <span className="font-semibold text-ink">{bought.title}</span>
             <span className="text-muted"> from {bought.brandName}</span>
           </span>
-          {bought.usedCoins && <span className="shrink-0 text-[13px] font-semibold text-[#8a5a00]">Used coins</span>}
+          {bought.usedCoins && <span className="shrink-0 text-[13px] font-semibold text-[#8a4b00]">Used coins</span>}
         </Link>
       )}
-      <div className="mt-3 flex items-center gap-2 text-sm font-semibold">
+      <div className="-mx-2 mt-3 flex items-center gap-1 text-[15px] font-semibold">
         <LikeButton post={post} />
-        <Link href={`/community/${post.id}`} className="flex h-10 items-center gap-2 rounded-lg px-3 text-muted hover:bg-mist hover:text-ink-violet">
+        <Link href={`/community/${post.id}`} className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-muted hover:bg-mist hover:text-ink-violet">
           <Icon name="chat" />
           {countOf(post.comments, "comment")}
         </Link>
@@ -99,7 +99,7 @@ function LikeButton({ post }: { post: Post }) {
     }
   }
 
-  const look = "flex h-10 items-center gap-2 rounded-lg px-3 hover:bg-mist";
+  const look = "flex h-10 items-center gap-2 rounded-xl px-2.5 hover:bg-mist";
   if (visitor) {
     return (
       <Link href="/sign-in" onClick={() => rememberReturnTo(`/community/${post.id}`)} title="Sign in to like this" className={clsx(look, "text-muted hover:text-ink-violet")}>
@@ -116,9 +116,9 @@ function LikeButton({ post }: { post: Post }) {
       onClick={toggle}
       disabled={liked === null || busy}
       aria-pressed={liked ?? false}
-      className={clsx(look, liked ? "text-violet" : "text-muted hover:text-ink-violet")}
+      className={clsx(look, liked ? "text-[#d6296f]" : "text-muted hover:text-ink-violet")}
     >
-      <Icon name="heart" className={clsx(liked && "[&_path]:fill-current")} />
+      <Icon name="heart" className={clsx("transition-transform duration-500 ease-(--ease-settle)", liked && "scale-115 -rotate-12 [&_path]:fill-current")} />
       {countOf(likes, "like")}
     </button>
   );

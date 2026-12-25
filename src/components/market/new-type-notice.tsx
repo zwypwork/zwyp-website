@@ -10,7 +10,7 @@ export function NewTypeNotice({ listings }: { listings: Listing[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-[14px] bg-white p-5 shadow-card ring-1 ring-marigold/60">
+    <section className="flex flex-col gap-3 rounded-2xl bg-[#fff0d1] p-5">
       <div className="flex flex-col gap-1">
         <h2 className="font-semibold text-ink">Members no longer sell to each other on Zwyp</h2>
         <p className="max-w-[60ch] text-[15px] text-ink/80">
@@ -23,7 +23,7 @@ export function NewTypeNotice({ listings }: { listings: Listing[] }) {
           <li key={item.id}>
             <Link
               href={`/listings/${item.id}/edit`}
-              className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-semibold text-violet ring-1 ring-line ring-inset hover:ring-lilac"
+              className="swap-tag text-[15px] [--tag-bg:#fff] hover:[--tag-bg:var(--color-marigold)]"
             >
               Choose for {item.title}
             </Link>

@@ -29,8 +29,7 @@ export function BrandDetailsView() {
   if (brand === undefined || contact === undefined) return <PageLoader />;
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/shop/sell" label="My shop" />
-      <PageTitle title="Shop details" />
+      <PageTitle title="Shop details" tone="rani" narrow back={{ href: "/shop/sell", label: "My shop" }} />
       <BrandForm brand={brand} contact={contact} onSaved={() => router.push("/shop/sell")} />
     </div>
   );
@@ -94,7 +93,7 @@ export function BrandForm({ brand, contact, onSaved }: { brand: Brand | null; co
   });
 
   return (
-    <form noValidate onSubmit={save} className="surface flex flex-col gap-6 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
+    <form noValidate onSubmit={save} className="surface flex flex-col gap-6 rounded-(--radius-panel) p-5 sm:p-7">
       <TextField
         label="Brand name"
         maxLength={40}

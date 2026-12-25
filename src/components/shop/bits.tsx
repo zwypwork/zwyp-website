@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode, ViewTransition } from "react";
 import { Icon } from "@/components/icons/icon";
 import { ListingPhoto } from "@/components/market/listing-photo";
 import { type PillTone } from "@/components/market/status-pill";
@@ -31,18 +31,22 @@ export function orderStatus(order: Pick<Order, "status" | "fulfilment" | "refund
 export function ProductCard({ product, priority }: { product: Product; priority?: boolean }) {
   const off = Math.floor((product.price * product.coinPercent) / 100);
   return (
-    <Link href={`/shop/products/${product.id}`} className="group flex h-full flex-col gap-3">
-      <span className="relative overflow-hidden rounded-[16px] bg-mist">
-        <ListingPhoto src={product.photos[0] ?? null} alt={product.title} width={300} ratio={1} priority={priority} className="w-full" />
-        {product.stock === 0 && <span className="chip absolute bottom-2.5 left-2.5 rounded-full px-2.5 py-1 text-xs font-bold text-ink">Sold out</span>}
+    <Link href={`/shop/products/${product.id}`} className="product group">
+      <span className="product-photo">
+        <ViewTransition name={`product-${product.id}`} share="morph" default="none">
+          <ListingPhoto src={product.photos[0] ?? null} alt="" width={300} ratio={1} priority={priority} className="w-full" />
+        </ViewTransition>
       </span>
-      <span className="flex flex-col gap-0.5 px-1">
-        <span className="line-clamp-2 leading-snug font-semibold text-ink group-hover:text-violet">{product.title}</span>
+      <span className={clsx("product-price", product.stock === 0 && "!bg-ink-violet !text-white")}>{product.stock === 0 ? "Sold out" : formatPrice(product.price)}</span>
+      <span className="flex flex-col gap-0.5 pt-3">
+        <span className="line-clamp-2 leading-snug font-bold text-ink">{product.title}</span>
         <span className="truncate text-sm text-muted">{product.brandName}</span>
-        <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
-          <span className="font-semibold text-ink-violet tabular-nums">{formatPrice(product.price)}</span>
-          {off > 0 && <span className="text-[13px] text-[#8a5a00]">{formatPrice(off)} off with coins</span>}
-        </span>
+        {off > 0 && (
+          <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#8a4b00]">
+            <Icon name="coin" className="size-[18px]" />
+            {formatPrice(off)} off with coins
+          </span>
+        )}
       </span>
     </Link>
   );
@@ -63,7 +67,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
 /** One order in a list, for the shopper or the brand. */
 export function OrderRow({ order, seller, status }: { order: MyOrder; seller?: boolean; status: ReactNode }) {
   return (
-    <Link href={`/shop/orders/${order.id}`} className="flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-line transition-shadow hover:ring-lilac sm:p-4">
+    <Link href={`/shop/orders/${order.id}`} className="row-card [--edge:var(--color-rani)]">
       <ListingPhoto src={order.product.photo} alt="" width={64} ratio={1} className="size-16 shrink-0 rounded-lg" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-semibold text-ink">

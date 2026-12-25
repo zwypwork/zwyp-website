@@ -169,7 +169,7 @@ export function Select<T extends string>({
         className={clsx(
           "group flex w-full items-center gap-2 text-left font-semibold text-ink-violet ring-1 ring-inset outline-none transition-[box-shadow,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-spark",
           size === "sm" ? "h-11 rounded-[10px] px-3.5 text-sm" : "h-13 rounded-(--radius-field) px-4 text-[15px]",
-          invalid ? "bg-white ring-danger/60" : open ? "bg-white ring-spark" : "bg-white/90 ring-line hover:ring-lilac",
+          invalid ? "bg-white ring-danger/60" : open ? "bg-white ring-spark" : "bg-white ring-line hover:ring-lilac",
         )}
       >
         {icon && <Icon name={icon} className="size-[18px] shrink-0 text-violet" />}

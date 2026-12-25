@@ -46,7 +46,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
 
   if (status !== "ready" || !profile) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-[14px] bg-mist/50 p-5">
+      <div className="flex flex-col items-start gap-3 rounded-2xl bg-mist/50 p-5">
         <p className="text-[15px] text-ink">
           Finish your profile first, so {listing.owner.displayName} knows who&apos;s asking.
         </p>
@@ -86,7 +86,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
   }
 
   return (
-    <form noValidate onSubmit={send} className="flex flex-col gap-5 rounded-[14px] bg-mist/50 p-5 ring-1 ring-line/70">
+    <form noValidate onSubmit={send} className="flex flex-col gap-5 rounded-2xl bg-mist/50 p-5 ring-1 ring-line/70">
       <div className="flex flex-col gap-2">
         <label htmlFor={reasonId} className="font-display text-[1.3rem] leading-tight text-ink-violet text-balance">
           {QUESTION[type]}

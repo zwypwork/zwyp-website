@@ -167,11 +167,11 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         event.preventDefault();
         save("active");
       }}
-      className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14"
+      className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-8"
     >
       <section
         aria-labelledby="photos-heading"
-        className="surface flex flex-col gap-4 self-start rounded-[18px] p-5 ring-1 ring-white sm:p-7 lg:sticky lg:top-28"
+        className="surface flex flex-col gap-4 self-start rounded-(--radius-panel) p-5 sm:p-7 lg:sticky lg:top-20"
       >
         <div>
           <h2 id="photos-heading" className="font-semibold text-ink">
@@ -184,14 +184,14 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
             <li key={photo.key} className="group relative overflow-hidden rounded-xl bg-mist">
               <img src={photo.preview} alt={`Photo ${index + 1}`} className="aspect-square w-full object-cover" />
               {index === 0 ? (
-                <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-ink-violet">
+                <span className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-0.5 text-[13px] font-semibold text-ink-violet">
                   Cover
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={() => makeCover(photo.key)}
-                  className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-violet transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+                  className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-0.5 text-[13px] font-semibold text-violet transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 >
                   Make cover
                 </button>
@@ -236,9 +236,9 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
         {errors.photos && <p className="text-[13px] text-danger">{errors.photos}</p>}
       </section>
 
-      <div className="surface flex flex-col gap-7 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
+      <div className="surface flex flex-col gap-7 rounded-(--radius-panel) p-5 sm:p-7">
         {editingLocked && (
-          <p className="rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
             This item is part of a deal, so its status can&apos;t change here. You can still fix its details.
           </p>
         )}
@@ -378,14 +378,11 @@ function ChoiceCard({
 }) {
   return (
     <label
-      className={clsx(
-        "flex cursor-pointer flex-col gap-0.5 rounded-xl px-3.5 py-3 ring-inset transition-[box-shadow,background-color]",
-        selected ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac",
-      )}
+      className="choice"
     >
       <input type="radio" name={name} checked={selected} onChange={onSelect} className="sr-only" />
-      <span className="text-sm font-semibold text-ink-violet">{label}</span>
-      <span className="text-xs leading-snug text-muted">{hint}</span>
+      <span className="text-[15px] font-bold text-ink-violet">{label}</span>
+      <span className="text-[13px] leading-snug text-muted">{hint}</span>
     </label>
   );
 }

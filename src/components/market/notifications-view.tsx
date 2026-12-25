@@ -4,12 +4,13 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/icons/icon";
+import { Button } from "@/components/ui/button";
 import { markAllNotificationsRead, markNotificationRead } from "@/lib/firebase/notifications";
 import { shortAgo } from "@/lib/market/format";
 import { useNotifications } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { AppNotification, NotificationType } from "@/types/market";
-import { EmptyState, PageLoader } from "./page-bits";
+import { EmptyState, PageLoader, PageTitle } from "./page-bits";
 import { PushPrompt } from "./push-prompt";
 
 const ICON: Record<NotificationType, IconName> = {
@@ -117,19 +118,13 @@ export function NotificationsView() {
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <h1 className="font-display text-[2.2rem] leading-[1.05] text-ink-violet sm:text-[2.6rem]">Alerts</h1>
+      <PageTitle title="Alerts" narrow note={unread ? undefined : "You're up to date"}>
         {unread && (
-          <button
-            type="button"
-            onClick={clearAll}
-            disabled={clearing}
-            className="mb-1 text-[15px] font-semibold text-violet hover:underline disabled:opacity-50"
-          >
-            {clearing ? "Marking as read…" : "Mark all read"}
-          </button>
+          <Button variant="inverse" size="sm" onClick={clearAll} loading={clearing} loadingLabel="Marking as read">
+            Mark all read
+          </Button>
         )}
-      </div>
+      </PageTitle>
 
       <PushPrompt place="alerts" />
 
@@ -139,19 +134,19 @@ export function NotificationsView() {
         <div className="flex flex-col gap-7">
           {groups.map((group) => (
             <section key={group.label} aria-label={group.label}>
-              <h2 className="mb-3 text-[15px] text-muted">{group.label}</h2>
+              <h2 className="mb-3 font-semibold text-ink">{group.label}</h2>
               <ul className="flex flex-col gap-3">
                 {group.rows.map((row) => (
                   <li key={row.key}>
                     <Link
                       href={row.link}
                       onClick={() => open(row)}
-                      className="flex items-start gap-4 rounded-xl bg-white p-4 shadow-card ring-1 ring-line/60 transition-shadow hover:shadow-lift sm:p-5"
+                      className="row-card !items-start"
                     >
                       <span
                         className={clsx(
-                          "grid size-11 shrink-0 place-items-center rounded-lg bg-mist",
-                          row.unread ? "text-violet" : "text-muted",
+                          "grid size-11 shrink-0 place-items-center rounded-xl",
+                          row.unread ? "bg-violet text-white" : "bg-mist text-muted",
                         )}
                       >
                         <Icon name={ICON[row.type] ?? "bell"} className="size-5" />
@@ -160,7 +155,7 @@ export function NotificationsView() {
                         <span className="text-[15px] leading-snug font-semibold text-ink sm:text-base">
                           {row.title}
                           {row.unread && (
-                            <span className="ml-2 inline-block size-2 rounded-full bg-violet align-middle">
+                            <span className="ml-2 inline-block size-2 rounded-full bg-marigold align-middle">
                               <span className="sr-only">Unread</span>
                             </span>
                           )}

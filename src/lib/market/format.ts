@@ -38,10 +38,13 @@ export const TYPE_LABEL: Record<ListingType, string> = {
   either: "Swap or give away",
 };
 
+/** "A film camera" inside a sentence. Only small opening words change, so brand names keep their capital. */
+export const midSentence = (text: string) => text.replace(/^(A|An|Any|Some|The|My|Something|Anything)(?=\s|$)/, (word) => word.toLowerCase());
+
 /** What the owner would take for it, in a few words. */
 export function askingFor(listing: Pick<Listing, "type" | "wantInReturn">) {
-  if (listing.type === "give") return "Free to the person they pick";
-  if (listing.wantInReturn) return `Wants ${listing.wantInReturn}`;
+  if (listing.type === "give") return "Free, owner picks";
+  if (listing.wantInReturn) return `Wants ${midSentence(listing.wantInReturn)}`;
   return listing.type === "either" ? "Open to offers, or free" : "Open to offers";
 }
 

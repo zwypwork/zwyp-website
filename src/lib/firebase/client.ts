@@ -1,5 +1,15 @@
 import { getApp, getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from "firebase/app";
-import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
+import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
+  connectAuthEmulator,
+  getAuth,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  type Auth,
+  type PopupRedirectResolver,
+} from "firebase/auth";
 import {
   connectFirestoreEmulator,
   getFirestore,
@@ -60,7 +70,7 @@ export function firebase(): FirebaseServices {
   if (services) return services;
 
   const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+  const auth = openAuth(app);
   const db = openFirestore(app);
 
   if (useEmulators) {
@@ -70,6 +80,44 @@ export function firebase(): FirebaseServices {
 
   services = { app, auth, db };
   return services;
+}
+
+/** The parts of Firebase's popup helper used here. They aren't in its public types. */
+type PopupHelper = { _initialize(auth: Auth): Promise<unknown> };
+
+/**
+ * Auth as `getAuth` sets it up, with one difference. On phones and in Safari,
+ * `getAuth` first loads Google's sign-in scripts, and nothing on the site knows
+ * who is here, or reads the database, until they arrive. That took seconds on
+ * every page. Here they load only where someone can sign in (see
+ * `warmUpPopups`), or when a popup or redirect needs them.
+ */
+function openAuth(app: FirebaseApp): Auth {
+  try {
+    const Helper = browserPopupRedirectResolver as unknown as new () => PopupHelper;
+    class LazyHelper extends Helper {
+      get _shouldInitProactively() {
+        return false;
+      }
+    }
+    return initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
+      popupRedirectResolver: LazyHelper as unknown as PopupRedirectResolver,
+    });
+  } catch {
+    // Already set up, after a hot reload.
+    return getAuth(app);
+  }
+}
+
+/**
+ * Loads the popup scripts before the Google button is pressed. Phones block a
+ * popup that opens too long after the tap, so they must be ready by then.
+ */
+export function warmUpPopups() {
+  const { auth } = firebase();
+  const helper = (auth as unknown as { _popupRedirectResolver?: PopupHelper })._popupRedirectResolver;
+  helper?._initialize(auth).catch((error) => console.warn("Sign-in popup not ready yet", error));
 }
 
 /**

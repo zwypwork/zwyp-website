@@ -1,5 +1,6 @@
 "use client";
 
+import { clsx } from "clsx";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons/icon";
@@ -66,13 +67,13 @@ export function DealsView() {
 
   return (
     <>
-      <PageTitle title="Deals" />
+      <PageTitle title="Deals" tone="violet" note={groups.needs.length > 0 ? `${groups.needs.length} waiting for your answer` : "Offers you've sent and received"} />
       <div className="flex flex-col gap-6">
         <Segmented
           label="Show deals"
           value={tab}
           onChange={setTab}
-          className="w-full sm:w-auto"
+          className="w-full sm:w-auto sm:self-start"
           options={[
             { id: "needs", label: `Needs you ${groups.needs.length}` },
             { id: "open", label: `Open ${groups.open.length}` },
@@ -119,39 +120,32 @@ export function DealRow({ deal, uid, now }: { deal: Deal; uid: string; now: numb
   return (
     <Link
       href={`/deals/${deal.id}`}
-      className="flex items-center gap-4 rounded-[14px] bg-white p-3 pr-4 ring-1 ring-line transition-shadow hover:ring-lilac sm:p-4"
+      className={clsx("row-card group items-start sm:items-center", waiting && "bg-[#fff6e2] [--edge:var(--color-marigold)]")}
     >
-      <span className="relative flex shrink-0">
+      <span className="flex shrink-0 items-start">
         {photos.map((photo, index) => (
-          <span key={index} className={index === 1 ? "-ml-6 mt-4 rounded-[10px] ring-3 ring-white" : ""}>
-            <ListingPhoto src={photo} alt="" width={56} ratio={1} className="size-14 rounded-[10px]" />
+          <span
+            key={index}
+            className={clsx("rounded-xl bg-white p-[3px] transition-transform duration-300 ease-(--ease-settle)", index === 0 ? "z-[1] group-hover:translate-x-1.5" : "-ml-7 mt-4 group-hover:-translate-x-1.5")}
+          >
+            <ListingPhoto src={photo} alt="" width={56} ratio={1} className="size-14 rounded-[9px]" />
           </span>
         ))}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-2 text-[15px] font-semibold text-ink">{dealHeadline(deal, uid)}</span>
-        <span className="flex items-center gap-1.5 truncate text-[13px] text-muted">
-          <Avatar name={other.displayName} src={other.photoUrl} size={18} className="!rounded-md" />
-          {deal.lastMessage ? (
+      <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-5">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="line-clamp-2 leading-snug font-bold text-ink">{dealHeadline(deal, uid)}</span>
+          <span className="flex items-center gap-1.5 text-sm text-muted">
+            <Avatar name={other.displayName} src={other.photoUrl} size={20} />
             <span className="truncate">
-              {deal.lastMessage.senderId === uid ? "You: " : ""}
-              {deal.lastMessage.text}
+              {deal.lastMessage ? `${deal.lastMessage.senderId === uid ? "You: " : ""}${deal.lastMessage.text}` : other.displayName}
             </span>
-          ) : (
-            <span className="truncate">{other.displayName}</span>
-          )}
-          <span aria-hidden>·</span>
-          <span className="shrink-0">{timeAgo(deal.updatedAt, now)}</span>
-        </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end gap-2">
-        <StatusPill tone={STATUS_TONE[status]}>{dealStatusLabel(status, deal.kind, deal.ownerId === uid)}</StatusPill>
-        {waiting && (
-          <span className="flex items-center gap-1 text-xs font-semibold text-violet">
-            <span className="size-2 rounded-full bg-marigold" aria-hidden />
-            Your move
           </span>
-        )}
+        </span>
+        <span className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+          <StatusPill tone={waiting ? "marigold" : STATUS_TONE[status]}>{waiting ? "Your move" : dealStatusLabel(status, deal.kind, deal.ownerId === uid)}</StatusPill>
+          <span className="text-[13px] text-muted">{timeAgo(deal.updatedAt, now)}</span>
+        </span>
       </span>
       <Icon name="chevronRight" className="hidden shrink-0 text-muted sm:block" />
     </Link>

@@ -31,13 +31,27 @@ export function SwapLoader({ className, label = "Loading" }: SwapLoaderProps) {
   );
 }
 
+/** Two plates that keep trading places: the button, waiting. */
+export function PlateLoader({ label }: { label: string }) {
+  return (
+    <span role="status" className="plates">
+      <span className="plates-a">
+        <svg viewBox="0 0 100 100" aria-hidden fill="none" stroke="currentColor" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
+          <path d={ARROW_TOP} />
+          <path d={ARROW_BOTTOM} />
+        </svg>
+      </span>
+      <span className="plates-b" />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 /** Full-screen loader shown while the session is resolving. */
 export function ScreenLoader({ label = "Loading Zwyp" }: { label?: string }) {
   return (
     <div className="grid min-h-dvh place-items-center">
-      <div className="grid size-20 place-items-center rounded-[14px] bg-violet text-white shadow-lift">
-        <SwapLoader className="size-10" label={label} />
-      </div>
+      <PlateLoader label={label} />
     </div>
   );
 }

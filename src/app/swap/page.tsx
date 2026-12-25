@@ -3,6 +3,7 @@ import { CategoryLinks } from "@/components/content/category-links";
 import { ContentPage, Questions } from "@/components/content/content-page";
 import { ListItemLink } from "@/components/content/list-item-link";
 import { LiveItems } from "@/components/content/live-items";
+import { SwapLoop } from "@/components/landing/swap-scene";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { GUIDES } from "@/lib/content/guides";
 import { pageMeta } from "@/lib/seo/site";
@@ -23,6 +24,7 @@ export default async function SwapPage() {
         { name: "Home", path: "/" },
         { name: "Swap", path: "/swap" },
       ]}
+      art={<SwapLoop tone="dark" className="w-[30rem]" />}
       heading="Swap things with people near you"
       intro={
         <p>

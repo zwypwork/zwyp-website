@@ -51,9 +51,8 @@ export function ShareView() {
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/community" label="Community" />
-      <PageTitle title="Write a post" />
-      <form noValidate onSubmit={post} className="surface flex flex-col gap-6 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
+      <PageTitle title="Write a post" tone="sky" narrow back={{ href: "/community", label: "Community" }} />
+      <form noValidate onSubmit={post} className="surface flex flex-col gap-6 rounded-(--radius-panel) p-5 sm:p-7">
         <TextArea
           label="Your post"
           rows={4}

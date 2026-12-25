@@ -35,7 +35,7 @@ export function StepDone() {
         initial={reduceMotion ? false : { scale: 0.4, rotate: -18, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 16 }}
-        className="grid size-28 place-items-center rounded-[20px] bg-violet shadow-lift"
+        className="grid size-28 place-items-center rounded-(--radius-panel) bg-violet shadow-[7px_7px_0_var(--color-marigold)]"
       >
         <svg viewBox="0 0 100 100" className="size-20 overflow-hidden" aria-hidden>
           <g fill="none" stroke="#fff" strokeWidth="10.5" strokeLinecap="round" strokeLinejoin="round">
@@ -59,7 +59,7 @@ export function StepDone() {
         transition={{ delay: 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="flex flex-col gap-3"
       >
-        <h1 className="font-display text-[2.4rem] leading-[1.08] text-ink-violet sm:text-[3rem]">
+        <h1 className="font-display text-[clamp(2.4rem,6vw,3.6rem)] leading-[1] text-ink-violet">
           You&apos;re in{firstName ? `, ${firstName}` : ""}.
         </h1>
         <p className="max-w-[46ch] text-pretty text-base leading-relaxed text-muted">

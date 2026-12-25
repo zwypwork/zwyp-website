@@ -19,11 +19,13 @@ type ListingGridProps = {
   /** Load the first photos eagerly (above the fold). */
   priorityCount?: number;
   className?: string;
+  /** Show at once instead of rising in: for items already in the page before scripts run. */
+  still?: boolean;
   onOpen?: (listing: Listing) => void;
 };
 
 /** Responsive grid of listing cards that rise in as it scrolls into view. */
-export function ListingGrid({ listings, columns = "feed", showStatus, priorityCount = 0, className, onOpen }: ListingGridProps) {
+export function ListingGrid({ listings, columns = "feed", showStatus, priorityCount = 0, className, still, onOpen }: ListingGridProps) {
   const ref = useReveal<HTMLUListElement>();
   const trending = useMarketStore((state) => state.trending);
   const now = useNow();
@@ -34,7 +36,7 @@ export function ListingGrid({ listings, columns = "feed", showStatus, priorityCo
         ? "Trending"
         : null;
   return (
-    <ul ref={ref} data-reveal="" className={clsx("grid gap-3 sm:gap-5", COLUMNS[columns], className)}>
+    <ul ref={ref} data-reveal={still ? undefined : ""} className={clsx("grid gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8", COLUMNS[columns], className)}>
       {listings.map((item, index) => (
         <li key={item.id} style={revealIndex(index)}>
           <ListingCard listing={item} showStatus={showStatus} priority={index < priorityCount} onOpen={onOpen} tag={showStatus ? null : tagFor(item)} />
@@ -46,7 +48,7 @@ export function ListingGrid({ listings, columns = "feed", showStatus, priorityCo
 
 export function ListingGridSkeleton({ count = 8, columns = "feed" }: { count?: number; columns?: keyof typeof COLUMNS }) {
   return (
-    <ul aria-label="Loading listings" aria-busy className={clsx("grid gap-3 sm:gap-5", COLUMNS[columns])}>
+    <ul aria-label="Loading listings" aria-busy className={clsx("grid gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-8", COLUMNS[columns])}>
       {Array.from({ length: count }, (_, index) => (
         <li key={index}>
           <ListingCardSkeleton />

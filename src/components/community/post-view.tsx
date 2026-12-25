@@ -106,7 +106,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
       <PostCard post={post} open />
 
       <section aria-labelledby="comments-heading" className="mt-8 flex flex-col gap-5">
-        <h2 id="comments-heading" className="font-display text-[1.5rem] text-ink-violet">
+        <h2 id="comments-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
           {shown.length ? countOf(shown.length, "comment") : "Comments"}
         </h2>
         {shown.length > 0 && (
@@ -187,7 +187,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
           <Button variant="secondary" onClick={() => setDeleting(null)}>
             Keep it
           </Button>
-          <Button onClick={remove} loading={sending} className="!bg-danger hover:!bg-danger/90">
+          <Button onClick={remove} loading={sending} variant="danger">
             Delete
           </Button>
         </div>

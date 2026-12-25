@@ -40,6 +40,7 @@ const ICONS = {
   chevronRight: ["M9.5 6l6 6-6 6"],
   chevronLeft: ["M14.5 6l-6 6 6 6"],
   chevronDown: ["M6 9.5l6 6 6-6"],
+  arrowDown: ["M12 5v14", "M6 13l6 6 6-6"],
   arrowRight: ["M5 12h14", "M13 6l6 6-6 6"],
   sliders: ["M4 7h9", "M17 7h3", "M15 5v4", "M4 17h3", "M11 17h9", "M9 15v4"],
   sparkle: ["M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5Z", "M18.5 15.5c.3 1.7.8 2.2 2.5 2.5-1.7.3-2.2.8-2.5 2.5-.3-1.7-.8-2.2-2.5-2.5 1.7-.3 2.2-.8 2.5-2.5Z"],
@@ -52,6 +53,7 @@ const ICONS = {
   ],
   alert: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "M12 8v5", "M12 16.5v.01"],
   swap: ["M4 8.5h15", "M15 4.5l4 4-4 4", "M20 15.5H5", "M9 11.5l-4 4 4 4"],
+  turn: ["M4.5 11a7.5 7.5 0 0 1 13-4.5L20 9", "M20 4.5V9h-4.5", "M19.5 13a7.5 7.5 0 0 1-13 4.5L4 15", "M4 19.5V15h4.5"],
   home: ["M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"],
   bell: [
     "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z",
@@ -102,9 +104,11 @@ type IconProps = {
   /** Delay before drawing starts, in seconds. */
   delay?: number;
   strokeWidth?: number;
+  /** Fill the main shape softly, for the page you are on. */
+  filled?: boolean;
 };
 
-export function Icon({ name, className, draw = false, delay = 0, strokeWidth = 1.8 }: IconProps) {
+export function Icon({ name, className, draw = false, delay = 0, strokeWidth = 1.9, filled = false }: IconProps) {
   const reduceMotion = useReducedMotion();
   const animate = draw && !reduceMotion;
 
@@ -132,7 +136,7 @@ export function Icon({ name, className, draw = false, delay = 0, strokeWidth = 1
             }}
           />
         ) : (
-          <path key={d} d={d} />
+          <path key={d} d={d} fill={filled && index === 0 ? "currentColor" : undefined} fillOpacity={filled && index === 0 ? 0.28 : undefined} />
         ),
       )}
     </svg>

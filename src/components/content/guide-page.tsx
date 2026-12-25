@@ -16,10 +16,11 @@ export function GuidePage({ guide, intro, children }: { guide: Guide; intro: Rea
         { name: "Guides", path: "/guides" },
         { name: guide.heading, path: guide.path },
       ]}
+      tone="ink"
       heading={guide.heading}
       intro={intro}
       aside={
-        <p className="text-sm text-muted">
+        <p className="text-[15px] opacity-90">
           By Zwyp, updated <time dateTime={guide.updated}>{longDate.format(new Date(guide.updated))}</time>
         </p>
       }
@@ -27,7 +28,7 @@ export function GuidePage({ guide, intro, children }: { guide: Guide; intro: Rea
       <JsonLd data={articleData(guide)} />
       <article className="max-w-[68ch]">{children}</article>
       <nav aria-label="More guides" className="mt-14">
-        <h2 className="font-display text-[1.6rem] leading-tight text-ink-violet">Read next</h2>
+        <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Read next</h2>
         <ul className="mt-3 flex flex-col gap-2">
           {ALL_GUIDES.filter((other) => other.path !== guide.path).map((other) => (
             <li key={other.path}>

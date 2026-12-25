@@ -14,6 +14,8 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      // Lets the browser ask for a page while this worker is still waking up.
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   );
 });
@@ -21,7 +23,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.mode !== "navigate") return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(OFFLINE_URL).then((page) => page ?? Response.error())),
+    Promise.resolve(event.preloadResponse)
+      .then((early) => early ?? fetch(event.request))
+      .catch(() => caches.match(OFFLINE_URL).then((page) => page ?? Response.error())),
   );
 });
 

@@ -31,8 +31,7 @@ export function SavedView() {
 
   return (
     <>
-      <BackLink href="/feed" label="Back to Browse" />
-      <PageTitle title="Saved items" />
+      <PageTitle title="Saved items" tone="violet" back={{ href: "/feed", label: "Browse" }} />
       {!items ? (
         <ListingGridSkeleton count={5} />
       ) : items.length === 0 ? (

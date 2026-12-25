@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { signOut } from "@/lib/firebase/auth";
 
 /** Signs out; the session gate then returns the visitor to sign-in. */
-export function SignOutButton({ variant = "ghost" }: { variant?: "ghost" | "secondary" }) {
+export function SignOutButton({ variant = "ghost", className }: { variant?: "ghost" | "secondary"; className?: string }) {
   const [pending, setPending] = useState(false);
 
   async function handle() {
@@ -20,7 +20,7 @@ export function SignOutButton({ variant = "ghost" }: { variant?: "ghost" | "seco
 
   return (
     <Button
-      variant={variant}
+      variant={variant} className={className}
       size="sm"
       onClick={handle}
       loading={pending}

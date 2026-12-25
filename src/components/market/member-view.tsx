@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { use, useEffect, useState } from "react";
+import { Stall } from "@/components/brand/stall";
+import { WantsRack } from "@/components/profile/wants-rack";
 import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -46,7 +48,6 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
 
   const isBlocked = blocked.has(uid);
   const live = (listings ?? []).filter(isLive);
-  const wants = [...member.wants.categoryIds.map(categoryLabel), ...member.wants.keywords];
 
   async function toggleBlock() {
     setBusy(true);
@@ -60,41 +61,39 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
 
   return (
     <>
-      <BackLink href="/dashboard" label="Back to home" />
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] lg:gap-16">
-        <section className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-6 self-start lg:sticky lg:top-28">
-          <Avatar name={member.displayName} src={member.photoUrl} size={112} />
+      <Stall
+        tone="violet"
+        title={member.displayName}
+        lead={<Avatar name={member.displayName} src={member.photoUrl} size={88} className="border-4 border-white" />}
+        note={member.location && formatLocation(member.location)}
+        className="!mb-5 sm:!mb-6"
+      >
+        <Button variant="inverse" size="sm" onClick={toggleBlock} loading={busy} leading={<Icon name="ban" className="size-[18px]" />}>
+          {isBlocked ? "Unblock" : "Block"}
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setReporting(true)} className="!text-white hover:!bg-white/15" leading={<Icon name="flag" className="size-[18px]" />}>
+          Report
+        </Button>
+      </Stall>
+      <MemberStats listings={listings ?? []} ratings={ratings ?? []} />
+      <div className="mt-6 flex flex-col gap-10">
+        {(member.bio || isBlocked) && (
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[2.3rem] leading-[1.05] text-ink-violet">{member.displayName}</h1>
-            {member.location && (
-              <p className="flex items-center gap-1.5 text-[15px] text-muted">
-                <Icon name="pin" className="size-[18px] text-violet" />
-                {formatLocation(member.location)}
-              </p>
-            )}
+            {member.bio && <p className="max-w-[62ch] text-lg leading-relaxed text-pretty text-ink">{member.bio}</p>}
+            {isBlocked && <p className="text-[15px] text-muted">You won&apos;t see their listings in your feed.</p>}
           </div>
-          {member.bio && <p className="max-w-[40ch] text-[15px] leading-relaxed text-ink/85">{member.bio}</p>}
-          <MemberStats listings={listings ?? []} ratings={ratings ?? []} />
-          {wants.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <p className="text-[13px] text-muted">Looking for</p>
-              <p className="text-[15px] text-ink">{wants.join(", ")}</p>
-            </div>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" size="sm" onClick={() => setReporting(true)} leading={<Icon name="flag" className="size-[18px]" />}>
-              Report
-            </Button>
-            <Button variant="ghost" size="sm" onClick={toggleBlock} loading={busy} leading={<Icon name="ban" className="size-[18px]" />}>
-              {isBlocked ? "Unblock" : "Block"}
-            </Button>
-          </div>
-          {isBlocked && <p className="text-sm text-muted">You won&apos;t see their listings in your feed.</p>}
-        </section>
-
-        <div className="flex flex-col gap-14">
+        )}
+        {(member.wants.categoryIds.length > 0 || member.wants.keywords.length > 0) && (
+          <section aria-labelledby="wants-heading" className="flex flex-col gap-4">
+            <h2 id="wants-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+              Looking for
+            </h2>
+            <WantsRack wants={member.wants} label={`What ${member.displayName} is looking for`} />
+          </section>
+        )}
+        <div className="flex flex-col gap-12">
           <section aria-labelledby="listings-heading" className="flex flex-col gap-5">
-            <h2 id="listings-heading" className="font-display text-[1.75rem] text-ink-violet">
+            <h2 id="listings-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
               Up for grabs
             </h2>
             {listings === undefined ? (
@@ -102,7 +101,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
             ) : live.length === 0 ? (
               <p className="text-[15px] text-muted">Nothing listed right now.</p>
             ) : (
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
                 {live.map((listing) => (
                   <li key={listing.id}>
                     <ListingCard listing={listing} />
@@ -112,7 +111,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
             )}
           </section>
           <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
-            <h2 id="reviews-heading" className="font-display text-[1.75rem] text-ink-violet">
+            <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
               Reviews
             </h2>
             <Reviews ratings={ratings ?? []} />

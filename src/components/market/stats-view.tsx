@@ -1,7 +1,9 @@
 "use client";
 
+import { clsx } from "clsx";
 import Link from "next/link";
 import { use } from "react";
+import { Stubs } from "@/components/ui/stubs";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { countOf, isLive, timeAgo } from "@/lib/market/format";
 import { useDeals } from "@/stores/market-store";
@@ -46,28 +48,21 @@ export function StatsView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <BackLink href={`/listings/${id}`} label="Back to the item" />
-      <div className="surface flex flex-col gap-8 rounded-[20px] p-5 ring-1 ring-white sm:p-8">
+      <div className="surface flex flex-col gap-8 rounded-(--radius-panel) p-5 sm:p-8">
         <div className="flex items-center gap-4">
           <ListingPhoto src={listing.photos[0] ?? null} alt="" width={80} ratio={1} className="size-20 shrink-0 rounded-xl" />
           <div className="min-w-0">
-            <h1 className="font-display text-[1.8rem] leading-tight text-ink-violet text-balance">{listing.title}</h1>
+            <h1 className="font-display text-[clamp(1.6rem,4vw,2.2rem)] leading-[1.08] text-ink-violet text-balance">{listing.title}</h1>
             <p className="text-[15px] text-muted">Listed {timeAgo(listing.createdAt)}</p>
           </div>
         </div>
 
-        <dl className="grid grid-cols-3 divide-x divide-line rounded-[14px] bg-mist/50 py-4 ring-1 ring-line/70">
-          {totals.map((total) => (
-            <div key={total.label} className="flex flex-col-reverse px-4 sm:px-6">
-              <dt className="text-sm text-muted">{total.label}</dt>
-              <dd className="font-display text-[1.9rem] leading-tight text-ink-violet tabular-nums">{total.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <Stubs label="Totals" items={totals} className="[&_li]:border-white! [&_li>*]:bg-mist/70" />
 
         <ViewsByDay days={stats?.days ?? {}} now={now} />
 
         {rank > 0 && (
-          <p className="rounded-xl bg-marigold/15 px-4 py-3 text-[15px] font-semibold text-[#7a4f00]">
+          <p className="rounded-xl bg-[#fff0d1] px-4 py-3 text-[15px] font-semibold text-[#8a4b00]">
             Number {rank} on Trending in {trending?.city}
           </p>
         )}
@@ -102,11 +97,11 @@ function ViewsByDay({ days, now }: { days: Record<string, number>; now: number }
         Views this week
       </h2>
       <ol className="grid grid-cols-7 gap-2">
-        {week.map((day) => (
+        {week.map((day, index) => (
           <li key={day.key} className="flex flex-col items-center gap-1.5 text-[13px] text-muted">
             <span className="flex h-32 w-full flex-col items-center justify-end gap-1 border-b border-line">
               <span className="font-semibold text-ink tabular-nums">{day.views}</span>
-              <span className="w-full max-w-9 rounded-t-[4px] bg-violet" style={{ height: `${(day.views / most) * 75}%` }} />
+              <span className={clsx("w-full max-w-9 rounded-t-[6px]", index === 6 ? "bg-marigold" : "bg-violet")} style={{ height: `${(day.views / most) * 75}%` }} />
             </span>
             {day.label}
           </li>

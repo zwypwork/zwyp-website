@@ -25,15 +25,14 @@ export function ChatsView() {
   if (!chats || !uid) return <PageLoader label="Loading messages" />;
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/shop" label="Shop" />
-      <PageTitle title="Messages" />
+      <PageTitle title="Messages" tone="rani" narrow back={{ href: "/shop", label: "Shop" }} />
       {chats.length === 0 ? (
         <EmptyState title="No messages yet" body="Open a product and press Chat with brand to ask something." />
       ) : (
         <ul className="flex flex-col gap-3">
           {chats.map((chat) => (
             <li key={chat.id}>
-              <Link href={`/shop/chats/${chat.id}`} className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-line hover:ring-lilac">
+              <Link href={`/shop/chats/${chat.id}`} className="row-card [--edge:var(--color-rani)]">
                 <Avatar name={otherName(chat, uid)} size={44} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-semibold text-ink">{otherName(chat, uid)}</span>
@@ -66,7 +65,9 @@ export function ChatView({ params }: { params: Promise<{ id: string }> }) {
   const end = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Only the chat moves; scrolling to the message would drag the whole page down with it.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages?.length]);
 
   if (chat === undefined || !uid) return <PageLoader label="Loading chat" />;
@@ -99,7 +100,7 @@ export function ChatView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <BackLink href="/shop/chats" label="Messages" />
-      <section className="surface flex h-[min(38rem,70dvh)] flex-col overflow-hidden rounded-[18px] ring-1 ring-white">
+      <section className="surface flex h-[min(38rem,70dvh)] flex-col overflow-hidden rounded-(--radius-panel)">
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
           <h1 className="truncate font-display text-[1.4rem] text-ink-violet">{otherName(chat, uid)}</h1>
           <button type="button" onClick={() => setReporting(true)} className="flex items-center gap-1.5 text-sm text-muted hover:text-danger">
@@ -117,7 +118,7 @@ export function ChatView({ params }: { params: Promise<{ id: string }> }) {
             const mine = message.senderId === uid;
             return (
               <li key={message.id} className={clsx("flex max-w-[80%] flex-col", mine ? "self-end items-end" : "self-start items-start")}>
-                <span className={clsx("rounded-2xl px-4 py-2.5 text-[15px] leading-snug break-words whitespace-pre-wrap", mine ? "bg-violet text-white" : "bg-mist text-ink")}>
+                <span className={clsx("rounded-2xl px-4 py-2.5 text-base leading-snug break-words whitespace-pre-wrap", mine ? "rounded-br-sm bg-violet text-white" : "rounded-bl-sm bg-mist text-ink")}>
                   {message.text}
                 </span>
                 <span className="px-1 pt-0.5 text-xs text-muted">{timeAgo(message.createdAt)}</span>

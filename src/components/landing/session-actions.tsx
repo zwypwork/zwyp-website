@@ -2,6 +2,7 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
+import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { useProfile, useSessionStatus, useSessionUser } from "@/stores/session-store";
@@ -44,6 +45,22 @@ export function HeaderActions() {
           Join<span className="max-md:hidden"> Zwyp</span>
         </span>
       </Link>
+    </>
+  );
+}
+
+/** The two ways in from the hero. */
+export function HeroActions() {
+  const member = useMemberLink();
+  return (
+    <>
+      <Link href={member?.href ?? "/sign-up"} className={buttonStyles("inverse")}>
+        {member?.label ?? "Join free"}
+      </Link>
+      <a href="#items" className={clsx(buttonStyles("ghost"), "!text-white hover:!bg-white/15")}>
+        See what&apos;s here
+        <Icon name="arrowDown" className="size-5" strokeWidth={2.2} />
+      </a>
     </>
   );
 }

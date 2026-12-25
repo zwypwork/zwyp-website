@@ -1,6 +1,7 @@
+import { Icon } from "@/components/icons/icon";
+import { Stubs } from "@/components/ui/stubs";
 import { summarise } from "@/lib/firebase/ratings";
 import type { Listing, Rating } from "@/types/market";
-import { RatingStars } from "./rating-stars";
 
 /** Deals done, items listed and rating, worked out from the member's listings and ratings. */
 export function MemberStats({ listings, ratings }: { listings: Listing[]; ratings: Rating[] }) {
@@ -9,29 +10,13 @@ export function MemberStats({ listings, ratings }: { listings: Listing[]; rating
   const { average, count } = summarise(ratings);
 
   return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-4 border-y border-line py-4">
-      <div>
-        <dt className="text-[13px] text-muted">Deals done</dt>
-        <dd className="text-2xl font-semibold tabular-nums text-ink-violet">{done}</dd>
-      </div>
-      <div>
-        <dt className="text-[13px] text-muted">Items listed</dt>
-        <dd className="text-2xl font-semibold tabular-nums text-ink-violet">{listed}</dd>
-      </div>
-      <div>
-        <dt className="text-[13px] text-muted">Rating</dt>
-        <dd className="flex items-center gap-2">
-          {average === null ? (
-            <span className="text-2xl font-semibold text-ink-violet">–</span>
-          ) : (
-            <>
-              <span className="text-2xl font-semibold tabular-nums text-ink-violet">{average.toFixed(1)}</span>
-              <RatingStars value={average} />
-              <span className="text-[13px] text-muted">({count})</span>
-            </>
-          )}
-        </dd>
-      </div>
-    </dl>
+    <Stubs
+      label="So far"
+      items={[
+        { label: "Deals done", value: done },
+        { label: "Items listed", value: listed },
+        { label: count === 1 ? "From 1 rating" : count ? `From ${count} ratings` : "No ratings yet", value: average === null ? "–" : <span className="flex items-center gap-1.5">{average.toFixed(1)}<Icon name="star" className="size-[0.8em] text-marigold [&_path]:fill-current" /></span> },
+      ]}
+    />
   );
 }

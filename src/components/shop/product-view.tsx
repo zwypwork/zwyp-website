@@ -3,7 +3,7 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, ViewTransition } from "react";
 import { Icon } from "@/components/icons/icon";
 import { useLive } from "@/components/market/hooks";
 import { ListingPhoto } from "@/components/market/listing-photo";
@@ -60,9 +60,13 @@ export function ProductView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <BackLink href="/shop" label="Shop" />
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
-        <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
-          <ListingPhoto src={product.photos[photo] ?? null} alt={product.title} width={720} ratio={1} priority className="w-full rounded-[20px] shadow-card" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
+        <div className="flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
+          <ViewTransition name={`product-${product.id}`} share="morph" default="none">
+            <span className="block overflow-hidden rounded-t-(--radius-panel) border-b-[10px] border-rani bg-white">
+              <ListingPhoto src={product.photos[photo] ?? null} alt={product.title} width={720} ratio={1} priority className="w-full" />
+            </span>
+          </ViewTransition>
           {product.photos.length > 1 && (
             <div className="flex gap-2 overflow-x-auto p-1 scrollbar-none">
               {product.photos.map((url, index) => (
@@ -83,12 +87,12 @@ export function ProductView({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="flex flex-col gap-7">
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.6rem]">{product.title}</h1>
+            <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-ink-violet">{product.title}</h1>
             <Link href={`/shop/brands/${product.brandId}`} className="flex w-fit flex-wrap items-center gap-x-3 text-[15px] font-semibold text-violet hover:underline">
               {product.brandName}
               {brand && <BrandScore brand={brand} />}
             </Link>
-            <p className="mt-2 text-[1.9rem] font-semibold text-ink tabular-nums">{formatPrice(product.price)}</p>
+            <p className="mt-2 w-fit rotate-[-1.5deg] rounded-lg bg-marigold px-3.5 py-1 font-display text-[1.75rem] text-ink-violet tabular-nums">{formatPrice(product.price)}</p>
           </div>
 
           {product.brandId === profile.uid ? (
@@ -167,7 +171,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
   }
 
   return (
-    <section aria-label="Buy" className="surface flex flex-col gap-6 rounded-[18px] p-5 ring-1 ring-white sm:p-6">
+    <section aria-label="Buy" className="surface flex flex-col gap-6 rounded-(--radius-panel) p-5 sm:p-6">
       {product.stock === 0 ? (
         <p className="font-semibold text-ink">Sold out for now</p>
       ) : (
@@ -175,7 +179,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
           <div className="flex items-center justify-between gap-4">
             <span className="text-[15px] font-medium text-ink">
               Quantity
-              {product.stock <= 5 && <span className="ml-2 text-sm text-[#8a5a00]">Only {product.stock} left</span>}
+              {product.stock <= 5 && <span className="ml-2 text-sm text-[#8a4b00]">Only {product.stock} left</span>}
             </span>
             <span className="flex items-center gap-1 rounded-lg bg-white ring-1 ring-line">
               <Step label="One fewer" onClick={() => setQuantity(quantity - 1)} disabled={quantity <= 1} sign="−" />
@@ -220,7 +224,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
         </>
       )}
       {closed && product.stock > 0 && (
-        <p className="rounded-(--radius-field) bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+        <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
           {info?.open ? "This brand can't take orders yet." : "Checkout opens soon."} You can message the brand in the meantime.
         </p>
       )}

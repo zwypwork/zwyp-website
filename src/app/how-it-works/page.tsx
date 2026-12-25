@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContentPage, Questions } from "@/components/content/content-page";
 import { ListItemLink } from "@/components/content/list-item-link";
+import { SwapLoop } from "@/components/landing/swap-scene";
 import { Section } from "@/components/legal/legal-document";
 import { STATES } from "@/lib/data/locations";
 import { GUIDES } from "@/lib/content/guides";
@@ -21,6 +22,8 @@ export default function HowItWorksPage() {
         { name: "Home", path: "/" },
         { name: "How it works", path: "/how-it-works" },
       ]}
+      tone="ink"
+      art={<SwapLoop tone="dark" className="w-[30rem] [--legs:var(--color-lilac)]" />}
       heading="How to swap things on Zwyp"
       intro={
         <p>

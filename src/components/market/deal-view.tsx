@@ -31,8 +31,9 @@ import { useDeal, useMemberListings, useMessages, useNow } from "./hooks";
 import { ListingPhoto } from "./listing-photo";
 import { SwapCard } from "@/components/coins/swap-card";
 import { TextArea } from "@/components/shop/bits";
-import { BackLink, EmptyState, PageLoader } from "./page-bits";
+import { BackLink, EmptyState, PageLoader, PageTitle } from "./page-bits";
 import { ReportDialog } from "./report-dialog";
+import { Rope } from "./listing-detail";
 import { StatusPill } from "./status-pill";
 
 const DISPUTE_DAYS = 7;
@@ -80,19 +81,23 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <BackLink href="/deals" label="All deals" />
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 flex flex-col gap-7 self-start">
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusPill tone={STATUS_TONE[status]}>{dealStatusLabel(status, deal.kind, deal.ownerId === profile.uid)}</StatusPill>
-            <span className="text-sm text-muted">{KIND_LABEL[deal.kind]}, started {timeAgo(deal.createdAt)}</span>
-          </div>
-
+      <PageTitle
+        tone={deal.kind === "give" ? "leaf" : "violet"}
+        title={`${KIND_LABEL[deal.kind]} with ${other.displayName}`}
+        back={{ href: "/deals", label: "All deals" }}
+        note={`Started ${timeAgo(deal.createdAt)}`}
+      >
+        <StatusPill tone={STATUS_TONE[status] === "marigold" ? "marigold" : "white"} className="!h-9 !px-3 !text-[15px]">
+          {dealStatusLabel(status, deal.kind, deal.ownerId === profile.uid)}
+        </StatusPill>
+      </PageTitle>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="flex flex-col gap-6 self-start">
           <Items deal={deal} uid={profile.uid} />
 
           <Link
             href={`/members/${other.uid}`}
-            className="-m-2 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-mist/50"
+            className="row-card"
           >
             <Avatar name={other.displayName} src={other.photoUrl} size={44} />
             <span className="flex flex-col">
@@ -103,8 +108,8 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           </Link>
 
           {deal.note && (
-            <blockquote className="rounded-xl bg-mist/60 px-4 py-3 text-[15px] text-ink/85">
-              <span className="mb-1 block text-[13px] text-muted">
+            <blockquote className="rounded-2xl rounded-bl-sm bg-white px-5 py-4 text-[1.0625rem] leading-relaxed text-ink ring-1 ring-line">
+              <span className="mb-1 block text-sm text-muted">
                 {deal.requesterId === profile.uid ? "What you wrote" : `What ${other.displayName} wrote`}
               </span>
               {deal.note}
@@ -114,12 +119,12 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           <NextStep deal={deal} me={profile} />
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-28 lg:self-start">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
           {chatOpen ? (
             <Chat deal={deal} me={profile} closed={status === "completed"} />
           ) : (
-            <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) border-2 border-dashed border-lilac/70 px-6 py-12 text-center">
-              <Icon name="chat" className="size-8 text-lilac" />
+            <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) bg-white px-6 py-12 text-center ring-1 ring-line">
+              <Icon name="chat" className="size-9 text-violet" />
               <p className="max-w-[34ch] text-[15px] text-muted">
                 {status === "pending" || status === "countered"
                   ? deal.ownerId === profile.uid
@@ -138,18 +143,15 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
 function ItemTile({ item, label }: { item: ListingSnapshot | null; label: string }) {
   if (!item) return null;
   return (
-    <Link href={`/listings/${item.id}`} className="group flex min-w-0 flex-1 flex-col gap-2">
-      <span className="overflow-hidden rounded-[12px]">
-        <ListingPhoto
-          src={item.photo}
-          alt={item.title}
-          width={260}
-          ratio={1}
-          className="w-full transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+    <Link href={`/listings/${item.id}`} className="group relative flex min-w-0 flex-1 flex-col pt-8">
+      <Rope />
+      <span className="flex flex-1 origin-top flex-col overflow-hidden rounded-b-2xl bg-white transition-transform duration-500 ease-(--ease-settle) [clip-path:polygon(0_28px,28px_0,calc(100%-28px)_0,100%_28px,100%_100%,0_100%)] group-hover:rotate-[-1.5deg]">
+        <ListingPhoto src={item.photo} alt="" width={320} ratio={1} className="w-full" />
+        <span className="flex flex-col gap-0.5 px-3.5 pt-2.5 pb-3.5">
+          <span className="text-sm text-muted">{label}</span>
+          <span className="line-clamp-2 leading-snug font-bold text-ink">{item.title}</span>
+        </span>
       </span>
-      <span className="text-[13px] text-muted">{label}</span>
-      <span className="-mt-1.5 truncate font-semibold text-ink">{item.title}</span>
     </Link>
   );
 }
@@ -166,10 +168,10 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
           <ItemTile item={deal.listing} label={iOwnTarget ? "You give" : `${ownerName} gives`} />
         </div>
         <div className="flex flex-col items-start gap-2">
-          <span className="grid size-11 place-items-center rounded-full bg-violet text-white shadow-press">
+          <span className="grid size-11 place-items-center rounded-full bg-violet text-white">
             <Icon name="gift" />
           </span>
-          <span className="text-[15px] text-ink">
+          <span className="font-display text-xl leading-tight text-ink-violet">
             Free{iOwnTarget ? `, for ${requesterName}` : ", for you"}
           </span>
         </div>
@@ -185,7 +187,7 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-[13px] text-muted">Price, paid at the meet-up</span>
-          <span className="text-3xl font-semibold text-ink-violet tabular-nums">{formatPrice(deal.price)}</span>
+          <span className="font-display text-3xl text-ink-violet tabular-nums">{formatPrice(deal.price)}</span>
         </div>
       </div>
     );
@@ -203,10 +205,10 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
       : "You give";
 
   return (
-    <div className="flex items-center gap-3 sm:gap-5">
+    <div className="relative flex items-stretch gap-3 sm:gap-6">
       <ItemTile item={deal.listing} label={iOwnTarget ? "You give" : `${ownerName} gives`} />
-      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-violet text-white shadow-press">
-        <Icon name="swap" />
+      <span className="absolute top-1/2 left-1/2 z-[3] -mt-7 -ml-7 grid size-14 place-items-center rounded-full border-4 border-paper bg-violet text-white">
+        <Icon name="swap" className="size-6" strokeWidth={2.2} />
       </span>
       <ItemTile item={offered} label={offeredLabel} />
     </div>
@@ -368,12 +370,12 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         }
       >
         {stalled && (
-          <p className="w-full rounded-xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="w-full rounded-xl bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
             {other.displayName} marked this done over a week ago. Confirm it, or tell us if something went wrong.
           </p>
         )}
         {otherStalled && (
-          <p className="w-full rounded-xl bg-marigold/15 px-4 py-3 text-sm text-[#7a4f00]">
+          <p className="w-full rounded-xl bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
             It&apos;s been over a week. If the meet-up didn&apos;t happen, report it so the team can help.
           </p>
         )}
@@ -484,7 +486,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
           <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
             Keep the deal
           </Button>
-          <Button onClick={cancel} loading={busy === "cancel"} className="!bg-danger hover:!bg-danger/90">
+          <Button onClick={cancel} loading={busy === "cancel"} variant="danger">
             Cancel deal
           </Button>
         </div>
@@ -508,7 +510,7 @@ function Step({ title, body, aside, children }: { title: string; body: string; a
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-display text-[1.4rem] leading-tight text-ink-violet">{title}</h2>
           {aside && (
-            <span className="flex items-center gap-1 text-[13px] font-semibold text-[#8a5a00]">
+            <span className="flex items-center gap-1 text-[13px] font-semibold text-[#8a4b00]">
               <Icon name="clock" className="size-4" />
               {aside}
             </span>
@@ -660,7 +662,9 @@ function Chat({ deal, me, closed }: { deal: Deal; me: UserProfile; closed: boole
   const other = otherParty(deal, me.uid);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    // Only the chat moves; scrolling to the message would drag the whole page down with it.
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages?.length]);
 
   async function send(event: React.FormEvent) {
@@ -705,13 +709,13 @@ function Chat({ deal, me, closed }: { deal: Deal; me: UserProfile; closed: boole
               <div key={message.id} className={clsx("flex max-w-[80%] flex-col gap-0.5", mine ? "self-end items-end" : "self-start")}>
                 <p
                   className={clsx(
-                    "rounded-[12px] px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap",
-                    mine ? "rounded-br-md bg-violet text-white" : "rounded-bl-md bg-mist text-ink",
+                    "rounded-2xl px-4 py-2.5 text-base leading-snug whitespace-pre-wrap",
+                    mine ? "rounded-br-sm bg-violet text-white" : "rounded-bl-sm bg-mist text-ink",
                   )}
                 >
                   {message.text}
                 </p>
-                <span className="px-1 text-[11px] text-muted">{timeAgo(message.createdAt)}</span>
+                <span className="px-1 text-xs text-muted">{timeAgo(message.createdAt)}</span>
               </div>
             );
           })

@@ -32,7 +32,7 @@ export function StepFrame({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[2.15rem] leading-[1.1] text-ink-violet text-balance sm:text-[2.6rem]">
+        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.04] text-ink-violet text-balance">
           {title}
         </h1>
         <p className="text-pretty text-[15px] leading-relaxed text-muted sm:text-base">{description}</p>
@@ -40,7 +40,7 @@ export function StepFrame({
 
       {children}
 
-      <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 rounded-b-[18px] bg-white/90 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:static sm:mx-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="sticky bottom-0 -mx-5 flex flex-col gap-3 bg-paper px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:bg-transparent sm:p-0">
         <FormAlert message={error} />
         <div className="flex items-center gap-3">
           {onBack && (

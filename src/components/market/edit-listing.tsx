@@ -17,8 +17,7 @@ export function EditListing({ params }: { params: Promise<{ id: string }> }) {
   }
   return (
     <>
-      <BackLink href={`/listings/${id}`} label="Back to listing" />
-      <PageTitle title="Edit listing" />
+      <PageTitle title="Edit listing" tone="violet" back={{ href: `/listings/${id}`, label: "Back to the item" }} />
       <ListingForm listing={listing} />
     </>
   );

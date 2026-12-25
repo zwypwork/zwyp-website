@@ -42,8 +42,8 @@ export function OrderView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="mx-auto w-full max-w-4xl">
       <BackLink href={seller ? "/shop/sell" : "/shop/orders"} label={seller ? "My shop" : "My orders"} />
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-8">
-        <div className="surface flex flex-col gap-7 rounded-[20px] p-5 ring-1 ring-white sm:p-7">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-6">
+        <div className="surface flex flex-col gap-7 rounded-(--radius-panel) p-5 sm:p-7">
           <Head order={order} seller={seller} />
           {order.status !== "awaiting_payment" && order.status !== "cancelled" && <Progress order={order} />}
           <Actions order={order} seller={seller} />
@@ -83,7 +83,7 @@ function Head({ order, seller }: { order: MyOrder; seller: boolean }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <StatusPill tone={orderStatus(order).tone}>{order.number}</StatusPill>
-      <h1 className="font-display text-[2.1rem] leading-tight text-ink-violet">{title}</h1>
+      <h1 className="font-display text-[clamp(1.75rem,4vw,2.4rem)] leading-[1.08] text-ink-violet">{title}</h1>
       <p className="text-[15px] leading-relaxed break-words text-muted">{body}</p>
     </div>
   );
@@ -194,7 +194,7 @@ function Actions({ order, seller }: { order: MyOrder; seller: boolean }) {
           <Button variant="secondary" onClick={() => setCancelling(false)}>
             Keep the order
           </Button>
-          <Button onClick={() => run("cancel", () => cancelOrder(order.id))} loading={busy === "cancel"} className="!bg-danger hover:!bg-danger/90">
+          <Button onClick={() => run("cancel", () => cancelOrder(order.id))} loading={busy === "cancel"} variant="danger">
             {seller ? "Cancel and refund" : "Cancel order"}
           </Button>
         </div>
@@ -253,7 +253,7 @@ function Details({ order, seller }: { order: MyOrder; seller: boolean }) {
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-[20px] bg-white p-5 ring-1 ring-line sm:p-6">
+    <aside className="flex flex-col gap-5 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line sm:p-6">
       <Link href={`/shop/products/${order.product.id}`} className="flex items-center gap-4">
         <ListingPhoto src={order.product.photo} alt="" width={64} ratio={1} className="size-16 shrink-0 rounded-lg" />
         <span className="flex min-w-0 flex-col">

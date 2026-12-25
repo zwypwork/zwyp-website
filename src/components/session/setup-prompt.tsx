@@ -13,14 +13,14 @@ export function SetupPrompt({ className }: { className?: string }) {
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-[14px] bg-white p-4 shadow-card ring-1 ring-line/60 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-3.5 ${className ?? ""}`}
+      className={`flex flex-col gap-3 rounded-2xl bg-marigold p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-3.5 ${className ?? ""}`}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-mist text-violet">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-ink-violet">
         <Icon name="user" className="size-5" />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
-        <p className="font-semibold text-ink">Finish your profile to list or respond to items</p>
-        <p className="text-sm text-muted">
+        <p className="font-bold text-ink-violet">Finish your profile to list or respond to items</p>
+        <p className="text-[15px] text-ink-violet">
           Add where you are and what you&apos;re after, so people nearby know who they&apos;re dealing with. It takes
           about a minute.
         </p>

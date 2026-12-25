@@ -60,7 +60,7 @@ export function AvatarPicker({ name, currentUrl, file, onFileChange }: AvatarPic
         </AnimatePresence>
         <label
           htmlFor={inputId}
-          className="absolute -right-1.5 -bottom-1.5 grid size-9 cursor-pointer place-items-center rounded-full bg-violet text-white shadow-press ring-4 ring-paper transition-colors hover:bg-spark"
+          className="absolute -right-1.5 -bottom-1.5 grid size-9 cursor-pointer place-items-center rounded-full bg-violet text-white ring-4 ring-paper transition-colors hover:bg-spark"
         >
           <Icon name="camera" className="size-[18px]" />
           <span className="sr-only">Choose a profile photo</span>

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Valance } from "@/components/brand/stall";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { SessionGate } from "@/components/session/session-gate";
 import { clearReturnTo } from "@/lib/navigation/return-to";
@@ -49,7 +50,10 @@ function OnboardingFlow() {
   const done = step >= STEP_LABELS.length;
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[600px] flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-8">
+    <div className="flex min-h-dvh flex-col">
+      <div className="stall tone-violet">
+        <div className="stall-top pt-[max(0.75rem,env(safe-area-inset-top))] pb-4">
+          <div className="mx-auto w-full max-w-[600px] px-5 sm:px-8">
       {/* The finish screen carries its own large mark, so the header steps aside. */}
       {!done && (
         <header className="flex items-center justify-between py-2">
@@ -57,7 +61,7 @@ function OnboardingFlow() {
           <Link
             href="/dashboard"
             onClick={clearReturnTo}
-            className="rounded-full px-4 py-2 text-sm font-semibold text-violet transition-colors hover:bg-mist"
+            className="rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors hover:bg-white/15"
           >
             Not now
           </Link>
@@ -65,12 +69,17 @@ function OnboardingFlow() {
       )}
 
       {!done && (
-        <div className="mt-6 sm:mt-10">
+        <div className="mt-3 sm:mt-5">
           <ProgressTrack steps={STEP_LABELS} current={step} />
         </div>
       )}
 
-      <main className="relative mt-8 mb-8 flex-1 rounded-[18px] bg-white/80 p-5 pb-8 shadow-card ring-1 ring-white backdrop-blur-md sm:mt-12 sm:p-8">
+          </div>
+        </div>
+        <Valance />
+      </div>
+
+      <main className="mx-auto w-full max-w-[600px] flex-1 px-5 pt-7 pb-8 sm:px-8 sm:pt-10">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.div
             key={step}

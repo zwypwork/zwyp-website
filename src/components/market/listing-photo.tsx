@@ -18,8 +18,9 @@ type ListingPhotoProps = {
 };
 
 /**
- * An item photo cropped on its CDN. It fades in sharp once loaded, over a
- * soft placeholder of the same shape, so the layout never jumps.
+ * An item photo cropped on its CDN. It fades in once loaded, over a soft
+ * placeholder of the same shape, so the layout never jumps. The first ones on
+ * a page just show, without waiting for scripts.
  */
 export function ListingPhoto({ src, alt, width, ratio, className, priority }: ListingPhotoProps) {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function ListingPhoto({ src, alt, width, ratio, className, priority }: Li
   if (!src) {
     return (
       <div className={clsx("grid place-items-center bg-mist text-lilac", className)} style={ratio ? { aspectRatio: ratio } : undefined}>
-        <Icon name="image" className="size-8" />
+        <Icon name="image" className="size-9" />
       </div>
     );
   }
@@ -49,7 +50,7 @@ export function ListingPhoto({ src, alt, width, ratio, className, priority }: Li
       decoding="async"
       onLoad={() => setLoadedSrc(src)}
       data-loaded={loadedSrc === src ? "" : undefined}
-      className={clsx("photo-in bg-mist object-cover", className)}
+      className={clsx("photo bg-mist object-cover", !priority && "photo-in", className)}
       style={ratio ? { aspectRatio: ratio } : undefined}
     />
   );

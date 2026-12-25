@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { Icon } from "@/components/icons/icon";
 import { useLive } from "@/components/market/hooks";
-import { BackLink, EmptyState, PageLoader } from "@/components/market/page-bits";
+import { BackLink, EmptyState, PageLoader, PageTitle } from "@/components/market/page-bits";
 import { RatingStars } from "@/components/market/rating-stars";
 import { ReportDialog } from "@/components/market/report-dialog";
 import { Avatar } from "@/components/ui/avatar";
@@ -62,23 +62,21 @@ export function BrandView({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-10">
       <div>
-        <BackLink href="/shop" label="Shop" />
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-          <Avatar name={brand.name} src={brand.logoUrl} size={96} />
-          <div className="flex flex-1 flex-col gap-1">
-            <h1 className="font-display text-[2.2rem] leading-tight text-ink-violet">{brand.name}</h1>
-            <p className="flex flex-wrap items-center gap-x-3 text-[15px] text-muted">
-              {brand.city}
-              <BrandScore brand={brand} />
-            </p>
-            <p className="mt-1 max-w-[60ch] text-[15px] leading-relaxed text-ink/85">{brand.about}</p>
-          </div>
+        <PageTitle
+          tone="rani"
+          title={brand.name}
+          back={{ href: "/shop", label: "Shop" }}
+          lead={<Avatar name={brand.name} src={brand.logoUrl} size={88} className="border-4 border-white" />}
+          note={brand.city}
+        >
           {id !== profile.uid && (
-            <Button variant="secondary" size="sm" onClick={chat} leading={<Icon name="chat" className="size-[18px]" />}>
+            <Button variant="inverse" size="sm" onClick={chat} leading={<Icon name="chat" className="size-[18px]" />}>
               Chat with brand
             </Button>
           )}
-        </div>
+        </PageTitle>
+        <BrandScore brand={brand} />
+        <p className="mt-2 max-w-[62ch] text-lg leading-relaxed text-ink">{brand.about}</p>
         <FormAlert message={error} />
       </div>
 
@@ -86,7 +84,7 @@ export function BrandView({ params }: { params: Promise<{ id: string }> }) {
 
       {written.length > 0 && (
         <section aria-labelledby="reviews-heading" className="flex flex-col gap-4">
-          <h2 id="reviews-heading" className="font-display text-[1.6rem] text-ink-violet">
+          <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
             What buyers say
           </h2>
           <ul className="flex flex-col divide-y divide-line">

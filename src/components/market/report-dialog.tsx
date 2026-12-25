@@ -70,17 +70,14 @@ export function ReportDialog({ open, onClose, targetType, targetId, targetLabel,
             {REPORT_REASONS.map((item) => (
               <label
                 key={item.id}
-                className={clsx(
-                  "flex cursor-pointer items-center gap-3 rounded-xl px-4 py-3 text-[15px] ring-inset",
-                  reason === item.id ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac",
-                )}
+                className="choice !flex-row items-center !gap-3 text-[15px]"
               >
                 <input
                   type="radio"
                   name="reason"
                   checked={reason === item.id}
                   onChange={() => setReason(item.id)}
-                  className="accent-violet"
+                  className="accent-white"
                 />
                 {item.label}
               </label>

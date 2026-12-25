@@ -14,6 +14,7 @@ import {
   signInWithSocial,
   type SocialProvider,
 } from "@/lib/firebase/auth";
+import { warmUpPopups } from "@/lib/firebase/client";
 
 type SocialSignInProps = {
   disabled?: boolean;
@@ -30,6 +31,7 @@ export function SocialSignIn({ disabled, onBusyChange, onError }: SocialSignInPr
     // Read on the device only; the server can't know which browser this is.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setInApp(inAppBrowserName());
+    warmUpPopups();
     // A redirect sign-in that failed comes back here; say why.
     finishRedirectSignIn().catch((error) => {
       if (!isCancelledSignIn(error)) onError(authErrorMessage(error));

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CategoryLinks } from "@/components/content/category-links";
+import { Gift } from "@/components/brand/objects";
 import { ContentPage, Questions } from "@/components/content/content-page";
 import { ListItemLink } from "@/components/content/list-item-link";
 import { LiveItems } from "@/components/content/live-items";
@@ -23,6 +24,8 @@ export default async function GiveAwayPage() {
         { name: "Home", path: "/" },
         { name: "Give away", path: "/give-away" },
       ]}
+      tone="leaf"
+      art={<Gift size={170} />}
       heading="Give things away, or find something free near you"
       intro={
         <p>

@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState, type AnimationEvent, type ReactNode } from "react";
 import { ARROW_BOTTOM, ARROW_TOP } from "@/components/brand/logo-mark";
+import { Valance } from "@/components/brand/stall";
+import { ItemRing } from "@/components/landing/item-ring";
+import { HeroActions } from "@/components/landing/session-actions";
+import type { Listing } from "@/types/market";
 import { GLYPHS, type GlyphName } from "@/components/landing/object-glyphs";
 
 /** `null` means empty hands: that person is receiving something free. */
@@ -23,32 +27,42 @@ const HAND = 40;
 const GAP = RIGHT - LEFT - HAND * 2;
 
 /**
- * The top of the home page: a headline that changes with each trade the scene
- * plays. The page's real heading stays fixed for search engines and screen
- * readers; the changing lines are decoration.
+ * The top of the home page: the headline changes with each trade the two people
+ * play, while the market's newest items go round behind them. The page's real
+ * heading stays fixed for search engines and screen readers.
  */
-export function HomeHero() {
+export function HomeHero({ items }: { items: Listing[] }) {
   const [act, setAct] = useState(0);
 
   return (
-    <section className="shell grid items-center gap-4 pt-6 pb-8 sm:pt-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-4 lg:pt-10 lg:pb-10">
-      <h1 className="sr-only">{ACTS[0].title}</h1>
-      <div>
-        <div aria-hidden className="grid font-display text-[clamp(2.3rem,4.6vw,4rem)] leading-[1.04] tracking-[-0.025em] text-ink-violet text-balance">
-          {ACTS.map((item, index) => (
-            <p
-              key={index === act ? `on-${index}` : index}
-              className={`col-start-1 row-start-1 max-w-[14ch] ${index === act ? "rise-in" : "invisible"}`}
-            >
-              {item.title}
+    <section className="tone-violet overflow-x-clip text-white">
+      <div className="bg-(--stall)">
+        <div className="shell grid gap-x-6 pt-7 sm:pt-10 lg:min-h-[min(41rem,calc(100svh-7rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:pt-0">
+          <div className="flex flex-col justify-center lg:py-12">
+            <h1 className="sr-only">{ACTS[0].title}</h1>
+            <div aria-hidden className="grid font-display text-[clamp(2.35rem,5.2vw,4.7rem)] leading-[1] tracking-[-0.015em] text-balance">
+              {ACTS.map((item, index) => (
+                <p key={index === act ? `on-${index}` : index} className={`col-start-1 row-start-1 max-w-[13ch] ${index === act ? "rise-in" : "invisible"}`}>
+                  {item.title}
+                </p>
+              ))}
+            </div>
+            <p className="mt-4 max-w-[42ch] text-[1.0625rem] leading-relaxed text-white/90 sm:text-lg">
+              Zwyp is a free barter app for India. Exchange things with people nearby, or give them away. No money needed.
             </p>
-          ))}
+            <div className="mt-6 flex flex-wrap gap-4">
+              <HeroActions />
+            </div>
+          </div>
+          <div className="relative flex flex-col justify-end">
+            <div className="-mb-24 grid h-[17.5rem] place-items-center sm:-mb-28 sm:h-[22rem] lg:-mb-32 lg:h-[27rem]">
+              <ItemRing items={items} />
+            </div>
+            <SwapScene act={act} tone="dark" onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className="pointer-events-none relative -mb-2 w-full" />
+          </div>
         </div>
-        <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-muted">
-          Zwyp is a free barter app for India. Exchange things with people nearby, or give them away. No money needed.
-        </p>
       </div>
-      <SwapScene act={act} onLoop={() => setAct((current) => (current + 1) % ACTS.length)} className="w-full" />
+      <Valance />
     </section>
   );
 }
@@ -84,7 +98,19 @@ function SwapScene({
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(node);
-    return () => observer.disconnect();
+    // Hold still while the page moves, so a slow phone can give scrolling its full attention.
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      node.dataset.scrolling = "";
+      clearTimeout(settle);
+      settle = setTimeout(() => delete node.dataset.scrolling, 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(settle);
+    };
   }, []);
 
   function nextAct(event: AnimationEvent<SVGSVGElement>) {
@@ -104,11 +130,11 @@ function SwapScene({
       aria-hidden
     >
       <g data-anim="clock" />
-      <line x1="24" x2={WIDTH - 24} y1={GROUND} y2={GROUND} stroke={tone === "dark" ? "rgba(255,255,255,0.28)" : "var(--color-line)"} strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+      <line x1="24" x2={WIDTH - 24} y1={GROUND} y2={GROUND} stroke={tone === "dark" ? "rgba(255,255,255,0.4)" : "var(--color-line)"} strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
 
       <g transform={`translate(${LEFT} ${GROUND})`}>
         <g data-anim="walk-a">
-          <Person color="var(--color-spark)" facing={1} />
+          <Person color={tone === "dark" ? "var(--color-rani)" : "var(--color-spark)"} facing={1} />
         </g>
       </g>
       <g transform={`translate(${RIGHT} ${GROUND})`}>
@@ -130,14 +156,14 @@ function SwapScene({
 
       <g transform={`translate(${(LEFT + RIGHT) / 2} ${GROUND - 46})`}>
         <g data-anim="badge">
-          <circle r="25" fill="var(--color-violet)" />
+          <circle r="25" fill={tone === "dark" ? "#fff" : "var(--color-violet)"} />
           {give && get ? (
-            <g transform="translate(-17 -17) scale(0.34)" fill="none" stroke="#fff" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(-17 -17) scale(0.34)" fill="none" stroke={tone === "dark" ? "var(--color-violet)" : "#fff"} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
               <path d={ARROW_TOP} />
               <path d={ARROW_BOTTOM} />
             </g>
           ) : (
-            <g transform="translate(-15 -15.5) scale(1.25)" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(-15 -15.5) scale(1.25)" fill="none" stroke={tone === "dark" ? "var(--color-violet)" : "#fff"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               {GLYPHS.gift.map((d) => (
                 <path key={d} d={d} />
               ))}
@@ -152,12 +178,12 @@ function SwapScene({
   );
 }
 
-function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
+export function Person({ color, facing }: { color: string; facing: 1 | -1 }) {
   return (
     <>
-      <ellipse cy="2" rx="28" ry="5" fill="var(--color-ink-violet)" opacity="0.08" />
-      <rect data-anim="leg-1" x="-13" y="-32" width="9" height="32" rx="4.5" fill="var(--color-ink-violet)" />
-      <rect data-anim="leg-2" x="4" y="-32" width="9" height="32" rx="4.5" fill="var(--color-ink-violet)" />
+      <ellipse cy="2" rx="28" ry="5" fill="#000" opacity="0.14" />
+      <rect data-anim="leg-1" x="-13" y="-32" width="9" height="32" rx="4.5" fill="var(--legs, var(--color-ink-violet))" />
+      <rect data-anim="leg-2" x="4" y="-32" width="9" height="32" rx="4.5" fill="var(--legs, var(--color-ink-violet))" />
       <g data-anim="bob">
         <rect x={facing === 1 ? 20 : -36} y="-76" width="16" height="10" rx="5" fill={color} />
         <rect x="-30" y="-114" width="60" height="86" rx="28" fill={color} />

@@ -14,8 +14,7 @@ export function OrdersView() {
   if (!orders) return <PageLoader label="Loading your orders" />;
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/shop" label="Shop" />
-      <PageTitle title="My orders" />
+      <PageTitle title="My orders" tone="rani" narrow back={{ href: "/shop", label: "Shop" }} />
       {orders.length === 0 ? (
         <EmptyState
           title="No orders yet"

@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { Valance } from "@/components/brand/stall";
+import { SwapLoop } from "@/components/landing/swap-scene";
 import { LogoMark } from "@/components/brand/logo-mark";
 
 /** Example trades shown on the board; each pair is "have" then "want". */
@@ -49,14 +51,15 @@ export function TradeBoard() {
   return (
     <section
       aria-label="How Zwyp works"
-      className="relative flex min-h-[340px] flex-col justify-between overflow-hidden bg-ink-violet px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-14 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:min-h-0 lg:px-14 lg:py-12"
+      className="stall tone-violet lg:sticky lg:top-0 lg:h-dvh"
     >
+      <div className="stall-top flex flex-col justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-10 lg:h-[calc(100%-36px)] lg:px-14 lg:pt-10 lg:pb-0">
       <Link href="/" aria-label="Zwyp home" className="flex w-fit items-center gap-3 rounded-lg">
         <LogoMark className="size-9" />
         <span className="font-display text-[26px] leading-none tracking-tight">zwyp</span>
       </Link>
 
-      <div className="py-10 lg:py-0">
+      <div className="pt-7 pb-3 lg:py-0">
         <p className="sr-only">
           Your {have} for their {want}.
         </p>
@@ -77,10 +80,13 @@ export function TradeBoard() {
         </LayoutGroup>
       </div>
 
-      <p className="max-w-[34ch] text-[15px] leading-relaxed text-lilac sm:text-base">
+      <p className="max-w-[38ch] text-base leading-relaxed text-white/90 max-lg:hidden">
         Trade the things you&apos;ve outgrown with people nearby who want them. Nobody pays, everybody
         gets something.
       </p>
+      <SwapLoop tone="dark" className="-mb-1 w-full max-w-xl max-lg:hidden" />
+      </div>
+      <Valance />
     </section>
   );
 }

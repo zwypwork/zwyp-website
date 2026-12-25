@@ -8,8 +8,7 @@ export const metadata: Metadata = { title: "List an item" };
 export default function NewListingPage() {
   return (
     <RequireSetup>
-      <BackLink href="/dashboard" label="Back to home" />
-      <PageTitle title="List an item" />
+      <PageTitle title="List an item" tone="violet" note="Good photos and a clear want bring better offers." back={{ href: "/dashboard", label: "Home" }} />
       <ListingForm />
     </RequireSetup>
   );

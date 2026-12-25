@@ -26,8 +26,7 @@ export function CheckoutView({ params }: { params: Promise<{ id: string }> }) {
   if (product === undefined || !profile) return <PageLoader />;
   return (
     <>
-      <BackLink href={`/shop/products/${id}`} label="Back to the product" />
-      <PageTitle title="Checkout" />
+      <PageTitle title="Checkout" tone="rani" back={{ href: `/shop/products/${id}`, label: "Back to the product" }} />
       {product && product.status === "active" ? (
         <Form product={product} profile={profile} />
       ) : (
@@ -102,15 +101,15 @@ function Form({ product, profile }: { product: Product; profile: UserProfile }) 
   });
 
   return (
-    <form noValidate onSubmit={place} className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
-      <div className="surface flex flex-col gap-6 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
+    <form noValidate onSubmit={place} className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="surface flex flex-col gap-6 rounded-(--radius-panel) p-5 sm:p-7">
         {product.fulfilment.length > 1 && (
           <fieldset className="grid grid-cols-2 gap-3">
             <legend className="mb-2 text-sm font-medium text-ink">How do you want to get it?</legend>
             {(["ship", "pickup"] as const).map((option) => (
               <label
                 key={option}
-                className={clsx("flex cursor-pointer flex-col rounded-xl px-4 py-3 ring-inset", fulfilment === option ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac")}
+                className="choice"
               >
                 <input type="radio" name="fulfilment" checked={fulfilment === option} onChange={() => setFulfilment(option)} className="sr-only" />
                 <span className="font-semibold text-ink-violet">{option === "ship" ? "Delivery" : "Pick up"}</span>
@@ -135,7 +134,7 @@ function Form({ product, profile }: { product: Product; profile: UserProfile }) 
         )}
       </div>
 
-      <section aria-label="Your order" className="surface flex flex-col gap-5 rounded-[18px] p-5 ring-1 ring-white sm:p-7 lg:sticky lg:top-28">
+      <section aria-label="Your order" className="surface flex flex-col gap-5 rounded-(--radius-panel) p-5 sm:p-7 lg:sticky lg:top-20">
         <div className="flex items-center gap-4">
           <ListingPhoto src={product.photos[0] ?? null} alt="" width={64} ratio={1} className="size-16 rounded-lg" />
           <div className="min-w-0">

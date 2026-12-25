@@ -41,8 +41,8 @@ export function CommunityView() {
   const shown = posts?.filter((post) => !blocked.has(post.authorId));
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <PageTitle title="Community">
-        <Link href="/community/share" className={buttonStyles("primary", "sm")}>
+      <PageTitle title="Community" tone="sky" narrow note="Ask for things, show what you have, and tell people how it went.">
+        <Link href="/community/share" className={buttonStyles("inverse", "sm")}>
           <Icon name="pencil" className="size-[18px]" />
           Write a post
         </Link>
@@ -62,7 +62,7 @@ export function CommunityView() {
           }
         />
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           {shown.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}

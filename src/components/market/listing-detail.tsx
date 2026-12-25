@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, ViewTransition } from "react";
 import { Icon } from "@/components/icons/icon";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { formatLocation } from "@/lib/data/locations";
 import { recordView } from "@/lib/firebase/activity";
 import { effectiveStatus, OPEN_STATUSES, openOffersFor, removeListingAndCloseOffers } from "@/lib/firebase/deals";
 import { setListingStatus } from "@/lib/firebase/listings";
-import { conditionLabel, countOf, dealStatusLabel, isLive, LISTING_STATUS_LABEL, needsNewType, timeAgo, TYPE_LABEL } from "@/lib/market/format";
+import { conditionLabel, countOf, dealStatusLabel, isLive, LISTING_STATUS_LABEL, midSentence, needsNewType, timeAgo, TYPE_LABEL } from "@/lib/market/format";
 import { useBlocked, useDeals } from "@/stores/market-store";
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
@@ -51,10 +51,10 @@ export function ListingDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
-      <BackLink href={mine ? "/profile" : "/feed"} label={mine ? "My listings" : "Back to home"} />
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <BackLink href={mine ? "/profile" : "/feed"} label={mine ? "My listings" : "Browse"} />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
         <Gallery listing={listing} />
-        <div className="surface flex flex-col gap-7 self-start rounded-[20px] p-5 ring-1 ring-white sm:p-8">
+        <div className="surface flex flex-col gap-7 self-start rounded-(--radius-panel) p-5 sm:p-8">
           <Summary listing={listing} views={mine ? null : views} />
           {mine ? <OwnerPanel listing={listing} /> : <VisitorPanel listing={listing} />}
           {listing.description && (
@@ -95,14 +95,32 @@ function useCountedView(listing: Listing | null | undefined, uid: string | undef
  */
 function DetailSkeleton() {
   return (
-    <div aria-busy aria-label="Loading listing" className="grid grid-cols-1 gap-10 pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
-      <div className="skeleton aspect-square rounded-[20px]" />
+    <div aria-busy aria-label="Loading listing" className="grid grid-cols-1 gap-6 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
+      <div className="relative pt-9">
+        <Rope />
+        <div className="skeleton aspect-square rounded-b-(--radius-panel) [clip-path:polygon(0_44px,44px_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]" />
+      </div>
       <div className="flex flex-col gap-4">
         <div className="skeleton h-12 w-3/4 rounded-xl" />
-        <div className="skeleton h-28 rounded-[16px]" />
-        <div className="skeleton h-40 rounded-[16px]" />
+        <div className="skeleton h-28 rounded-2xl" />
+        <div className="skeleton h-40 rounded-2xl" />
       </div>
     </div>
+  );
+}
+
+/** The rope and cord an item's big tag hangs from. */
+export function Rope() {
+  return (
+    <>
+      <svg aria-hidden viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute -inset-x-4 top-0 h-6 w-[calc(100%+2rem)] text-lilac">
+        <path d="M0 2Q200 26 400 2" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <svg aria-hidden viewBox="0 0 14 38" className="absolute top-2.5 left-1/2 z-[2] -ml-3 h-12 w-6">
+        <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-ink-violet)" strokeWidth="1.5" />
+      </svg>
+      <span aria-hidden className="absolute top-11 left-1/2 z-[1] -ml-3 size-6 rounded-full border-[5px] border-white bg-ink-violet" />
+    </>
   );
 }
 
@@ -114,9 +132,11 @@ function Gallery({ listing }: { listing: Listing }) {
   const go = (step: number) => setIndex((value) => (value + step + count) % count);
 
   return (
-    <div className="flex flex-col gap-3 lg:sticky lg:top-28 lg:self-start">
+    <div className="relative flex flex-col gap-3 pt-9 lg:sticky lg:top-20 lg:self-start">
+      <Rope />
+      <ViewTransition name={`item-${listing.id}`} share="morph" default="none">
       <div
-        className="group relative aspect-square overflow-hidden rounded-[20px] bg-mist shadow-card ring-1 ring-white"
+        className="group relative aspect-square overflow-hidden rounded-b-(--radius-panel) bg-mist [clip-path:polygon(0_44px,44px_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]"
         onTouchStart={(event) => setTouchX(event.touches[0]?.clientX ?? null)}
         onTouchEnd={(event) => {
           const end = event.changedTouches[0]?.clientX;
@@ -156,7 +176,7 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="chip absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronLeft" />
             </button>
@@ -164,16 +184,17 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="chip absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet shadow-press transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronRight" />
             </button>
-            <span className="chip absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold text-ink-violet tabular-nums">
+            <span className="chip absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md px-2.5 py-1 text-[13px] font-bold text-ink-violet tabular-nums">
               {index + 1} / {count}
             </span>
           </>
         )}
       </div>
+      </ViewTransition>
       {count > 1 && (
         <ul className="flex gap-2 overflow-x-auto p-1 scrollbar-none">
           {listing.photos.map((url, photoIndex) => (
@@ -206,21 +227,17 @@ function Summary({ listing, views }: { listing: Listing; views: number | null })
           {LISTING_STATUS_LABEL[listing.status]}
         </StatusPill>
       )}
-      <h1 className="font-display text-[2.2rem] leading-[1.08] text-ink-violet text-balance sm:text-[2.6rem]">{listing.title}</h1>
+      <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-ink-violet">{listing.title}</h1>
 
       {listing.type && (
-        <div className="flex items-start gap-3 rounded-[14px] bg-mist/50 p-5 ring-1 ring-line/70">
-          <Icon name={listing.type === "give" ? "gift" : "swap"} className="mt-0.5 text-violet" />
-          <div>
-            <p className="font-semibold text-ink">{TYPE_LABEL[listing.type]}</p>
-            <p className="text-[15px] text-muted">
-              {listing.type === "give"
-                ? "Free to the person the owner picks."
-                : listing.wantInReturn
-                  ? `Would like: ${listing.wantInReturn}`
-                  : "Open to offers."}
-            </p>
-          </div>
+        <div className={clsx("rounded-2xl p-5", `band-${listing.type}`)}>
+          <p className="flex items-center gap-2 text-[15px] font-semibold opacity-90">
+            <Icon name={listing.type === "give" ? "gift" : "swap"} strokeWidth={2.2} />
+            {TYPE_LABEL[listing.type]}
+          </p>
+          <p className="mt-1.5 font-display text-[1.35rem] leading-[1.15] break-words sm:text-[1.6rem]">
+            {listing.type === "give" ? "Free to the person the owner picks" : listing.wantInReturn ? `Would like ${midSentence(listing.wantInReturn)}` : "Open to offers"}
+          </p>
         </div>
       )}
 
@@ -391,7 +408,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
       {listing.status !== "draft" && (
         <Link
           href={`/listings/${listing.id}/stats`}
-          className="flex items-center gap-3 rounded-xl bg-white p-4 text-[15px] font-semibold text-ink ring-1 ring-line hover:ring-lilac"
+          className="row-card text-[15px] font-semibold text-ink"
         >
           <Icon name="chart" className="text-violet" />
           {listing.views > 0 ? `${countOf(listing.views, "view")} so far` : "Views and saves"}
@@ -422,7 +439,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           ) : (
             <Link
               href={`/listings/${listing.id}/responses`}
-              className="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-line hover:ring-lilac"
+              className="row-card"
             >
               <span className="flex shrink-0 -space-x-3">
                 {(waiting.length ? waiting : responses).slice(0, 3).map((deal) => (
@@ -480,7 +497,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           <Button variant="secondary" onClick={() => setConfirmRemove(false)}>
             Keep it
           </Button>
-          <Button loading={busy === "removed"} onClick={() => change("removed")} className="!bg-danger hover:!bg-danger/90">
+          <Button loading={busy === "removed"} onClick={() => change("removed")} variant="danger">
             Delete listing
           </Button>
         </div>

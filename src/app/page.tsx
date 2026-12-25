@@ -1,16 +1,17 @@
 import Link from "next/link";
-import { ARROW_BOTTOM, ARROW_TOP } from "@/components/brand/logo-mark";
+import { Valance } from "@/components/brand/stall";
 import { CategoryLinks } from "@/components/content/category-links";
 import { Questions } from "@/components/content/content-page";
 import { JsonLd } from "@/components/content/json-ld";
 import { HowItWorks } from "@/components/landing/how-it-works";
+import { MarketStalls } from "@/components/landing/market-stalls";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
-import { ScrollRise } from "@/components/motion/scroll-rise";
 import { ClosingActions } from "@/components/landing/session-actions";
 import { HomeHero } from "@/components/landing/swap-scene";
 import { PublicMarket } from "@/components/landing/public-market";
 import { GUIDES } from "@/lib/content/guides";
+import { newestListings } from "@/lib/server/public-listings";
 import { SITE_DESCRIPTION, pageMeta } from "@/lib/seo/site";
 import { siteData } from "@/lib/seo/structured-data";
 
@@ -60,66 +61,43 @@ const QUESTIONS = [
 ];
 
 /** Public home page: everything live on Zwyp, open to browse before signing in. */
-export default function HomePage() {
+export default async function HomePage() {
+  const newest = await newestListings();
   return (
     <>
       <JsonLd data={siteData()} />
       <SiteHeader />
 
       <main>
-        <HomeHero />
+        <HomeHero items={newest} />
 
-        <section aria-label="Live listings" className="shell pb-10 lg:pb-14">
-          <PublicMarket />
+        <section id="items" aria-label="Live listings" className="shell scroll-mt-20 pt-3 pb-12 lg:pb-20">
+          <PublicMarket initial={newest} />
         </section>
 
         <HowItWorks />
+        <MarketStalls />
 
-        <div className="shell pb-14">
+        <div className="shell pb-14 *:first:mt-0">
           <CategoryLinks title="What would you like to swap?" />
           <Questions items={QUESTIONS} title="Before you start" />
         </div>
 
-        <section className="shell pb-6">
-          <ScrollRise className="relative isolate overflow-hidden rounded-[20px] bg-ink-violet px-6 py-12 text-white shadow-lift sm:px-12 lg:py-16">
-            <div
-              aria-hidden
-              className="bg-dots-night absolute inset-0 -z-10"
-            />
-            <div aria-hidden className="absolute -top-32 -left-24 -z-10 size-[28rem] rounded-full bg-spark/50 blur-3xl" />
-            <LogoArrows />
-            <div className="relative max-w-2xl">
-              <h2 className="font-display text-[clamp(2.2rem,5vw,3.8rem)] leading-[1.05] text-balance">
-                That thing in your cupboard is on someone&apos;s wish list.
-              </h2>
-              <p className="mt-5 text-lg leading-relaxed text-lilac">
-                Join in a minute and list the first thing you&apos;re done with.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ClosingActions />
-              </div>
+        <section className="tone-violet bg-(--stall) text-white">
+          <Valance className="[--stall-2:var(--color-marigold)] [--stall:#fff]" />
+          <div className="shell pt-10 pb-14 lg:pt-14 lg:pb-20">
+            <h2 className="max-w-[17ch] font-display text-[clamp(2.2rem,6.4vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">
+              That thing in your cupboard is on someone&apos;s wish list.
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-white/90">Join in a minute and list the first thing you&apos;re done with.</p>
+            <div className="mt-7 flex flex-wrap gap-4">
+              <ClosingActions />
             </div>
-          </ScrollRise>
+          </div>
         </section>
       </main>
 
       <SiteFooter />
     </>
-  );
-}
-
-/** Oversized logo arrows bleeding off the closing panel. */
-function LogoArrows() {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      aria-hidden
-      className="pointer-events-none absolute -right-28 -bottom-32 -z-10 size-[440px] text-violet/70 sm:-right-20 lg:size-[640px]"
-    >
-      <g fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-        <path d={ARROW_TOP} />
-        <path d={ARROW_BOTTOM} />
-      </g>
-    </svg>
   );
 }

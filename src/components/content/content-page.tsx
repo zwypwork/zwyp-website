@@ -1,5 +1,7 @@
+import { clsx } from "clsx";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { toneClass, Valance, type Tone } from "@/components/brand/stall";
 import { JsonLd } from "@/components/content/json-ld";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
@@ -13,35 +15,48 @@ type ContentPageProps = {
   intro: ReactNode;
   /** Buttons or a date under the introduction. */
   aside?: ReactNode;
+  tone?: Tone;
+  /** An object beside the heading on wide screens. */
+  art?: ReactNode;
   children: ReactNode;
 };
 
 /** Frame for public reading pages: header, trail, heading, then content. */
-export function ContentPage({ crumbs, heading, intro, aside, children }: ContentPageProps) {
+export function ContentPage({ crumbs, heading, intro, aside, tone = "violet", art, children }: ContentPageProps) {
   return (
     <>
       <JsonLd data={breadcrumbData(crumbs)} />
       <SiteHeader />
-      <main className="shell pt-8 pb-12 lg:pt-12">
-        <nav aria-label="Breadcrumb" className="text-sm text-muted">
-          <ol className="flex flex-wrap gap-x-2">
-            {crumbs.slice(0, -1).map((crumb) => (
-              <li key={crumb.path} className="flex gap-x-2">
-                <Link href={crumb.path} className="underline-offset-4 hover:text-violet hover:underline">
-                  {crumb.name}
-                </Link>
-                <span aria-hidden>/</span>
-              </li>
-            ))}
-            <li aria-current="page">{crumbs[crumbs.length - 1].name}</li>
-          </ol>
-        </nav>
-        <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.2rem,5.4vw,3.8rem)] leading-[1.05] tracking-[-0.015em] text-balance text-ink-violet">
-          {heading}
-        </h1>
-        <div className="mt-5 max-w-[62ch] text-[1.125rem] leading-[1.7] text-ink">{intro}</div>
-        {aside && <div className="mt-6">{aside}</div>}
+      <main>
+        <header className={clsx("stall", toneClass(tone))}>
+          <div className="stall-top">
+            <div className="shell grid items-center gap-8 pt-5 pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:pt-8 lg:pb-8">
+              <div>
+                <nav aria-label="Breadcrumb" className="text-[15px] opacity-90">
+                  <ol className="flex flex-wrap gap-x-2">
+                    {crumbs.slice(0, -1).map((crumb) => (
+                      <li key={crumb.path} className="flex gap-x-2">
+                        <Link href={crumb.path} className="underline-offset-4 hover:underline">
+                          {crumb.name}
+                        </Link>
+                        <span aria-hidden>/</span>
+                      </li>
+                    ))}
+                    <li aria-current="page">{crumbs[crumbs.length - 1].name}</li>
+                  </ol>
+                </nav>
+                <h1 className="mt-3 max-w-[18ch] font-display text-[clamp(2.2rem,5.4vw,4.2rem)] leading-[1] tracking-[-0.015em] text-balance">{heading}</h1>
+                <div className="mt-4 max-w-[62ch] text-[1.0625rem] leading-[1.65] sm:text-lg sm:leading-[1.65]">{intro}</div>
+                {aside && <div className="mt-6">{aside}</div>}
+              </div>
+              {art && <div className="wakes hidden px-14 lg:block">{art}</div>}
+            </div>
+          </div>
+          <Valance />
+        </header>
+        <div className="shell pt-2 pb-12">
         {children}
+        </div>
       </main>
       <SiteFooter />
     </>
@@ -52,7 +67,7 @@ export function ContentPage({ crumbs, heading, intro, aside, children }: Content
 export function Questions({ items, title = "Questions people ask" }: { items: { q: string; a: ReactNode }[]; title?: string }) {
   return (
     <section className="mt-14">
-      <h2 className="font-display text-[clamp(1.7rem,3.4vw,2.3rem)] leading-tight text-ink-violet">{title}</h2>
+      <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.2rem)] leading-tight text-ink-violet">{title}</h2>
       <dl className="mt-5 grid gap-x-12 gap-y-7 md:grid-cols-2">
         {items.map((item) => (
           <div key={item.q}>

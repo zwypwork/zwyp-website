@@ -22,15 +22,15 @@ const COLUMNS = [
 /** Footer for public pages: the brand line and a way to every other public page. */
 export function SiteFooter() {
   return (
-    <footer className="shell pt-10 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-muted">
-      <div className="grid gap-8 border-t border-line pt-8 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1.6fr]">
+    <footer className="bg-ink-violet pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[15px] text-white/85 lg:pb-8"><div className="shell pt-10">
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1.6fr]">
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <p className="font-semibold text-ink">{column.title}</p>
+            <p className="font-display text-lg text-white">{column.title}</p>
             <ul className={column.wide ? "mt-2 grid grid-cols-2 gap-x-5" : "mt-2"}>
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} prefetch={false} className="inline-block py-1.5 underline-offset-4 hover:text-violet hover:underline">
+                  <Link href={link.href} prefetch={false} className="inline-block py-1.5 underline-offset-4 hover:text-white hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -39,10 +39,11 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="mt-8 flex items-center gap-2">
+      <p className="mt-9 flex items-center gap-2.5 font-semibold text-white">
         <LogoMark className="size-6" />
         <span>Zwyp: have, want, swap.</span>
       </p>
+      </div>
     </footer>
   );
 }

@@ -24,8 +24,7 @@ export function NewProductView() {
   if (brand === undefined || !uid) return <PageLoader />;
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/shop/sell" label="My shop" />
-      <PageTitle title="Add a product" />
+      <PageTitle title="Add a product" tone="rani" narrow back={{ href: "/shop/sell", label: "My shop" }} />
       {brand?.status === "approved" ? (
         <ProductForm uid={uid} />
       ) : (
@@ -42,8 +41,7 @@ export function EditProductView({ params }: { params: Promise<{ id: string }> })
   if (product === undefined || !uid) return <PageLoader />;
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/shop/sell" label="My shop" />
-      <PageTitle title="Edit product" />
+      <PageTitle title="Edit product" tone="rani" narrow back={{ href: "/shop/sell", label: "My shop" }} />
       {product && product.brandId === uid ? (
         <ProductForm uid={uid} product={product} />
       ) : (
@@ -121,7 +119,7 @@ function ProductForm({ uid, product }: { uid: string; product?: Product }) {
     setFulfilment((current) => (current.includes(option) ? current.filter((item) => item !== option) : [...current, option].sort().reverse() as Fulfilment[]));
 
   return (
-    <form noValidate onSubmit={save} className="surface flex flex-col gap-6 rounded-[18px] p-5 ring-1 ring-white sm:p-7">
+    <form noValidate onSubmit={save} className="surface flex flex-col gap-6 rounded-(--radius-panel) p-5 sm:p-7">
       <PhotoPicker label="Photos" hint="Up to 6. The first one shows in the Shop." max={6} photos={photos} onChange={setPhotos} error={errors.photos} />
       <TextField label="Product name" maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} error={errors.title} />
       <TextArea

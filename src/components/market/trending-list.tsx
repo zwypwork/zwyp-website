@@ -33,15 +33,15 @@ export function TrendingList() {
   return (
     <section aria-labelledby="trending-heading" className="flex max-w-3xl flex-col gap-5">
       <div>
-        <h2 id="trending-heading" className="font-display text-[1.6rem] text-ink-violet">
+        <h2 id="trending-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
           Popular in {trending.city}
         </h2>
         <p className="text-[15px] text-muted">Based on views, saves and responses in the last two days.</p>
       </div>
-      <ol className="surface flex flex-col divide-y divide-line rounded-[18px] px-3 ring-1 ring-white sm:px-5">
+      <ol className="flex flex-col gap-3">
         {items.map((item) => (
           <li key={item.id}>
-            <Link href={`/listings/${item.id}`} className="group flex items-center gap-3 py-3 sm:gap-5">
+            <Link href={`/listings/${item.id}`} className="row-card group sm:!gap-5">
               <span className="w-7 shrink-0 text-center font-display text-2xl text-violet tabular-nums">{item.rank}</span>
               <ListingPhoto src={item.photo} alt="" width={72} ratio={1} className="size-16 shrink-0 rounded-xl sm:size-[72px]" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

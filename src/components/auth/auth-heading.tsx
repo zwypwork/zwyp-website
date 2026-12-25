@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 export function AuthHeading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="flex flex-col gap-2">
-      <h1 className="font-display text-[2.15rem] leading-[1.1] text-ink-violet sm:text-[2.5rem]">{title}</h1>
-      {children && <p className="text-pretty text-[15px] leading-relaxed text-muted">{children}</p>}
+      <h1 className="font-display text-[clamp(2rem,4.6vw,2.9rem)] leading-[1.04] text-ink-violet">{title}</h1>
+      {children && <p className="text-pretty text-base leading-relaxed text-muted">{children}</p>}
     </header>
   );
 }

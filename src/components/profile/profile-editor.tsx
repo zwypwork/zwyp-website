@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/icons/icon";
+import { PageTitle } from "@/components/market/page-bits";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { TextField } from "@/components/ui/text-field";
@@ -71,18 +71,8 @@ function EditorForm({ profile }: { profile: UserProfile }) {
   }
 
   return (
-    <div className="surface rounded-[18px] p-5 ring-1 ring-white sm:p-7 mx-auto flex w-full max-w-[680px] flex-col gap-12 sm:p-10">
-      <div className="flex flex-col gap-4">
-        <Link
-          href="/profile"
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-violet"
-        >
-          <Icon name="arrowLeft" className="size-4" />
-          Back to profile
-        </Link>
-        <h1 className="font-display text-[2.4rem] leading-[1.08] text-ink-violet">Edit profile</h1>
-      </div>
-
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-10">
+      <PageTitle title="Edit profile" tone="violet" narrow back={{ href: "/profile", label: "My profile" }} className="!mb-0" />
       <Section title="About you">
         <AvatarPicker name={trimmedName} currentUrl={profile.photoUrl} file={file} onFileChange={setFile} />
         <TextField
@@ -148,7 +138,7 @@ function EditorForm({ profile }: { profile: UserProfile }) {
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-label={title} className="flex scroll-mt-24 flex-col gap-6">
-      <h2 className="font-display text-[1.6rem] text-ink-violet">{title}</h2>
+      <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">{title}</h2>
       {children}
     </section>
   );

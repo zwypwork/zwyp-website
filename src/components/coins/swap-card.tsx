@@ -16,14 +16,14 @@ export function CardLink({ card }: { card: ScratchCard }) {
   return (
     <Link
       href={`/coins/cards/${card.id}`}
-      className="flex items-center gap-4 rounded-(--radius-panel) bg-marigold/15 p-4 ring-1 ring-marigold/40 transition-colors hover:bg-marigold/25 sm:p-5"
+      className="row-card !bg-marigold [--edge:var(--color-ink-violet)]"
     >
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-marigold text-ink-violet">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-white text-ink-violet">
         <Icon name="gift" className="size-6" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold text-ink">You have a scratch card</span>
-        <span className="text-sm text-[#7a4f00]">For your swap with {card.withName}</span>
+        <span className="text-sm text-ink-violet">For your swap with {card.withName}</span>
       </span>
       <span className="text-sm font-semibold text-ink-violet">Scratch now</span>
     </Link>

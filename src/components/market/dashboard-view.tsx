@@ -3,7 +3,12 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
-import { Icon, type IconName } from "@/components/icons/icon";
+import { Coin, Gift, Parcel } from "@/components/brand/objects";
+import { toneClass, Valance, type Tone } from "@/components/brand/stall";
+import { PlateLoader } from "@/components/brand/swap-loader";
+import { cardReady, useScratchCards } from "@/components/coins/swap-card";
+import { Crowd } from "@/components/landing/market-stalls";
+import { Stubs } from "@/components/ui/stubs";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { effectiveStatus, OPEN_STATUSES } from "@/lib/firebase/deals";
 import { needsMe } from "@/lib/market/deal-actions";
@@ -15,6 +20,8 @@ import { useNow } from "./hooks";
 import { NewTypeNotice } from "./new-type-notice";
 import { PushPrompt } from "./push-prompt";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
+import { EmptyRope } from "./page-bits";
+import type { ScratchCard } from "@/types/coins";
 import { SetupPrompt } from "@/components/session/setup-prompt";
 import { SwapLoop } from "@/components/landing/swap-scene";
 
@@ -26,6 +33,7 @@ export function DashboardView() {
   const wallet = useWallet();
   const nearby = useNearby();
   const now = useNow();
+  const cards = useScratchCards();
 
   if (!profile || !deals || !myListings) return <DashboardSkeleton />;
 
@@ -36,65 +44,59 @@ export function DashboardView() {
   const drafts = myListings.filter((item) => item.status === "draft" || item.status === "paused").length;
   const firstName = profile.displayName.split(" ")[0];
   const place = profile.location?.areaName ?? profile.location?.cityName;
-  // New members (profile under a day old, or no profile date yet) get a first welcome, not "back".
-  const isNew = !profile.createdAt || now - profile.createdAt.getTime() < 24 * 60 * 60 * 1000;
 
   return (
-    <div className="flex flex-col gap-8 sm:gap-10">
-      <SetupPrompt className="-mb-4 sm:-mb-6" />
-      <NewTypeNotice listings={myListings} />
-      <PushPrompt place="home" />
-      <div className="flex flex-col gap-3">
-        <section className="relative isolate grid items-center gap-2 overflow-hidden rounded-[20px] bg-ink-violet p-5 text-white shadow-lift sm:px-7 sm:py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-6">
-          <div
-            aria-hidden
-            className="bg-dots-night absolute inset-0 -z-10"
-          />
-          <div
-            aria-hidden
-            className="absolute -top-24 -right-16 -z-10 size-80 rounded-full bg-spark/60 blur-3xl"
-          />
-          <div>
-          <p className="text-sm font-semibold text-lilac">{place ? `Swapping around ${place}` : isNew ? "Welcome to Zwyp" : "Welcome back"}</p>
-          <h1 className="mt-1 font-display text-[2.1rem] leading-[1.05] text-balance sm:text-[2.6rem]">Hi {firstName}</h1>
-          <p className="mt-2 max-w-[48ch] text-[15px] leading-relaxed text-white/75">
-            {waiting.length > 0
-              ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, responses close after 48 hours.`
-              : live.length > 0
-                ? "Nothing is waiting on you right now. Your listings are live for people nearby."
-                : "List something you no longer use, to swap or give away."}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            {waiting.length > 0 ? (
-              <Link href="/deals" className={buttonStyles("inverse", "sm")}>
-                <Icon name="swap" className="size-[18px]" />
-                Open your deals
-              </Link>
-            ) : (
-              <Link href="/listings/new" className={buttonStyles("inverse", "sm")}>
-                <Icon name="plus" className="size-[18px]" />
-                List an item
-              </Link>
-            )}
-            <Link
-              href="/feed"
-              className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-white ring-1 ring-white/30 ring-inset transition-colors hover:bg-white/10"
-            >
-              <Icon name="search" className="size-[18px]" />
-              Browse items near you
-            </Link>
+    <div className="flex flex-col gap-9 sm:gap-12">
+      <div>
+        <header className="stall bleed tone-ink -mt-(--main-top)">
+          <div className="stall-top overflow-hidden">
+            <div className="shell grid items-end gap-x-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="self-center pt-6 md:py-8">
+                <h1 className="font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[1.02] tracking-[-0.01em] text-balance break-words">Hi {firstName}</h1>
+                <p className="mt-2 max-w-[44ch] text-[1.0625rem] leading-relaxed text-white/90">
+                  {waiting.length > 0
+                    ? `${waiting.length === 1 ? "One deal is" : `${waiting.length} deals are`} waiting on you. Reply soon, responses close after 48 hours.`
+                    : live.length > 0
+                      ? `Nothing is waiting on you. Your ${live.length === 1 ? "listing is" : "listings are"} up for people ${place ? `around ${place}` : "nearby"}.`
+                      : "List something you no longer use, to swap or give away."}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-4">
+                  {waiting.length > 0 ? (
+                    <Link href="/deals" className={buttonStyles("inverse")}>
+                      Open your deals
+                    </Link>
+                  ) : (
+                    <Link href="/listings/new" className={buttonStyles("inverse")}>
+                      List an item
+                    </Link>
+                  )}
+                  <Link href="/feed" className={clsx(buttonStyles("ghost"), "!px-4 !text-white hover:!bg-white/15")}>
+                    Browse items
+                  </Link>
+                </div>
+              </div>
+              <SwapLoop tone="dark" className="mx-auto [--legs:var(--color-lilac)] mt-2 -mb-1 w-full max-w-md md:mt-0 md:max-w-none" />
+            </div>
           </div>
-          </div>
-          <SwapLoop tone="dark" className="-mb-3 hidden w-full sm:block md:-my-4" />
-        </section>
+          <Valance />
+        </header>
 
-        <ul aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <li className="flex"><Count href="/deals" icon="swap" label="Waiting on you" value={waiting.length} highlight={waiting.length > 0} /></li>
-          <li className="flex"><Count href="/deals" icon="chat" label="Open deals" value={open.length} /></li>
-          <li className="flex"><Count href="/profile" icon="tag" label="Live listings" value={live.length} /></li>
-          <li className="flex"><Count href="/coins" icon="coin" label="Zwyp Coins" value={wallet?.available ?? 0} /></li>
-        </ul>
+        <Stubs
+          label="At a glance"
+          className="mt-5 sm:mt-6"
+          items={[
+            { href: "/deals", label: "Your move", value: waiting.length, highlight: waiting.length > 0 },
+            { href: "/deals", label: "Open deals", value: open.length },
+            { href: "/profile", label: "Live items", value: live.length },
+            { href: "/coins", label: "Coins", value: wallet?.available ?? 0 },
+          ]}
+        />
       </div>
+
+      <SetupPrompt />
+      <Showcase coins={wallet?.available ?? 0} card={cards?.find((card) => cardReady(card, now))} />
+
+      <PushPrompt place="home" />
 
       {waiting.length > 0 && (
         <Section title="Your move" link={{ href: "/deals", label: "All deals" }}>
@@ -108,6 +110,7 @@ export function DashboardView() {
         </Section>
       )}
 
+      <NewTypeNotice listings={myListings} />
       <Section title="Your listings" link={{ href: "/profile", label: "Manage all" }}>
         {shelf.length === 0 ? (
           <Empty
@@ -148,16 +151,21 @@ const FIT_ROWS = {
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-8 sm:gap-10">
-      <div className="flex flex-col gap-3">
-        <div className="skeleton h-56 rounded-[20px]" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div aria-busy aria-label="Loading your dashboard" className="flex flex-col gap-9 sm:gap-12">
+      <div>
+        <div className="stall bleed tone-ink -mt-(--main-top)">
+          <div className="stall-top grid h-[25rem] place-items-center md:h-72">
+            <PlateLoader label="Loading your dashboard" />
+          </div>
+          <Valance />
+        </div>
+        <div className="mt-5 flex sm:mt-6">
           {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="skeleton h-20 rounded-[14px]" />
+            <div key={index} className="skeleton h-21 flex-1 rounded-[16px]" />
           ))}
         </div>
       </div>
-      <ListingGridSkeleton count={5} />
+      <ListingGridSkeleton count={4} />
     </div>
   );
 }
@@ -178,52 +186,71 @@ function useNearby() {
   }, [listings, profile, blocked]);
 }
 
-function Count({
-  href,
-  icon,
-  label,
-  value,
-  highlight = false,
-}: {
-  href: string;
-  icon: IconName;
-  label: string;
-  value: number;
-  highlight?: boolean;
-}) {
+/** What else there is to do here: coins, the Shop, giving away and Community. */
+function Showcase({ coins, card }: { coins: number; card?: ScratchCard }) {
   return (
-    <Link
-      href={href}
-      className="group surface relative flex w-full items-center justify-center gap-3 rounded-[14px] px-4 py-3.5 ring-1 ring-white/80 transition-[transform,box-shadow] duration-300 ease-(--ease-out-soft) hover:-translate-y-0.5 hover:shadow-lift sm:p-5"
-    >
-      <span
-          className={clsx(
-            "grid size-10 shrink-0 place-items-center rounded-lg transition-transform duration-300 group-hover:rotate-[-8deg]",
-            highlight ? "bg-marigold/25 text-ink-violet" : "bg-mist text-violet",
-          )}
-        >
-          <Icon name={icon} className="size-5" />
+    <section aria-labelledby="showcase-heading" className="flex flex-col gap-4 sm:gap-5">
+      <h2 id="showcase-heading" className={SECTION_TITLE}>
+        Around the market
+      </h2>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-12 lg:grid-rows-[15rem_15rem]">
+        <Booth
+          href={card ? `/coins/cards/${card.id}` : "/coins"}
+          tone="marigold"
+          title={card ? "You have a card to scratch" : coins > 0 ? `${coins} coins to spend` : "Swap and win coins"}
+          body={card ? `From your swap with ${card.withName}. There are coins inside.` : "Every finished swap gives you both a card to scratch. Use the coins in the Shop, or to show your item first."}
+          isNew
+          className="col-span-2 min-h-60 lg:col-span-5 lg:row-span-2"
+          art={<Coin size={170} className="absolute right-5 bottom-5 max-lg:origin-bottom-right max-lg:scale-[0.62] lg:right-10 lg:bottom-10" />}
+          roomy
+        />
+        <Booth
+          href="/shop"
+          tone="rani"
+          title="The Shop is open"
+          body="New things from small brands. Your coins take money off."
+          isNew
+          className="col-span-2 min-h-56 lg:col-span-7"
+          art={<Parcel size={118} className="absolute right-8 bottom-6 max-lg:origin-bottom-right max-lg:scale-[0.8] lg:right-16 lg:bottom-9" />}
+        />
+        <Booth
+          href="/listings/new"
+          tone="leaf"
+          title="Give it away"
+          body="Free to someone who needs it."
+          className="min-h-60 lg:col-span-4"
+          art={<Gift size={96} className="absolute right-6 bottom-5 max-lg:origin-bottom-right max-lg:scale-[0.8] lg:right-10 lg:bottom-7" />}
+        />
+        <Booth href="/community" tone="sky" title="Community" body="Ask for something." isNew className="min-h-60 lg:col-span-3" art={<Crowd className="absolute right-2 bottom-0 !w-36 lg:!w-44" />} />
+      </div>
+    </section>
+  );
+}
+
+function Booth({ href, tone, title, body, isNew, art, roomy, className }: { href: string; tone: Tone; title: string; body: string; isNew?: boolean; art: ReactNode; roomy?: boolean; className?: string }) {
+  return (
+    <Link href={href} className={clsx("wakes group relative isolate block overflow-hidden rounded-(--radius-panel) bg-(--stall) p-4 text-(--stall-ink) sm:p-6", toneClass(tone), className)}>
+      <span className="flex flex-wrap-reverse items-center gap-x-3 gap-y-2">
+        <span className={clsx("font-display leading-[1.06] text-balance", roomy ? "max-w-[12ch] text-[1.7rem] lg:text-[2.5rem]" : "max-w-[13ch] text-[1.35rem] sm:text-[1.6rem]")}>{title}</span>
+        {isNew && <span className="shrink-0 rounded-md bg-white px-2 py-0.5 text-[13px] font-bold text-ink-violet">New</span>}
       </span>
-      <span className="flex min-w-0 flex-col items-center gap-1 text-center">
-        <span className="font-display text-[1.75rem] leading-none tabular-nums text-ink-violet">{value}</span>
-        <span className="truncate text-[13px] text-muted">{label}</span>
+      <span className={clsx("mt-2 block text-[15px] leading-snug", roomy ? "max-w-[34ch] sm:text-base" : "max-w-[30ch]")}>{body}</span>
+      <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 block">
+        {art}
       </span>
-      <Icon name="arrowRight" className="absolute right-3 top-3 size-4 text-muted opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
     </Link>
   );
 }
 
+const SECTION_TITLE = "font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.9rem]";
+
 function Section({ title, link, children }: { title: string; link: { href: string; label: string }; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3 sm:gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-display text-[1.5rem] text-ink-violet sm:text-[1.75rem]">{title}</h2>
-        <Link
-          href={link.href}
-          className="group inline-flex items-center gap-1 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-semibold text-violet ring-1 ring-line transition-colors hover:bg-white"
-        >
+        <h2 className={SECTION_TITLE}>{title}</h2>
+        <Link href={link.href} className="inline-flex min-h-10 shrink-0 items-center text-[15px] font-semibold text-violet underline-offset-4 hover:underline">
           {link.label}
-          <Icon name="arrowRight" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
       {children}
@@ -233,8 +260,9 @@ function Section({ title, link, children }: { title: string; link: { href: strin
 
 function Empty({ body, action }: { body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[16px] border border-dashed border-lilac bg-white/70 p-5 backdrop-blur-sm sm:p-6">
-      <p className="max-w-[52ch] text-[15px] leading-relaxed text-muted">{body}</p>
+    <div className="relative flex flex-col items-start gap-4 rounded-(--radius-panel) bg-white px-5 pt-12 pb-6 sm:px-7">
+      <EmptyRope />
+      <p className="max-w-[52ch] text-base leading-relaxed text-ink/85">{body}</p>
       {action}
     </div>
   );

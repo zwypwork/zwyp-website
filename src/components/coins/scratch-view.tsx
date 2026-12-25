@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { Coin } from "@/components/brand/objects";
 import { Icon } from "@/components/icons/icon";
 import { useLive, useNow } from "@/components/market/hooks";
 import { BackLink, EmptyState, PageLoader } from "@/components/market/page-bits";
@@ -68,18 +69,19 @@ function Card({ card }: { card: ScratchCard }) {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
-        <h1 className="font-display text-[2.2rem] leading-tight text-balance text-ink-violet">
+        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.05] text-balance text-ink-violet">
           {done ? `You won ${prize.amount + prize.bonus} coins` : "Scratch to see what you won"}
         </h1>
         <p className="mt-1 text-[15px] text-muted">For your swap with {card.withName}</p>
       </div>
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-white shadow-lift ring-1 ring-line">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-(--radius-panel) bg-marigold">
         <div className="absolute inset-0 grid place-content-center gap-1" aria-live="polite">
           {prize ? (
             <>
-              <span className="font-display text-[4.5rem] leading-none text-violet tabular-nums">+{prize.amount}</span>
-              {prize.bonus > 0 && <span className="font-semibold text-[#8a5a00]">and {prize.bonus} for your first swap</span>}
+              <Coin size={84} className="mx-auto mb-2" />
+              <span className="font-display text-[5rem] leading-none text-ink-violet tabular-nums">+{prize.amount}</span>
+              {prize.bonus > 0 && <span className="font-semibold text-ink-violet">and {prize.bonus} for your first swap</span>}
             </>
           ) : (
             asking && <span className="text-muted">Opening…</span>

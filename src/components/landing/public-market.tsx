@@ -19,7 +19,7 @@ import type { Listing } from "@/types/market";
  * freely; opening an item asks them to sign in, then takes them straight to
  * it. Members go to the item directly.
  */
-export function PublicMarket() {
+export function PublicMarket({ initial }: { /** The newest items, already in the page. */ initial?: Listing[] }) {
   const status = useSessionStatus();
   const member = status === "onboarding" || status === "ready";
   const [asking, setAsking] = useState<Listing | null>(null);
@@ -39,6 +39,7 @@ export function PublicMarket() {
     <>
       <FeedView
         guest={!member}
+        initial={initial}
         onOpen={member ? undefined : setAsking}
         heading={
           <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Up for grabs right now</h2>

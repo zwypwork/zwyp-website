@@ -34,7 +34,7 @@ export function MyListings({ listings }: { listings: Listing[] | null }) {
         label="Show listings"
         value={shelf}
         onChange={setShelf}
-        className="w-full overflow-x-auto scrollbar-none sm:w-auto"
+        className="w-full overflow-x-auto scrollbar-none sm:w-auto sm:self-start"
         options={SHELVES.map((item) => ({
           id: item.id,
           label: `${item.label} ${listings.filter(item.has).length}`,
@@ -58,7 +58,7 @@ export function MyListings({ listings }: { listings: Listing[] | null }) {
           }
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4">
           {shown.map((listing) => (
             <li key={listing.id}>
               <ListingCard listing={listing} showStatus />

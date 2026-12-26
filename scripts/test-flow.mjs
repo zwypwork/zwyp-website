@@ -147,7 +147,8 @@ function newDeal(requester, owner, kind, target, offered, price = null) {
     },
     offered,
     listingIds: offered ? [target.id, offered.id] : [target.id],
-    note: "I would use it every single week.",
+    // Only asking for something free needs a reason.
+    note: kind === "give" ? "I would use it every single week." : null,
     counter: null,
     price,
     doneBy: [],
@@ -506,6 +507,10 @@ await expectDenied("Offering an item for a give-away", () => say(meera, newDeal(
 await expectDenied("A swap response with no item", () => say(meera, newDeal(meera, kabir, "swap", snap(either, "Headphones"), null)));
 await expectDenied("A give request that names an item", () => say(meera, newDeal(meera, kabir, "give", snap(either, "Headphones"), snap(toy, "Toy"))));
 await expectDenied("No reason", () => say(meera, { ...newDeal(meera, kabir, "give", snap(gift, "Desk"), null), note: null }));
+await expectDenied("A request with no reason field", () => { const { note: _, ...bare } = newDeal(meera, kabir, "give", snap(gift, "Desk"), null); return say(meera, bare); });
+await expectDenied("A swap note that isn't text", () => say(meera, { ...newDeal(meera, kabir, "swap", snap(either, "Headphones"), snap(toy, "Toy")), note: 5 }));
+await expectDenied("A swap note over 300 characters", () => say(meera, { ...newDeal(meera, kabir, "swap", snap(either, "Headphones"), snap(toy, "Toy")), note: "a".repeat(301) }));
+await expectDenied("Asking free on a swap-or-free item with no reason", () => say(meera, { ...newDeal(meera, kabir, "give", snap(either, "Headphones"), null), note: null }));
 await expectDenied("A reason of only spaces", () => say(meera, { ...newDeal(meera, kabir, "give", snap(gift, "Desk"), null), note: " ".repeat(40) }));
 await expectDenied("Slipping a price into a request", () => say(meera, newDeal(meera, kabir, "give", snap(gift, "Desk"), null, 500)));
 await expectDenied("Kabir can't ask for his own desk", () => say(kabir, newDeal(kabir, kabir, "give", snap(gift, "Desk"), null)));
@@ -516,7 +521,8 @@ await expectOk("Meera and Aarav both ask for the desk", async () => {
 });
 await expectOk("The headphones get a free request and a swap offer", async () => {
   askE = await say(aarav, newDeal(aarav, kabir, "give", snap(either, "Headphones"), null));
-  offerE = await say(meera, newDeal(meera, kabir, "swap", snap(either, "Headphones"), snap(toy, "Toy")));
+  // The phone app still writes a reason on swaps, so one is accepted.
+  offerE = await say(meera, { ...newDeal(meera, kabir, "swap", snap(either, "Headphones"), snap(toy, "Toy")), note: "It would get used every week." });
 });
 await expectDenied("Aarav can't see Meera's response", () => getDoc(doc(aarav.db, "deals", askA)));
 await expectDenied("Kabir can't counter someone who offered nothing", () =>

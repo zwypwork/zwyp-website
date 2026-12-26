@@ -43,8 +43,8 @@ export default function HowItWorksPage() {
         </Section>
         <Section title="2. Read the replies">
           <p>
-            People tell you why it should go to them, and can offer one of their own items. You can ask someone for a
-            different item than the one they offered. Replies you don&apos;t answer close after 48 hours.
+            For a swap, people offer one of their own items, and you can ask for a different one of theirs instead. For a
+            give-away, they tell you why they&apos;d like it. Replies you don&apos;t answer close after 48 hours.
           </p>
         </Section>
         <Section title="3. Pick one person">

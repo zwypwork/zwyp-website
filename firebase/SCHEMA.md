@@ -125,7 +125,7 @@ When an offer is accepted, other open offers involving the same items can never 
 | `people` | map | uid → `{ displayName, photoUrl }`. |
 | `offered` | map \| null | Swaps: snapshot of the requester's item. |
 | `listingIds` | string[] | Every listing the deal reserves. |
-| `note` | string \| null | Why the owner should pick them, 10–300 characters. Required; `null` only on older offers. |
+| `note` | string \| null | Why the owner should pick them, 10–300 characters. Required when asking for a give-away; `null` on swaps. |
 | `counter` | map \| null | `{ listing, note }`: the owner asking for a different item of the requester's. Swaps only. |
 | `price` | int \| null | Old buy requests only. `null` otherwise. |
 | `doneBy` / `ratedBy` | string[] | uids that marked done / rated. Each member can only add themselves. |

@@ -40,11 +40,11 @@ export const useSessionStatus = () => useSessionStore(deriveStatus);
 export const useSessionUser = () => useSessionStore((state) => state.user);
 export const useProfile = () => useSessionStore((state) => state.profile ?? null);
 
-/** Landing route for each status. */
+/** Landing route for each status. Members open on the items. */
 export const STATUS_HOME: Record<Exclude<SessionStatus, "initializing">, string> = {
   signedOut: "/sign-in",
-  onboarding: "/dashboard",
-  ready: "/dashboard",
+  onboarding: "/feed",
+  ready: "/feed",
 };
 
 /** Signed in, whether or not the profile is finished. */

@@ -113,7 +113,7 @@ async function seed() {
       kind: offered ? "swap" : "give", status: "pending", listing: snapshot(items[target]),
       ownerId: owner, requesterId: from, participants: [from, owner], people: { [from]: people[from], [owner]: people[owner] },
       offered: offered ? snapshot(items[offered]) : null, listingIds: offered ? [target, offered] : [target],
-      note, counter: null, price: null, doneBy: [], ratedBy: [], cancelledBy: null, lastMessage: null,
+      note: offered ? null : note, counter: null, price: null, doneBy: [], ratedBy: [], cancelledBy: null, lastMessage: null,
       expiresAt: Timestamp.fromMillis(Date.now() + 40 * 3600e3), firstDoneAt: null, createdAt: ago(3), updatedAt: ago(3),
     });
   }

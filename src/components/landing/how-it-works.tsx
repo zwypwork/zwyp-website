@@ -4,7 +4,7 @@ import { Glyph, type GlyphName } from "./object-glyphs";
 
 const STEPS = [
   { title: "Hang up what you have", body: "Add a photo, then say if it's to swap, to give away, or either." },
-  { title: "Pick who gets it", body: "People nearby tell you why it should go to them, and what they'd give you for it. You choose one." },
+  { title: "Pick who gets it", body: "People nearby offer something in return. If you're giving it away, they say why they need it. You choose one." },
   { title: "Meet and trade", body: "Agree the details in chat, meet somewhere public, and both confirm. Then rate each other." },
 ];
 

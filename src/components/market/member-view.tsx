@@ -40,7 +40,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
   if (!member) {
     return (
       <>
-        <BackLink href="/dashboard" label="Back to home" />
+        <BackLink href="/feed" label="Back to items" />
         <EmptyState title="Member not found" body="This profile doesn't exist or has been closed." />
       </>
     );

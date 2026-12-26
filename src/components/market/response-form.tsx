@@ -15,21 +15,9 @@ import { useProfile, useSessionStatus } from "@/stores/session-store";
 import type { Listing, ListingType } from "@/types/market";
 import { ListingPhoto } from "./listing-photo";
 
-const QUESTION: Record<ListingType, string> = {
-  swap: "Why should I swap with you?",
-  give: "Why should I give it to you?",
-  either: "Why should I swap or give it to you?",
-};
-
-const EXAMPLE: Record<ListingType, string> = {
-  swap: "e.g. I'd use it every weekend, and mine is barely used.",
-  give: "e.g. I need these for my online classes.",
-  either: "e.g. I need these for my online classes.",
-};
-
 /**
- * Answers a listing: a reason, and an item in return. A swap needs an item, a
- * give-away takes none, and "either" leaves it to the person responding.
+ * Answers a listing. A swap is an item in return and nothing to write; asking
+ * for a give-away is a reason. "Either" lets the person responding choose.
  */
 export function ResponseForm({ listing, type }: { listing: Listing; type: ListingType }) {
   const router = useRouter();
@@ -69,7 +57,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
   async function send(event: React.FormEvent) {
     event.preventDefault();
     const found: typeof errors = {};
-    if (reason.trim().length < REASON_MIN) found.reason = "Write a little more, so they can choose fairly.";
+    if (!withItem && reason.trim().length < REASON_MIN) found.reason = "Write a little more, so they can choose fairly.";
     if (withItem && !offered) found.item = options.length ? "Pick the item you'd give." : "List an item first, then offer it here.";
     setErrors(found);
     setFailure(null);
@@ -87,51 +75,33 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
 
   return (
     <form noValidate onSubmit={send} className="flex flex-col gap-5 rounded-2xl bg-mist/50 p-5 ring-1 ring-line/70">
-      <div className="flex flex-col gap-2">
-        <label htmlFor={reasonId} className="font-display text-[1.3rem] leading-tight text-ink-violet text-balance">
-          {QUESTION[type]}
-        </label>
-        <textarea
-          id={reasonId}
-          rows={3}
-          maxLength={REASON_MAX}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          placeholder={EXAMPLE[type]}
-          aria-invalid={Boolean(errors.reason)}
-          aria-describedby={errors.reason ? `${reasonId}-error` : undefined}
-          className={clsx(
-            "rounded-(--radius-field) bg-white px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-spark",
-            errors.reason ? "ring-danger/60" : "ring-line hover:ring-lilac",
-          )}
-        />
-        {errors.reason && (
-          <p id={`${reasonId}-error`} className="text-[13px] text-danger">
-            {errors.reason}
-          </p>
-        )}
-      </div>
-
       {type === "either" && (
-        <label className="flex cursor-pointer items-center gap-3 text-[15px] text-ink">
-          <input
-            type="checkbox"
-            checked={offering}
-            onChange={(event) => {
-              setOffering(event.target.checked);
-              setErrors((current) => ({ ...current, item: undefined }));
-            }}
-            className="size-5 accent-violet"
-          />
-          <span>
-            Offer an item to swap <span className="text-muted">(optional)</span>
-          </span>
-        </label>
+        <div role="radiogroup" aria-label="How would you like it?" className="grid grid-cols-2 gap-2.5">
+          {[
+            { swap: true, title: "Offer a swap", body: "Give an item of yours" },
+            { swap: false, title: "Ask for it free", body: "Say why you need it" },
+          ].map((way) => (
+            <label key={way.title} className="choice !bg-white has-[:checked]:!bg-violet">
+              <input
+                type="radio"
+                name="way"
+                checked={offering === way.swap}
+                onChange={() => {
+                  setOffering(way.swap);
+                  setErrors({});
+                }}
+                className="sr-only"
+              />
+              <span className="font-semibold text-ink">{way.title}</span>
+              <span className="text-[13px] leading-snug text-muted">{way.body}</span>
+            </label>
+          ))}
+        </div>
       )}
 
       {withItem && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium text-ink">What will you give in return?</legend>
+          <legend className="mb-3 font-display text-[1.3rem] leading-tight text-ink-violet text-balance">What will you give in return?</legend>
           {!myListings ? (
             <p className="text-sm text-muted">Loading your items…</p>
           ) : options.length === 0 ? (
@@ -178,10 +148,37 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
         </fieldset>
       )}
 
+      {!withItem && (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={reasonId} className="font-display text-[1.3rem] leading-tight text-ink-violet text-balance">
+            Why should I give it to you?
+          </label>
+          <textarea
+            id={reasonId}
+            rows={3}
+            maxLength={REASON_MAX}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder="e.g. I need these for my online classes."
+            aria-invalid={Boolean(errors.reason)}
+            aria-describedby={errors.reason ? `${reasonId}-error` : undefined}
+            className={clsx(
+              "rounded-(--radius-field) bg-white px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-spark",
+              errors.reason ? "ring-danger/60" : "ring-line hover:ring-lilac",
+            )}
+          />
+          {errors.reason && (
+            <p id={`${reasonId}-error`} className="text-[13px] text-danger">
+              {errors.reason}
+            </p>
+          )}
+        </div>
+      )}
+
       <FormAlert message={failure} />
       <div className="flex flex-col gap-3">
         <Button type="submit" loading={sending} loadingLabel="Sending" className="sm:w-fit sm:min-w-48">
-          Send response
+          {withItem ? "Send offer" : "Send request"}
         </Button>
         <p className="text-[13px] leading-snug text-muted">
           {listing.owner.displayName} reads every response and picks one person. Yours stays open for 48 hours, and the chat

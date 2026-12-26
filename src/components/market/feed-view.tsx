@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import Link from "next/link";
-import { useDeferredValue, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
 import { Stall } from "@/components/brand/stall";
 import { Icon } from "@/components/icons/icon";
@@ -14,6 +14,7 @@ import { useBlocked, useFeed, useFeedFailed, useMyListings } from "@/stores/mark
 import { useProfile } from "@/stores/session-store";
 import type { Listing } from "@/types/market";
 import { ListingGrid, ListingGridSkeleton } from "./listing-grid";
+import { SetupPrompt } from "@/components/session/setup-prompt";
 import { useNow, useTrending } from "./hooks";
 import { EmptyState } from "./page-bits";
 import { Segmented } from "./segmented";
@@ -141,16 +142,16 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
   const count = live && tab !== "trending" ? (results.length === 1 ? "1 item" : `${results.length} items`) : undefined;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={clsx("flex flex-col gap-6", !guest && "max-sm:gap-4")}>
       <div className={clsx(heading && "flex items-baseline justify-between gap-3")}>
         {heading ?? (
           <Stall
             tone="violet"
             title={city ? `Up for grabs around ${city}` : "Up for grabs on Zwyp"}
-            note={count ?? "Tell the owner why it should go to you, and offer something in return if you like."}
+            note={count ?? "Offer something of yours in return, or ask for what's being given away."}
             className="!mb-0"
           >
-            <Link href="/saved" className={buttonStyles("inverse", "sm")}>
+            <Link href="/saved" className={clsx(buttonStyles("inverse", "sm"), place && "max-sm:!hidden")}>
               <Icon name="bookmark" className="size-[18px]" />
               Saved
             </Link>
@@ -163,14 +164,21 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
         )}
       </div>
 
+      {!guest && <SetupPrompt slim />}
+
       {place && (
-        <Segmented
-          label="Show"
-          value={tab}
-          onChange={(value) => update({ tab: value })}
-          className="w-full sm:w-auto sm:self-start [&>button]:max-sm:px-2"
-          options={TABS}
-        />
+        <div className="flex items-center gap-2 sm:self-start">
+          <Segmented
+            label="Show"
+            value={tab}
+            onChange={(value) => update({ tab: value })}
+            className="min-w-0 flex-1 [&>button]:max-sm:px-1.5"
+            options={TABS}
+          />
+          <Link href="/saved" aria-label="Saved items" className="grid size-12 shrink-0 place-items-center rounded-[13px] bg-white text-ink-violet ring-1 ring-line ring-inset sm:hidden">
+            <Icon name="bookmark" className="size-5" />
+          </Link>
+        </div>
       )}
 
       {tab === "trending" ? (
@@ -178,6 +186,7 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
       ) : (
         <>
           <FilterBar
+            compact={!guest}
             hasRange={Boolean(place) && tab !== "near"}
             profileHasArea={Boolean(place?.areaId)}
             filters={{ kind, categoryId, range, search }}
@@ -258,6 +267,8 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
 }
 
 type FilterBarProps = {
+  /** On phones, keeps type and distance behind a button so the items start higher up. */
+  compact: boolean;
   /** Whether "how far" means anything here. */
   hasRange: boolean;
   profileHasArea: boolean;
@@ -267,9 +278,11 @@ type FilterBarProps = {
 };
 
 /** Search and filters; sticks under the header while you scroll the results. */
-function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterBarProps) {
+function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }: FilterBarProps) {
   const { kind, categoryId, range, search } = filters;
   const rail = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const narrowed = kind !== "all" || (hasRange && range !== "anywhere");
 
   const scrollRail = (direction: 1 | -1) =>
     rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
@@ -277,7 +290,8 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
   return (
     <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+4.75rem)] flex flex-col gap-2.5 rounded-(--radius-panel) bg-white p-2.5 ring-1 ring-line sm:p-3">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
-        <label className="relative flex h-12 items-center rounded-xl bg-paper transition-shadow focus-within:ring-2 focus-within:ring-spark lg:flex-1">
+        <div className="flex gap-2 lg:flex-1">
+        <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-xl bg-paper transition-shadow focus-within:ring-2 focus-within:ring-spark">
           <span className="sr-only">Search listings</span>
           <Icon name="search" className="pointer-events-none absolute left-3.5 size-[18px] text-muted" />
           <input
@@ -298,7 +312,20 @@ function FilterBar({ hasRange, profileHasArea, filters, update, clear }: FilterB
             </button>
           )}
         </label>
-        <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+        {compact && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={narrowed ? "Filters, some are on" : "Filters"}
+            onClick={() => setOpen(!open)}
+            className={clsx("relative grid size-12 shrink-0 place-items-center rounded-xl transition-colors sm:hidden", open ? "bg-ink-violet text-white" : "bg-paper text-ink-violet")}
+          >
+            <Icon name="sliders" className="size-5" />
+            {narrowed && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-marigold ring-2 ring-white" />}
+          </button>
+        )}
+        </div>
+        <div className={clsx("grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap", compact && !open && "max-sm:hidden")}>
           <Segmented
             className="col-span-2 sm:col-span-1"
             label="Listing type"

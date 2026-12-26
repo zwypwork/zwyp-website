@@ -103,7 +103,7 @@ function dealLink(id: string) {
 
 // ---------------------------------------------------------------- creating
 
-/** Shortest and longest reason someone can send. The rules check the same. */
+/** Shortest and longest reason someone can give when asking for an item free. The rules check the same. */
 export const REASON_MIN = 10;
 export const REASON_MAX = 300;
 
@@ -111,7 +111,7 @@ type NewResponse = {
   target: Listing;
   /** The member's own item, given in return. Without one they are asking for it free. */
   offered: Listing | null;
-  /** Why the owner should pick them. */
+  /** Why the owner should pick them. Only for asking free: a swap is judged by the item offered. */
   reason: string;
   me: UserProfile;
 };
@@ -122,7 +122,7 @@ export async function respondToListing({ target, offered, reason, me }: NewRespo
   const existing = await findMyOpenDeal(target.id, me.uid);
   if (existing) return existing.id;
 
-  const note = reason.trim().slice(0, REASON_MAX);
+  const note = offered ? null : reason.trim().slice(0, REASON_MAX);
   const ref = await addDoc(dealsCol(), {
     kind: offered ? "swap" : "give",
     status: "pending",
@@ -152,7 +152,7 @@ export async function respondToListing({ target, offered, reason, me }: NewRespo
   await notify(target.ownerId, me.uid, {
     type: "deal_new",
     title: offered ? `${me.displayName} offers ${offered.title}` : `${me.displayName} would like your ${target.title}`,
-    body: offered ? `For your ${target.title}. ${note}` : note,
+    body: note ?? `For your ${target.title}. Have a look and decide.`,
     link: dealLink(ref.id),
   });
 

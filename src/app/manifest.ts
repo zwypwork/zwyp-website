@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Zwyp",
     short_name: "Zwyp",
     description: "Swap what you have for what you want.",
-    start_url: "/dashboard",
+    start_url: "/feed",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

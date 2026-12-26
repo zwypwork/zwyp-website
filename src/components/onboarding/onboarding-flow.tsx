@@ -61,7 +61,7 @@ function OnboardingFlow() {
         <header className="flex items-center justify-between py-2">
           <LogoMark className="size-9" title="Zwyp" />
           <Link
-            href="/dashboard"
+            href="/feed"
             onClick={clearReturnTo}
             className="rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors hover:bg-white/15"
           >

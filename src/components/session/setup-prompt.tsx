@@ -7,9 +7,23 @@ import { clearReturnTo } from "@/lib/navigation/return-to";
 import { useSessionStatus } from "@/stores/session-store";
 
 /** Shown to members who skipped setup: what it unlocks and a way to finish it. */
-export function SetupPrompt({ className }: { className?: string }) {
+export function SetupPrompt({ className, slim }: { className?: string; /** One line, for above the items. */ slim?: boolean }) {
   const status = useSessionStatus();
   if (status !== "onboarding") return null;
+
+  if (slim) {
+    return (
+      <Link
+        href="/onboarding"
+        onClick={clearReturnTo}
+        className={`flex min-h-12 items-center gap-3 rounded-2xl bg-marigold px-4 py-2.5 font-semibold text-ink-violet ${className ?? ""}`}
+      >
+        <Icon name="user" className="size-5 shrink-0" />
+        <span className="flex-1 leading-snug">Finish your profile to list or respond</span>
+        <Icon name="chevronRight" className="size-5 shrink-0" />
+      </Link>
+    );
+  }
 
   return (
     <div

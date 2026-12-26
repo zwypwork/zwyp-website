@@ -75,7 +75,7 @@ function Bar({ tabs, action, pathname }: { tabs: Tab[]; action: { href: string; 
         key={item.href}
         href={item.href}
         aria-current={current ? "page" : undefined}
-        className={clsx("flex min-w-0 flex-col items-center gap-0.5 pt-2 text-[12px] font-semibold", toneClass(item.tone), current ? "text-ink-violet" : "text-muted")}
+        className={clsx("flex min-w-0 flex-col items-center gap-0.5 pt-2 text-[12px] font-semibold max-[359px]:text-[10.5px]", toneClass(item.tone), current ? "text-ink-violet" : "text-muted")}
       >
         <span className="relative grid h-8 w-13 place-items-center active:scale-90 transition-transform duration-150">
           {current && (

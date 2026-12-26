@@ -381,8 +381,10 @@ service cloud.firestore {
         && d.status == 'pending'
         && d.counter == null && d.cancelledBy == null && d.lastMessage == null && d.firstDoneAt == null
         && d.doneBy == [] && d.ratedBy == []
-        // Why the owner should pick them.
-        && d.note is string && d.note.trim().size() >= 10 && d.note.size() <= 300
+        // Asking for something free needs a reason. A swap is judged by the item, so it needs none.
+        && (d.note is string
+              ? d.note.size() <= 300 && (d.kind == 'swap' || d.note.trim().size() >= 10)
+              : d.note == null && d.kind == 'swap')
         && d.price == null
         && in48Hours(d.expiresAt)
         && d.createdAt == request.time && d.updatedAt == request.time

@@ -34,8 +34,8 @@ function Badge({ count }: { count?: number }) {
   );
 }
 
-const HOME: Tab = { href: "/dashboard", label: "Home", icon: "home", tone: "ink" };
 const BROWSE: Tab = { href: "/feed", label: "Browse", icon: "tag", tone: "violet" };
+const DASHBOARD: Tab = { href: "/dashboard", label: "Dashboard", icon: "grid", tone: "ink" };
 const SHOP: Tab = { href: "/shop", label: "Shop", icon: "bag", tone: "rani" };
 const COMMUNITY: Tab = { href: "/community", label: "Community", icon: "people", tone: "sky" };
 const COINS: Tab = { href: "/coins", label: "Coins", icon: "coin", tone: "marigold" };
@@ -49,8 +49,8 @@ export function AppHeader() {
     <>
       <header className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
         <div className="shell flex h-15 items-center justify-between gap-4 lg:h-16">
-          <Wordmark href="/dashboard" className="text-ink-violet" />
-          <TopNav tabs={[HOME, BROWSE, SHOP, COMMUNITY, COINS]} />
+          <Wordmark href="/feed" className="text-ink-violet" />
+          <TopNav tabs={[BROWSE, DASHBOARD, SHOP, COMMUNITY, COINS]} />
           <div className="-mr-1 flex items-center sm:gap-1">
             <HeaderLink href="/coins" label="Coins" icon="coin" className="lg:hidden" />
             <HeaderLink href="/deals" label="Deals" icon="swap" count={badges.deals} />
@@ -67,7 +67,7 @@ export function AppHeader() {
           </div>
         </div>
       </header>
-      <TabBar tabs={[HOME, BROWSE, SHOP, COMMUNITY]} action={{ href: "/listings/new", label: "List an item" }} />
+      <TabBar tabs={[BROWSE, DASHBOARD, SHOP, COMMUNITY]} action={{ href: "/listings/new", label: "List an item" }} />
     </>
   );
 }

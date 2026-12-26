@@ -73,7 +73,7 @@ function SignInPrompt({ listing, onClose }: { listing: Listing | null; onClose: 
         </div>
       )}
       <p className="text-[15px] leading-relaxed text-ink/85">
-        Sign in to see the full details and tell the owner why it should go to you. You&apos;ll come straight back to this item.
+        Sign in to see the full details and send the owner an offer. You&apos;ll come straight back to this item.
       </p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link href="/sign-up" onClick={remember} className={buttonStyles("secondary", "md")}>

@@ -84,7 +84,7 @@ export function DealsView() {
           deals.length === 0 ? (
             <EmptyState
               title="No deals yet"
-              body="Responses you send and receive land here. Find something you like and tell the owner why."
+              body="Offers and requests you send and receive land here. Find something you like to start one."
               action={
                 <Link href="/feed" className={buttonStyles("primary", "sm")}>
                   Browse listings

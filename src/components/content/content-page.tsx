@@ -19,16 +19,18 @@ type ContentPageProps = {
   tone?: Tone;
   /** An object beside the heading on wide screens. */
   art?: ReactNode;
+  /** The language of the words, when it isn't English. */
+  lang?: string;
   children: ReactNode;
 };
 
 /** Frame for public reading pages: header, trail, heading, then content. */
-export function ContentPage({ crumbs, heading, intro, aside, tone = "violet", art, children }: ContentPageProps) {
+export function ContentPage({ crumbs, heading, intro, aside, tone = "violet", art, lang, children }: ContentPageProps) {
   return (
     <>
       <JsonLd data={breadcrumbData(crumbs)} />
       <SiteHeader />
-      <main>
+      <main lang={lang}>
         <header className={clsx("stall", toneClass(tone))}>
           <Lights />
           <div className="stall-top">

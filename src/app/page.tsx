@@ -18,7 +18,7 @@ import { siteData } from "@/lib/seo/structured-data";
 
 export const metadata = pageMeta({
   path: "/",
-  title: "Zwyp: barter app to swap items online in India",
+  title: "Zwyp: barter app in India to swap items online, free",
   wholeTitle: true,
   description: SITE_DESCRIPTION,
 });
@@ -27,15 +27,34 @@ const linkStyle = "font-semibold text-violet underline-offset-4 hover:underline"
 
 const QUESTIONS = [
   {
+    q: "Is there a barter app in India?",
+    a: "Yes. Zwyp is a free barter app for all of India. You list something you own, people nearby offer something of theirs, and you swap in person. It's a website that opens like an app on your phone, at zwyp.in, so there's nothing to download.",
+  },
+  {
     q: "What is Zwyp?",
     a: (
       <>
-        Zwyp is a barter app for India. You exchange things you no longer use for things you want, directly with another person,
-        or give them away. New to the idea? Read{" "}
+        A place to exchange things you no longer use for things you want, directly with another person, or to give them away. See{" "}
+        <Link href="/how-it-works" className={linkStyle}>
+          how Zwyp works
+        </Link>
+        . New to the idea? Read{" "}
         <Link href={GUIDES.barter.path} className={linkStyle}>
           what barter is
         </Link>
         .
+      </>
+    ),
+  },
+  {
+    q: "How can I exchange things without money?",
+    a: (
+      <>
+        List what you have, say what you need, and swap directly with someone who has it. Our guide to{" "}
+        <Link href={GUIDES.noMoney.path} className={linkStyle}>
+          exchanging without money
+        </Link>{" "}
+        shows how to find a match.
       </>
     ),
   },

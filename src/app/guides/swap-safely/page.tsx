@@ -13,8 +13,8 @@ export default function SafetyGuide() {
       guide={guide}
       intro={
         <p>
-          Meet in a busy public place in daylight, check the item before you hand yours over, and never send money or an OTP to
-          anyone. Most swaps go fine. These habits deal with the few that don&apos;t.
+          It can be, if you meet in a busy public place in daylight, check the item before you hand yours over, and never send
+          money or an OTP to anyone. No site can promise that every stranger is honest, so these habits matter.
         </p>
       }
     >

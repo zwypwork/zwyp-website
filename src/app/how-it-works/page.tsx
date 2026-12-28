@@ -9,8 +9,8 @@ import { pageMeta } from "@/lib/seo/site";
 
 export const metadata = pageMeta({
   path: "/how-it-works",
-  title: "How to barter online in India: how Zwyp works",
-  description: "How to exchange things online without money: list an item, choose from the replies, chat, meet and swap. What Zwyp costs, how picking works and how to stay safe.",
+  title: "What is Zwyp and how does it work?",
+  description: "Zwyp is a free online barter system for India. How to list an item, choose from the replies, meet and swap, plus what it costs and how to stay safe.",
 });
 
 const CITIES = STATES.reduce((total, state) => total + state.cities.length, 0);
@@ -24,11 +24,11 @@ export default function HowItWorksPage() {
       ]}
       tone="ink"
       art={<SwapLoop tone="dark" className="w-[30rem] [--legs:var(--color-lilac)]" />}
-      heading="How to swap things on Zwyp"
+      heading="What is Zwyp and how does it work?"
       intro={
         <p>
-          Zwyp is a barter app for India that runs in your browser. You list something you have, people nearby reply with
-          what they&apos;d give for it or why they need it, and you choose one of them. You chat, meet in person and swap. It
+          Zwyp is an online barter system for India: an app that runs in your browser, where people exchange things instead of
+          buying them. You list something you have, people nearby reply with what they&apos;d give for it or why they need it, and you choose one of them. You chat, meet in person and swap. It
           costs nothing, and no money passes between you.
         </p>
       }

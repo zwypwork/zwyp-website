@@ -44,7 +44,7 @@ export function breadcrumbData(crumbs: Crumb[]) {
   };
 }
 
-export function articleData(guide: { path: string; title: string; description: string; published: string; updated: string }) {
+export function articleData(guide: { path: string; title: string; description: string; published: string; updated: string; language?: string }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -54,7 +54,7 @@ export function articleData(guide: { path: string; title: string; description: s
     dateModified: guide.updated,
     mainEntityOfPage: absolute(guide.path),
     image: `${SITE_URL}/share.png`,
-    inLanguage: "en-IN",
+    inLanguage: guide.language ?? "en-IN",
     author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     publisher: { "@type": "Organization", ...ORGANISATION, name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/icons/icon-512.png` } },
   };

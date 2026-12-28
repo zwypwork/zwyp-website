@@ -10,12 +10,13 @@ export type PublicPage = {
 };
 
 const LAUNCH = "2026-12-24";
+const KEYWORDS_ADDED = "2026-12-28";
 
 /** Every page open to search engines, for the sitemap and llms.txt. */
 export const MAIN_PAGES: PublicPage[] = [
-  { path: "/", name: "Zwyp", summary: "Everything up for swap or free right now.", updated: LAUNCH },
-  { path: "/how-it-works", name: "How Zwyp works", summary: "Listing, replies, picking someone, meeting, and what it costs.", updated: LAUNCH },
-  { path: "/swap", name: "Swap things", summary: "Items people want to exchange, by kind.", updated: LAUNCH },
+  { path: "/", name: "Zwyp", summary: "Everything up for swap or free right now.", updated: KEYWORDS_ADDED },
+  { path: "/how-it-works", name: "What Zwyp is and how it works", summary: "Listing, replies, picking someone, meeting, and what it costs.", updated: KEYWORDS_ADDED },
+  { path: "/swap", name: "Swap things", summary: "Items people want to exchange, by kind.", updated: KEYWORDS_ADDED },
   { path: "/give-away", name: "Give things away", summary: "Free items, and how to give or ask for one.", updated: LAUNCH },
 ];
 
@@ -23,11 +24,11 @@ export const CATEGORY_PAGES: PublicPage[] = CATEGORY_GUIDES.map((guide) => ({
   path: categoryPath(guide),
   name: guide.name,
   summary: guide.description,
-  updated: LAUNCH,
+  updated: guide.updated ?? LAUNCH,
 }));
 
 export const GUIDE_PAGES: PublicPage[] = [
-  { path: "/guides", name: "All guides", summary: "Plain answers to what people ask before their first swap.", updated: LAUNCH },
+  { path: "/guides", name: "All guides", summary: "Plain answers to what people ask before their first swap.", updated: KEYWORDS_ADDED },
   ...ALL_GUIDES.map((guide) => ({ path: guide.path, name: guide.heading, summary: guide.description, updated: guide.updated })),
 ];
 

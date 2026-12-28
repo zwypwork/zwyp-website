@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ContentPage } from "@/components/content/content-page";
 import { JsonLd } from "@/components/content/json-ld";
-import { ALL_GUIDES, type Guide } from "@/lib/content/guides";
+import { ListItemLink } from "@/components/content/list-item-link";
+import { buttonStyles } from "@/components/ui/button-styles";
+import { readNext, type Guide } from "@/lib/content/guides";
 import { articleData } from "@/lib/seo/structured-data";
 
 const longDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -14,25 +16,32 @@ export function GuidePage({ guide, intro, children }: { guide: Guide; intro: Rea
       crumbs={[
         { name: "Home", path: "/" },
         { name: "Guides", path: "/guides" },
-        { name: guide.heading, path: guide.path },
+        { name: guide.name, path: guide.path },
       ]}
       tone="ink"
+      lang={guide.language}
       heading={guide.heading}
       intro={intro}
       aside={
-        <p className="text-[15px] opacity-90">
+        <p lang="en" className="text-[15px] opacity-90">
           By Zwyp, updated <time dateTime={guide.updated}>{longDate.format(new Date(guide.updated))}</time>
         </p>
       }
     >
       <JsonLd data={articleData(guide)} />
       <article className="max-w-[68ch]">{children}</article>
-      <nav aria-label="More guides" className="mt-14">
+      <div lang="en" className="mt-10 flex flex-wrap gap-3">
+        <ListItemLink />
+        <Link href="/" className={buttonStyles("secondary")}>
+          See what&apos;s up for swap
+        </Link>
+      </div>
+      <nav lang="en" aria-label="More guides" className="mt-14">
         <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Read next</h2>
         <ul className="mt-3 flex flex-col gap-2">
-          {ALL_GUIDES.filter((other) => other.path !== guide.path).map((other) => (
+          {readNext(guide).map((other) => (
             <li key={other.path}>
-              <Link href={other.path} className="font-semibold text-violet underline-offset-4 hover:underline">
+              <Link href={other.path} lang={other.language} className="font-semibold text-violet underline-offset-4 hover:underline">
                 {other.heading}
               </Link>
             </li>

@@ -17,7 +17,7 @@ const COLUMNS = [
     ],
   },
   { title: "Swap by kind", links: CATEGORY_GUIDES.map((guide) => ({ href: categoryPath(guide), label: guide.name })), wide: true },
-  { title: "Guides", links: ALL_GUIDES.map((guide) => ({ href: guide.path, label: guide.heading })) },
+  { title: "Guides", links: ALL_GUIDES.map((guide) => ({ href: guide.path, label: guide.name })) },
 ];
 
 /** Footer for public pages: the brand line and a way to every other public page. */

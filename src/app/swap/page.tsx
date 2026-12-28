@@ -11,8 +11,8 @@ import { publicListings } from "@/lib/server/public-listings";
 
 export const metadata = pageMeta({
   path: "/swap",
-  title: "Swap items online: exchange used things near you",
-  description: "Swap items with people near you in India. See what's up for exchange on Zwyp right now, from books and clothes to phones and furniture. Free, no money needed.",
+  title: "Swap items online: item exchange with people near you",
+  description: "Peer-to-peer barter with people near you in India. See what's up for exchange on Zwyp now, from books and clothes to phones and furniture. Free to use.",
 });
 
 export default async function SwapPage() {
@@ -29,7 +29,8 @@ export default async function SwapPage() {
       intro={
         <p>
           Put up something you no longer use, say what you&apos;d like for it, and see who offers. Or find something you
-          want below and offer one of your own things in return. No money changes hands and Zwyp takes nothing for it.
+          want below and offer one of your own things in return. It&apos;s peer-to-peer barter: no money changes hands, and Zwyp
+          takes nothing for it.
         </p>
       }
       aside={
@@ -45,6 +46,10 @@ export default async function SwapPage() {
       <CategoryLinks title="Swap by kind" />
       <Questions
         items={[
+          {
+            q: "Is there an item exchange app I can use?",
+            a: "You're on one. Zwyp runs in the browser on your phone or computer, and you can add it to your home screen so it opens like any other app.",
+          },
           {
             q: "What can I swap?",
             a: "Almost any physical thing you own. Not allowed: weapons, medicines, alcohol, tobacco, animals, fakes, gift cards, documents and services. The terms have the full list.",

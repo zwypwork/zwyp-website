@@ -32,6 +32,30 @@ export default function OptionsGuide() {
           ]}
         />
       </Section>
+      <Section title="What are some alternatives to OLX for exchanging items?">
+        <p>It depends on whether you want cash, another item, or just the space.</p>
+        <ul>
+          <li><strong>To swap for another item:</strong> <Link href="/">Zwyp</Link>, which is ours. People offer things instead of money, and it&apos;s free.</li>
+          <li><strong>To sell nearby:</strong> Facebook Marketplace and Quikr work much like OLX, so expect the same bargaining.</li>
+          <li><strong>To pass on used books:</strong> BookMandee lists second-hand books to sell or donate. To exchange them, see <Link href="/swap/textbooks">swapping textbooks</Link>.</li>
+          <li><strong>To hand things to people you half know:</strong> your apartment, office or college group chat. There are fewer people, but more trust.</li>
+        </ul>
+      </Section>
+      <Section title="Can't sell your old items online?">
+        <ul>
+          <li>Retake the main photo in daylight, with nothing else in the frame.</li>
+          <li>Put the brand, model, size and age in the title. That&apos;s what people type in.</li>
+          <li>Look at what the same thing is listed for today, and go a little under it.</li>
+          <li>If nobody has replied in two weeks, cash probably isn&apos;t coming. Offer it as a swap, or give it away.</li>
+        </ul>
+      </Section>
+      <Section title="Too many lowball offers?">
+        <p>
+          Write your lowest price before you list, and answer anything under it with one polite line. If every offer is far below
+          what the thing is worth to you, swapping changes the question: instead of &quot;how much less will you take?&quot;,
+          it becomes &quot;would you rather have this?&quot;
+        </p>
+      </Section>
       <Section title="When selling makes sense">
         <p>
           Sites such as OLX and Facebook Marketplace reach a lot of buyers, so they suit cars, new-looking phones and

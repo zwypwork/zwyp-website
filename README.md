@@ -130,7 +130,7 @@ Try it with Razorpay's test keys first.
 
 ## Light and dark
 
-Members choose System, Light or Dark at the bottom of their profile, visitors in the footer. `src/lib/look.ts` holds the choice (in the browser only) and the script that sets `data-theme` on `<html>` before the page shows.
+Everyone chooses System, Light or Dark from the sun or moon icon in the top bar. It is also at the bottom of the profile and in the footer. `src/lib/look.ts` holds the choice (in the browser only) and the script that sets `data-theme` on `<html>` before the page shows.
 
 Colours live at the top of `src/app/globals.css`. Brand colours (`violet`, `marigold`, `rani`…) never change. Use the role colours for everything else, so both themes work: `card` and `paper` for surfaces, `heading`, `ink` and `muted` for text, `link`, `line` and `edge`. Plain `bg-white` stays white in dark, and is only for things on a coloured band.
 

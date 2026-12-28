@@ -296,6 +296,20 @@
   .choice:has(:checked), .choice:has(:checked) :not(svg, svg *) { color: #fff !important; }
   .choice:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
+  /* An icon in the top bar. Narrower on phones, where they share the row with the logo. */
+  .header-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    color: var(--color-heading);
+    transition: background-color 0.15s;
+  }
+  .header-icon:hover { background: var(--color-mist); }
+  @media (min-width: 390px) { .header-icon { width: 2.5rem; } }
+  @media (min-width: 640px) { .header-icon { width: 2.75rem; } }
+
   .surface {
     background: var(--color-card);
     border-radius: var(--radius-panel);
@@ -1035,6 +1049,8 @@
 .sheet[open]::backdrop { animation: fade-in 0.25s; }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(36px); } }
 @keyframes fade-in { from { opacity: 0; } }
+.look-menu { transform-origin: 85% 0; animation: menu-in 0.16s var(--ease-out-soft); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
 @media (max-width: 639px) {
   .sheet { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 }

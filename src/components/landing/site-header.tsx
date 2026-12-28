@@ -1,3 +1,4 @@
+import { LookMenu } from "@/components/app/look-menu";
 import { TabBar, TopNav, type Tab } from "@/components/app/tab-bar";
 import { Wordmark } from "@/components/brand/wordmark";
 import { HeaderActions } from "@/components/landing/session-actions";
@@ -13,10 +14,11 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)]">
-        <div className="shell flex h-15 items-center justify-between gap-4 lg:h-16">
-          <Wordmark className="text-heading" />
+        <div className="shell flex h-15 items-center justify-between gap-1 sm:gap-4 lg:h-16">
+          <Wordmark inBar className="text-heading" />
           <TopNav tabs={[SWAP, FREE, { ...HOW, icon: "handshake" }, COMMUNITY]} />
           <div className="flex items-center gap-1 sm:gap-2">
+            <LookMenu />
             <HeaderActions />
           </div>
         </div>

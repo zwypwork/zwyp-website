@@ -1,6 +1,12 @@
 /** How the site looks: always light, always dark, or whatever the device is set to. */
 export type Look = "system" | "light" | "dark";
 
+export const LOOKS: { id: Look; label: string }[] = [
+  { id: "system", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+];
+
 const KEY = "zwyp-look";
 const EVENT = "zwyp-look";
 

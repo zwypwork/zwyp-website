@@ -46,7 +46,7 @@ function Row({ tabs, pathname }: { tabs: Tab[]; pathname: string }) {
             href={tab.href}
             aria-current={current ? "page" : undefined}
             className={clsx(
-              "group relative flex items-center gap-2 px-3.5 text-[15px] font-semibold transition-colors duration-200",
+              "group relative flex items-center gap-2 px-2 text-[15px] xl:px-3.5 font-semibold transition-colors duration-200",
               toneClass(tab.tone),
               current ? "text-heading" : "text-muted hover:text-heading",
             )}

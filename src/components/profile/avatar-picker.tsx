@@ -71,7 +71,7 @@ export function AvatarPicker({ name, currentUrl, file, onFileChange }: AvatarPic
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="w-fit text-[15px] font-semibold text-violet underline-offset-4 hover:underline"
+          className="w-fit text-[15px] font-semibold text-link underline-offset-4 hover:underline"
         >
           {shown ? "Change photo" : "Add a photo"}
         </button>

@@ -80,7 +80,7 @@ function Notice({ brand }: { brand: Brand }) {
           : !brand.canSell
             ? "Your brand is approved. Add your products now; people can buy them once the Zwyp team has set up your payments."
             : null;
-  return text && <p className="mb-8 rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-[15px] text-[#8a4b00]">{text}</p>;
+  return text && <p className="mb-8 rounded-(--radius-field) bg-amber-tint px-4 py-3 text-[15px] text-amber">{text}</p>;
 }
 
 const TABS: { id: string; label: string; has: OrderStatus[] }[] = [
@@ -96,7 +96,7 @@ function Orders({ uid }: { uid: string }) {
   const shown = orders?.filter((order) => TABS.find((item) => item.id === tab)!.has.includes(order.status));
   return (
     <section aria-labelledby="orders-heading" className="flex flex-col gap-4">
-      <h2 id="orders-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+      <h2 id="orders-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
         Orders
       </h2>
       <Segmented
@@ -146,7 +146,7 @@ function Products({ uid, approved }: { uid: string; approved: boolean }) {
 
   return (
     <section aria-labelledby="products-heading" className="flex flex-col gap-4">
-      <h2 id="products-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+      <h2 id="products-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
         Products
       </h2>
       <FormAlert message={error} />
@@ -157,7 +157,7 @@ function Products({ uid, approved }: { uid: string; approved: boolean }) {
       ) : (
         <ul className="flex flex-col gap-3">
           {products.map((product) => (
-            <li key={product.id} className="flex flex-col gap-3 rounded-xl bg-white p-3 ring-1 ring-line sm:p-4">
+            <li key={product.id} className="flex flex-col gap-3 rounded-xl bg-card p-3 ring-1 ring-line sm:p-4">
               <Link href={`/shop/products/${product.id}`} className="flex items-center gap-4">
                 <ListingPhoto src={product.photos[0] ?? null} alt="" width={56} ratio={1} className="size-14 shrink-0 rounded-lg" />
                 <span className="flex min-w-0 flex-1 flex-col">

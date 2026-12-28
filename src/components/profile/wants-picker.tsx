@@ -84,12 +84,12 @@ export function WantsPicker({ value, onChange }: WantsPickerProps) {
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Road bike, PS5, sewing machine…"
             enterKeyHint="done"
-            className="h-12 min-w-0 flex-1 rounded-(--radius-field) bg-white px-4 text-[15px] ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 focus:ring-2 focus:ring-spark"
+            className="h-12 min-w-0 flex-1 rounded-(--radius-field) bg-card px-4 text-[15px] ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 focus:ring-2 focus:ring-focus"
           />
           <button
             type="submit"
             aria-label="Add item"
-            className="grid size-12 shrink-0 place-items-center rounded-(--radius-field) bg-mist text-violet transition-colors hover:bg-lilac/60"
+            className="grid size-12 shrink-0 place-items-center rounded-(--radius-field) bg-mist text-link transition-colors hover:bg-edge/60"
           >
             <Icon name="plus" />
           </button>

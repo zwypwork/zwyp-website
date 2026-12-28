@@ -63,7 +63,7 @@ export function ProductView({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
         <div className="flex flex-col gap-3 lg:sticky lg:top-20 lg:self-start">
           <ViewTransition name={`product-${product.id}`} share="morph" default="none">
-            <span className="block overflow-hidden rounded-t-(--radius-panel) border-b-[10px] border-rani bg-white">
+            <span className="block overflow-hidden rounded-t-(--radius-panel) border-b-[10px] border-rani bg-card">
               <ListingPhoto src={product.photos[photo] ?? null} alt={product.title} width={720} ratio={1} priority className="w-full" />
             </span>
           </ViewTransition>
@@ -76,7 +76,7 @@ export function ProductView({ params }: { params: Promise<{ id: string }> }) {
                   onClick={() => setPhoto(index)}
                   aria-label={`Show photo ${index + 1}`}
                   aria-current={index === photo}
-                  className={clsx("shrink-0 overflow-hidden rounded-xl", index === photo ? "ring-2 ring-violet" : "opacity-70 hover:opacity-100")}
+                  className={clsx("shrink-0 overflow-hidden rounded-xl", index === photo ? "ring-2 ring-link" : "opacity-70 hover:opacity-100")}
                 >
                   <ListingPhoto src={url} alt="" width={76} ratio={1} className="size-19" />
                 </button>
@@ -87,12 +87,12 @@ export function ProductView({ params }: { params: Promise<{ id: string }> }) {
 
         <div className="flex flex-col gap-7">
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-ink-violet">{product.title}</h1>
-            <Link href={`/shop/brands/${product.brandId}`} className="flex w-fit flex-wrap items-center gap-x-3 text-[15px] font-semibold text-violet hover:underline">
+            <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-heading">{product.title}</h1>
+            <Link href={`/shop/brands/${product.brandId}`} className="flex w-fit flex-wrap items-center gap-x-3 text-[15px] font-semibold text-link hover:underline">
               {product.brandName}
               {brand && <BrandScore brand={brand} />}
             </Link>
-            <p className="mt-2 w-fit rotate-[-1.5deg] rounded-lg bg-marigold px-3.5 py-1 font-display text-[1.75rem] text-ink-violet tabular-nums">{formatPrice(product.price)}</p>
+            <p className="mt-2 w-fit rotate-[-1.5deg] rounded-lg bg-marigold px-3.5 py-1 font-display text-[1.75rem] text-heading tabular-nums">{formatPrice(product.price)}</p>
           </div>
 
           {product.brandId === profile.uid ? (
@@ -179,9 +179,9 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
           <div className="flex items-center justify-between gap-4">
             <span className="text-[15px] font-medium text-ink">
               Quantity
-              {product.stock <= 5 && <span className="ml-2 text-sm text-[#8a4b00]">Only {product.stock} left</span>}
+              {product.stock <= 5 && <span className="ml-2 text-sm text-amber">Only {product.stock} left</span>}
             </span>
-            <span className="flex items-center gap-1 rounded-lg bg-white ring-1 ring-line">
+            <span className="flex items-center gap-1 rounded-lg bg-card ring-1 ring-line">
               <Step label="One fewer" onClick={() => setQuantity(quantity - 1)} disabled={quantity <= 1} sign="−" />
               <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">
                 {quantity}
@@ -207,7 +207,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
                 disabled={most === 0}
                 onChange={(event) => setOff(Number(event.target.value))}
                 aria-valuetext={`${off * coinsPerRupee} coins, ${off} rupees off`}
-                className="h-8 w-full accent-violet disabled:opacity-40"
+                className="h-8 w-full accent-link disabled:opacity-40"
               />
               <p className="text-sm text-muted">
                 {most === 0
@@ -224,7 +224,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
         </>
       )}
       {closed && product.stock > 0 && (
-        <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
+        <p className="rounded-(--radius-field) bg-amber-tint px-4 py-3 text-sm text-amber">
           {info?.open ? "This brand can't take orders yet." : "Checkout opens soon."} You can message the brand in the meantime.
         </p>
       )}
@@ -252,7 +252,7 @@ function Buy({ product, brand }: { product: Product; brand: Brand | null | undef
 
 function Step({ label, sign, onClick, disabled }: { label: string; sign: string; onClick: () => void; disabled: boolean }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-lg text-lg text-violet hover:bg-mist disabled:text-muted/50">
+    <button type="button" aria-label={label} onClick={onClick} disabled={disabled} className="grid size-10 place-items-center rounded-lg text-lg text-link hover:bg-mist disabled:text-muted/50">
       {sign}
     </button>
   );

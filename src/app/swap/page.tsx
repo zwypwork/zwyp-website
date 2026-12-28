@@ -59,7 +59,7 @@ export default async function SwapPage() {
             a: (
               <>
                 No. A swap is fair when you&apos;re both happy with it. If you&apos;d like a starting point, read{" "}
-                <Link href={GUIDES.value.path} className="font-semibold text-violet underline-offset-4 hover:underline">
+                <Link href={GUIDES.value.path} className="font-semibold text-link underline-offset-4 hover:underline">
                   how to value what you have
                 </Link>
                 .

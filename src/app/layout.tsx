@@ -3,6 +3,7 @@ import { Schibsted_Grotesk, Tilt_Warp } from "next/font/google";
 import { ServiceWorker } from "@/components/app/service-worker";
 import { SeasonProvider } from "@/components/season/season";
 import { SessionProvider } from "@/components/session/session-provider";
+import { LOOK_SCRIPT } from "@/lib/look";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import { currentSeason } from "@/lib/server/season";
 import "./globals.css";
@@ -30,7 +31,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -39,7 +39,12 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const season = await currentSeason();
   return (
-    <html lang="en-IN" className={`${tiltWarp.variable} ${schibsted.variable} h-full`}>
+    <html lang="en-IN" className={`${tiltWarp.variable} ${schibsted.variable} h-full`} data-theme="light" suppressHydrationWarning>
+      <head>
+        {/* Changed by the script, so it isn't left to the viewport export, which would put it back. */}
+        <meta name="theme-color" content="#ffffff" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <SeasonProvider season={season}>
           <SessionProvider>{children}</SessionProvider>

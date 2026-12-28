@@ -158,14 +158,14 @@ function ProductForm({ uid, product }: { uid: string; product?: Product }) {
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium text-ink">How do shoppers get it?</legend>
         <label className="flex items-center gap-3 text-[15px]">
-          <input type="checkbox" checked={fulfilment.includes("ship")} onChange={() => toggle("ship")} className="size-5 accent-violet" />
+          <input type="checkbox" checked={fulfilment.includes("ship")} onChange={() => toggle("ship")} className="size-5 accent-link" />
           We deliver it
         </label>
         {fulfilment.includes("ship") && (
           <TextField label="Delivery fee (₹)" inputMode="numeric" value={shippingFee} onChange={(event) => setShippingFee(event.target.value)} error={errors.shippingFee} hint="0 for free delivery" className="ml-8 max-w-48" />
         )}
         <label className="flex items-center gap-3 text-[15px]">
-          <input type="checkbox" checked={fulfilment.includes("pickup")} onChange={() => toggle("pickup")} className="size-5 accent-violet" />
+          <input type="checkbox" checked={fulfilment.includes("pickup")} onChange={() => toggle("pickup")} className="size-5 accent-link" />
           They pick it up
         </label>
         {fulfilment.includes("pickup") && (

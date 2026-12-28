@@ -33,7 +33,7 @@ export function TrendingList() {
   return (
     <section aria-labelledby="trending-heading" className="flex max-w-3xl flex-col gap-5">
       <div>
-        <h2 id="trending-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+        <h2 id="trending-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
           Popular in {trending.city}
         </h2>
         <p className="text-[15px] text-muted">Based on views, saves and responses in the last two days.</p>
@@ -42,10 +42,10 @@ export function TrendingList() {
         {items.map((item) => (
           <li key={item.id}>
             <Link href={`/listings/${item.id}`} className="row-card group sm:!gap-5">
-              <span className="w-7 shrink-0 text-center font-display text-2xl text-violet tabular-nums">{item.rank}</span>
+              <span className="w-7 shrink-0 text-center font-display text-2xl text-link tabular-nums">{item.rank}</span>
               <ListingPhoto src={item.photo} alt="" width={72} ratio={1} className="size-16 shrink-0 rounded-xl sm:size-[72px]" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-semibold text-ink group-hover:text-violet">{item.title}</span>
+                <span className="truncate font-semibold text-ink group-hover:text-link">{item.title}</span>
                 <span className="text-sm text-muted">
                   {[item.views > 0 && countOf(item.views, "view"), item.responses > 0 && countOf(item.responses, "response")].filter(Boolean).join(", ")}
                 </span>

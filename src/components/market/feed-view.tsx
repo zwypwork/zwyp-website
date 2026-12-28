@@ -175,7 +175,7 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
             className="min-w-0 flex-1 [&>button]:max-sm:px-1.5"
             options={TABS}
           />
-          <Link href="/saved" aria-label="Saved items" className="grid size-12 shrink-0 place-items-center rounded-[13px] bg-white text-ink-violet ring-1 ring-line ring-inset sm:hidden">
+          <Link href="/saved" aria-label="Saved items" className="grid size-12 shrink-0 place-items-center rounded-[13px] bg-card text-heading ring-1 ring-line ring-inset sm:hidden">
             <Icon name="bookmark" className="size-5" />
           </Link>
         </div>
@@ -234,10 +234,10 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
               {popular.length > 0 && (
                 <section aria-labelledby="trending-now" className="flex flex-col gap-5">
                   <div className="flex items-baseline justify-between gap-4">
-                    <h2 id="trending-now" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+                    <h2 id="trending-now" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
                       Trending now
                     </h2>
-                    <button type="button" onClick={() => update({ tab: "trending" })} className="text-sm font-semibold text-violet hover:underline">
+                    <button type="button" onClick={() => update({ tab: "trending" })} className="text-sm font-semibold text-link hover:underline">
                       See all
                     </button>
                   </div>
@@ -247,7 +247,7 @@ export function FeedView({ guest = false, heading, onOpen, initial }: FeedViewPr
               {groups.map((group, groupIndex) => (
                 <section key={group.label ?? "all"} aria-label={group.label ?? "Listings"} className="flex flex-col gap-5">
                   {group.label && (
-                    <h2 className="flex items-baseline gap-3 font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+                    <h2 className="flex items-baseline gap-3 font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
                       {group.label}
                       <span className="font-sans text-base font-semibold text-muted tabular-nums">
                         {"count" in group ? group.count : group.items.length}
@@ -288,10 +288,10 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
     rail.current?.scrollBy({ left: direction * rail.current.clientWidth * 0.7, behavior: "smooth" });
 
   return (
-    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+4.75rem)] flex flex-col gap-2.5 rounded-(--radius-panel) bg-white p-2.5 ring-1 ring-line sm:p-3">
+    <div className="z-20 lg:sticky lg:top-[calc(env(safe-area-inset-top)+4.75rem)] flex flex-col gap-2.5 rounded-(--radius-panel) bg-card p-2.5 ring-1 ring-line sm:p-3">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <div className="flex gap-2 lg:flex-1">
-        <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-xl bg-paper transition-shadow focus-within:ring-2 focus-within:ring-spark">
+        <label className="relative flex h-12 min-w-0 flex-1 items-center rounded-xl bg-paper transition-shadow focus-within:ring-2 focus-within:ring-focus">
           <span className="sr-only">Search listings</span>
           <Icon name="search" className="pointer-events-none absolute left-3.5 size-[18px] text-muted" />
           <input
@@ -306,7 +306,7 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
               type="button"
               aria-label="Clear search"
               onClick={() => update({ search: "" })}
-              className="absolute right-2 grid size-7 place-items-center rounded-full text-muted hover:bg-mist hover:text-ink-violet"
+              className="absolute right-2 grid size-7 place-items-center rounded-full text-muted hover:bg-mist hover:text-heading"
             >
               <Icon name="close" className="size-4" />
             </button>
@@ -318,10 +318,10 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
             aria-expanded={open}
             aria-label={narrowed ? "Filters, some are on" : "Filters"}
             onClick={() => setOpen(!open)}
-            className={clsx("relative grid size-12 shrink-0 place-items-center rounded-xl transition-colors sm:hidden", open ? "bg-ink-violet text-white" : "bg-paper text-ink-violet")}
+            className={clsx("relative grid size-12 shrink-0 place-items-center rounded-xl transition-colors sm:hidden", open ? "bg-solid text-white" : "bg-paper text-heading")}
           >
             <Icon name="sliders" className="size-5" />
-            {narrowed && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-marigold ring-2 ring-white" />}
+            {narrowed && <span className="absolute top-2 right-2 size-2.5 rounded-full bg-marigold ring-2 ring-card" />}
           </button>
         )}
         </div>
@@ -353,7 +353,7 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
               />
           )}
           {clear && (
-            <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[10px] px-3 text-sm font-semibold text-violet hover:bg-mist">
+            <button type="button" onClick={clear} className="col-span-2 h-11 rounded-[10px] px-3 text-sm font-semibold text-link hover:bg-mist">
               Reset
             </button>
           )}
@@ -381,7 +381,7 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
             type="button"
             aria-label="Earlier categories"
             onClick={() => scrollRail(-1)}
-            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet ring-1 ring-line hover:bg-mist"
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-card text-heading ring-1 ring-line hover:bg-mist"
           >
             <Icon name="chevronLeft" className="size-4" />
           </button>
@@ -389,7 +389,7 @@ function FilterBar({ compact, hasRange, profileHasArea, filters, update, clear }
             type="button"
             aria-label="More categories"
             onClick={() => scrollRail(1)}
-            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-white text-ink-violet ring-1 ring-line hover:bg-mist"
+            className="pointer-events-auto grid size-8 place-items-center rounded-full bg-card text-heading ring-1 ring-line hover:bg-mist"
           >
             <Icon name="chevronRight" className="size-4" />
           </button>

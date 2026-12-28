@@ -128,6 +128,12 @@ Checkout stays closed until the three `RAZORPAY_*` variables are set. To open it
 
 Try it with Razorpay's test keys first.
 
+## Light and dark
+
+Members choose System, Light or Dark at the bottom of their profile, visitors in the footer. `src/lib/look.ts` holds the choice (in the browser only) and the script that sets `data-theme` on `<html>` before the page shows.
+
+Colours live at the top of `src/app/globals.css`. Brand colours (`violet`, `marigold`, `rani`…) never change. Use the role colours for everything else, so both themes work: `card` and `paper` for surfaces, `heading`, `ink` and `muted` for text, `link`, `line` and `edge`. Plain `bg-white` stays white in dark, and is only for things on a coloured band.
+
 ## Tests
 
 With `pnpm local` running: `node scripts/test-market.mjs` (views, coins, shop, community) and `node scripts/test-push.mjs`. The rules tests need fresh emulators; see `firebase/SCHEMA.md`.

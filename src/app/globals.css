@@ -6,22 +6,38 @@
  * buttons are two plates that trade places (.btn).
  */
 @theme {
+  /* The brand: the same in light and dark. */
   --color-ink-violet: #2a0f5e;
   --color-violet: #5b21b6;
   --color-spark: #7c3aed;
-  --color-mist: #ece7fb;
   --color-lilac: #c4b5fd;
-  --color-paper: #f6f4fa;
   --color-haze: #ebe5ff;
-  --color-ink: #1d1830;
-  --color-muted: #5f5876;
-  --color-line: #e2ddee;
   --color-marigold: #ffb020;
   --color-leaf: #0c6b4c;
   --color-rani: #ff6ea6;
   --color-sky: #7cc8ff;
-  --color-danger: #b42318;
+  --color-brick: #b42318;
+
+  /* Roles: these change with the theme, further down. */
+  --color-paper: #f6f4fa;
+  --color-card: #ffffff;
+  --color-mist: #ece7fb;
+  --color-line: #e2ddee;
+  --color-edge: #c4b5fd;
+  --color-cord: #2a0f5e;
+  --color-solid: #2a0f5e;
+  --color-ink: #1d1830;
+  --color-heading: #2a0f5e;
+  --color-muted: #5f5876;
+  --color-link: #5b21b6;
+  --color-focus: #7c3aed;
   --color-success: #0c6b4c;
+  --color-danger: #b42318;
+  --color-amber: #8a4b00;
+  --color-amber-tint: #fff0d1;
+  --color-liked: #d6296f;
+  --color-liked-tint: #ffe3ee;
+  --color-veil: rgb(42 15 94 / 0.6);
 
   --font-display: var(--font-tilt-warp), ui-rounded, system-ui, sans-serif;
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
@@ -29,14 +45,76 @@
   --radius-field: 12px;
   --radius-panel: 20px;
 
-  --shadow-lift: 0 18px 40px -24px rgb(42 15 94 / 0.45);
-  --shadow-press: 0 1px 2px rgb(42 15 94 / 0.12);
-  --shadow-card: 0 1px 0 rgb(42 15 94 / 0.05);
+  --shadow-lift: 0 18px 40px -24px var(--shade-far);
+  --shadow-press: 0 1px 2px var(--shade-near);
+  --shadow-card: 0 1px 0 var(--shade-near);
   --shadow-float: 0 -1px 0 var(--color-line), 0 1px 0 var(--color-line);
 
   --ease-swap: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-settle: linear(0, 0.36 12%, 0.86 26%, 1.08 37%, 1.09 43%, 0.99 60%, 0.985 68%, 1);
+}
+
+/*
+ * Themes. The script in lib/look.ts puts data-theme on <html> before anything
+ * shows. Bright surfaces (marigold, pink, sky, plain white) look the same in
+ * both, so what stands on them keeps its daytime colours.
+ */
+@layer theme {
+  :root {
+    color-scheme: light;
+    --shade-far: rgb(42 15 94 / 0.45);
+    --shade-near: rgb(42 15 94 / 0.12);
+    --sheen: rgb(255 255 255 / 0.7);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --shade-far: rgb(0 0 0 / 0.8);
+    --shade-near: rgb(0 0 0 / 0.4);
+    --sheen: rgb(255 255 255 / 0.07);
+    --color-paper: #15101f;
+    --color-card: #211a30;
+    --color-mist: #2e2446;
+    --color-line: #3a3050;
+    --color-edge: #66559a;
+    --color-cord: #9a89cf;
+    --color-solid: #43307a;
+    --color-ink: #f1edf9;
+    --color-heading: #f1ebff;
+    --color-muted: #b3aacb;
+    --color-link: #c4b0ff;
+    --color-focus: #a584ff;
+    --color-success: #74d6ac;
+    --color-danger: #ff9d92;
+    --color-amber: #ffcf7d;
+    --color-amber-tint: #433013;
+    --color-liked: #ff8fba;
+    --color-liked-tint: #47203a;
+    --color-veil: rgb(6 3 12 / 0.75);
+  }
+
+  [data-theme="dark"] :is(.bg-marigold, .\!bg-marigold, .bg-rani, .bg-sky, .bg-white) {
+    color-scheme: light;
+    --color-paper: #f6f4fa;
+    --color-card: #ffffff;
+    --color-mist: #ece7fb;
+    --color-line: #e2ddee;
+    --color-edge: #c4b5fd;
+    --color-cord: #2a0f5e;
+    --color-solid: #2a0f5e;
+    --color-ink: #1d1830;
+    --color-heading: #2a0f5e;
+    --color-muted: #5f5876;
+    --color-link: #5b21b6;
+    --color-focus: #7c3aed;
+    --color-success: #0c6b4c;
+    --color-danger: #b42318;
+    --color-amber: #8a4b00;
+    --color-amber-tint: #fff0d1;
+    --color-liked: #d6296f;
+    --color-liked-tint: #ffe3ee;
+  }
 }
 
 @layer base {
@@ -60,7 +138,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-spark);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -142,15 +220,15 @@
   }
 
   .btn-primary { --face: var(--color-violet); --face-ink: #fff; --under: var(--color-marigold); --under-ink: var(--color-ink-violet); }
-  .btn-secondary { --face: #fff; --face-line: var(--color-lilac); --face-ink: var(--color-ink-violet); --under: var(--color-lilac); --under-ink: var(--color-ink-violet); }
+  .btn-secondary { --face: var(--color-card); --face-line: var(--color-edge); --face-ink: var(--color-heading); --under: var(--color-edge); --under-ink: var(--color-heading); }
   .tone-marigold .btn-inverse { --under: var(--color-ink-violet); --under-ink: #fff; }
   .btn-inverse { --face: #fff; --face-ink: var(--color-ink-violet); --under: var(--color-marigold); --under-ink: var(--color-ink-violet); }
   .btn-marigold { --face: var(--color-marigold); --face-ink: var(--color-ink-violet); --under: #fff; --under-ink: var(--color-ink-violet); }
   /* On a stall's own colour the violet plate would disappear. */
   .stall-top .btn-primary { --face: var(--color-marigold); --face-ink: var(--color-ink-violet); --under: #fff; --under-ink: var(--color-ink-violet); }
-  .btn-danger { --face: var(--color-danger); --face-ink: #fff; --under: #f6b8b1; --under-ink: #6d120b; }
+  .btn-danger { --face: var(--color-brick); --face-ink: #fff; --under: #f6b8b1; --under-ink: #6d120b; }
 
-  .btn-ghost { --face-ink: var(--color-violet); --under-ink: var(--color-ink-violet); }
+  .btn-ghost { --face-ink: var(--color-link); --under-ink: var(--color-heading); }
   .btn-ghost::before,
   .btn-ghost::after { display: none; }
   .btn-ghost { border-radius: 12px; transition: background-color 0.2s, color 0.2s; }
@@ -170,7 +248,7 @@
     padding: 0.5rem 1rem 0.5rem 1.9rem;
     border-radius: 12px;
     background: var(--tag-bg, var(--color-mist));
-    color: var(--tag-fg, var(--color-ink-violet));
+    color: var(--tag-fg, var(--color-heading));
     font-weight: 550;
     line-height: 1.2;
     clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 11px), 0 11px);
@@ -181,7 +259,7 @@
 
   /* A row that opens something: a quiet slip with a coloured edge that comes out on hover. */
   .row-card {
-    --edge: var(--color-lilac);
+    --edge: var(--color-edge);
     position: relative;
     display: flex;
     align-items: center;
@@ -189,7 +267,7 @@
     width: 100%;
     padding: 0.875rem 1rem;
     border-radius: 16px;
-    background-color: #fff;
+    background-color: var(--color-card);
     box-shadow: inset 0 0 0 1px var(--color-line);
     text-align: left;
     transition: box-shadow 0.2s, transform 0.3s var(--ease-settle);
@@ -216,10 +294,10 @@
   .choice:hover { background: var(--color-mist); }
   .choice:has(:checked) { background: var(--color-violet); box-shadow: 3px 3px 0 var(--color-marigold); transform: translate(-1px, -1px); }
   .choice:has(:checked), .choice:has(:checked) :not(svg, svg *) { color: #fff !important; }
-  .choice:has(:focus-visible) { outline: 2px solid var(--color-spark); outline-offset: 3px; }
+  .choice:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
   .surface {
-    background: #fff;
+    background: var(--color-card);
     border-radius: var(--radius-panel);
     box-shadow: inset 0 0 0 1px var(--color-line);
   }
@@ -242,7 +320,7 @@
 
   /* Solid label on top of a photo. */
   .chip {
-    background: #fff;
+    background: var(--color-card);
   }
 
   .text-balance { text-wrap: balance; }
@@ -258,6 +336,9 @@
 .tone-marigold { --stall: var(--color-marigold); --stall-2: #ffc655; --stall-ink: var(--color-ink-violet); --stall-soft: #fff0d1; }
 .tone-rani { --stall: var(--color-rani); --stall-2: #ff91bb; --stall-ink: var(--color-ink-violet); --stall-soft: #ffe3ee; }
 .tone-sky { --stall: var(--color-sky); --stall-2: #a5daff; --stall-ink: var(--color-ink-violet); --stall-soft: #e0f2ff; }
+
+/* The near-black violet of Dashboard's tab would sink into a dark bar. */
+[data-theme="dark"] nav .tone-ink { --stall: #6343b8; }
 
 .stall {
   position: relative;
@@ -379,7 +460,7 @@
   flex-direction: column;
   overflow: hidden;
   border-radius: 0 0 14px 14px;
-  background: #fff;
+  background: var(--color-card);
   clip-path: polygon(0 var(--chamfer), var(--chamfer) 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%);
 }
 
@@ -402,7 +483,7 @@
 
 .hang:has(a:focus-visible) .hang-swing {
   border-radius: 14px;
-  outline: 2px solid var(--color-spark);
+  outline: 2px solid var(--color-focus);
   outline-offset: 4px;
 }
 .hang a:focus-visible { outline: none; }
@@ -417,7 +498,7 @@
   position: relative;
   padding: 1.125rem 1rem 0.75rem;
   border-radius: 16px;
-  background: #fff;
+  background: var(--color-card);
   clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
 }
 .post::before {
@@ -434,7 +515,7 @@
 
 /* A product stands on the Shop's shelf with a price sticker, so it never looks like a member's item. */
 .product { position: relative; display: block; height: 100%; }
-.product-photo { display: block; overflow: hidden; border-radius: 14px 14px 0 0; background: #fff; border-bottom: 7px solid var(--color-rani); transform-origin: 50% 100%; }
+.product-photo { display: block; overflow: hidden; border-radius: 14px 14px 0 0; background: var(--color-card); border-bottom: 7px solid var(--color-rani); transform-origin: 50% 100%; }
 .product-photo .photo { transition: opacity 0.35s, transform 0.6s var(--ease-out-soft); }
 .product-price {
   position: absolute;
@@ -495,7 +576,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.7) 50%, transparent 80%);
+  background: linear-gradient(100deg, transparent 20%, var(--sheen) 50%, transparent 80%);
   animation: sheen 1.5s var(--ease-swap) infinite;
 }
 
@@ -588,7 +669,7 @@
 .ring-hand { transform: rotateY(var(--spin, 0deg)); }
 .ring-spin { position: relative; width: var(--w); height: calc(var(--w) * 1.28); animation: ring-spin 46s linear infinite; }
 .ring-stage[data-held] .ring-spin { animation-play-state: paused; }
-.ring-card {
+.ring-plate {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
@@ -596,7 +677,7 @@
   border-radius: 0 0 12px 12px;
   transform: rotateY(var(--a)) translateZ(var(--r));
 }
-.ring-card > * { position: absolute; inset: 0; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ring-plate > * { position: absolute; inset: 0; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
 @keyframes ring-spin { to { transform: rotateY(-360deg); } }
 
@@ -762,7 +843,7 @@
 
 /* Tab bar with a scoop cut out for the round button. */
 .scoop {
-  background: radial-gradient(circle 40px at 50% 0, transparent 39.5px, #fff 40px);
+  background: radial-gradient(circle 40px at 50% 0, transparent 39.5px, var(--color-card) 40px);
   filter: drop-shadow(0 -1px 0 var(--color-line));
 }
 
@@ -948,7 +1029,7 @@
 }
 
 /* Dialogs slide up from the bottom on phones, like the rest of an app would. */
-.sheet .choice { background-color: #fff; }
+.sheet .choice { background-color: var(--color-card); }
 .sheet .choice:has(:checked) { background-color: var(--color-violet); }
 .sheet[open] { animation: sheet-in 0.38s var(--ease-out-soft); }
 .sheet[open]::backdrop { animation: fade-in 0.25s; }

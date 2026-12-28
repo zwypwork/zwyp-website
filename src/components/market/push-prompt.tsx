@@ -84,7 +84,7 @@ export function PushPrompt({ place }: { place: "home" | "alerts" }) {
           type="button"
           disabled={busy}
           onClick={() => run(turnOffPush)}
-          className="font-semibold text-violet hover:underline disabled:opacity-50"
+          className="font-semibold text-link hover:underline disabled:opacity-50"
         >
           Turn off
         </button>
@@ -96,11 +96,11 @@ export function PushPrompt({ place }: { place: "home" | "alerts" }) {
   return (
     <section
       className={clsx(
-        "flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-line sm:flex-row sm:items-center",
+        "flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-line sm:flex-row sm:items-center",
         place === "alerts" && "mb-7",
       )}
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-mist text-violet max-sm:hidden">
+      <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-mist text-link max-sm:hidden">
         <Icon name="bell" className="size-5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">

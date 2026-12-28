@@ -76,10 +76,10 @@ export function AlertToast() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-1 rounded-xl bg-white p-2 shadow-lift ring-1 ring-line sm:w-96"
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-1 rounded-xl bg-card p-2 shadow-lift ring-1 ring-line sm:w-96"
           >
             <Link href={toast.link} onClick={open} className="flex min-w-0 flex-1 items-start gap-3 rounded-lg p-2 hover:bg-mist/40">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-mist text-violet">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-mist text-link">
                 <Icon name="bell" className="size-5" />
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">

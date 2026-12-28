@@ -35,7 +35,7 @@ export function SaveButton({ listingId, className }: { listingId: string; classN
       aria-pressed={saved}
       className={clsx(
         "inline-flex h-11 items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ring-1 ring-inset transition-colors",
-        saved ? "bg-mist text-violet ring-lilac" : "bg-white text-ink ring-line hover:ring-lilac",
+        saved ? "bg-mist text-link ring-edge" : "bg-card text-ink ring-line hover:ring-edge",
         className,
       )}
     >

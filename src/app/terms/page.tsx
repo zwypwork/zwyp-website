@@ -17,7 +17,7 @@ export default function TermsPage() {
         <p>
           These terms are an agreement between you and {LEGAL.operator} (&quot;Zwyp&quot;, &quot;we&quot;) for
           using the Zwyp website and app. By creating an account you accept them. Please read them together with
-          our <Link href="/privacy" className="font-semibold text-violet underline-offset-4 hover:underline">privacy policy</Link>.
+          our <Link href="/privacy" className="font-semibold text-link underline-offset-4 hover:underline">privacy policy</Link>.
         </p>
       }
     >

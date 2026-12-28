@@ -120,13 +120,13 @@ export function DealRow({ deal, uid, now }: { deal: Deal; uid: string; now: numb
   return (
     <Link
       href={`/deals/${deal.id}`}
-      className={clsx("row-card group items-start sm:items-center", waiting && "bg-[#fff6e2] [--edge:var(--color-marigold)]")}
+      className={clsx("row-card group items-start sm:items-center", waiting && "bg-amber-tint [--edge:var(--color-marigold)]")}
     >
       <span className="flex shrink-0 items-start">
         {photos.map((photo, index) => (
           <span
             key={index}
-            className={clsx("rounded-xl bg-white p-[3px] transition-transform duration-300 ease-(--ease-settle)", index === 0 ? "z-[1] group-hover:translate-x-1.5" : "-ml-7 mt-4 group-hover:-translate-x-1.5")}
+            className={clsx("rounded-xl bg-card p-[3px] transition-transform duration-300 ease-(--ease-settle)", index === 0 ? "z-[1] group-hover:translate-x-1.5" : "-ml-7 mt-4 group-hover:-translate-x-1.5")}
           >
             <ListingPhoto src={photo} alt="" width={56} ratio={1} className="size-14 rounded-[9px]" />
           </span>

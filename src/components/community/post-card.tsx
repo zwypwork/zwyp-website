@@ -44,17 +44,17 @@ export function PostCard({ post, open }: { post: Post; /** On its own page, so n
       )}
       {bought && (
         <Link href={`/shop/products/${bought.id}`} className="row-card mt-4 !p-3 text-[15px] [--edge:var(--color-rani)]">
-          <Icon name="bag" className="text-violet" />
+          <Icon name="bag" className="text-link" />
           <span className="min-w-0 flex-1 truncate">
             <span className="font-semibold text-ink">{bought.title}</span>
             <span className="text-muted"> from {bought.brandName}</span>
           </span>
-          {bought.usedCoins && <span className="shrink-0 text-[13px] font-semibold text-[#8a4b00]">Used coins</span>}
+          {bought.usedCoins && <span className="shrink-0 text-[13px] font-semibold text-amber">Used coins</span>}
         </Link>
       )}
       <div className="-mx-2 mt-3 flex items-center gap-1 text-[15px] font-semibold">
         <LikeButton post={post} />
-        <Link href={`/community/${post.id}`} className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-muted hover:bg-mist hover:text-ink-violet">
+        <Link href={`/community/${post.id}`} className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-muted hover:bg-mist hover:text-heading">
           <Icon name="chat" />
           {countOf(post.comments, "comment")}
         </Link>
@@ -102,7 +102,7 @@ function LikeButton({ post }: { post: Post }) {
   const look = "flex h-10 items-center gap-2 rounded-xl px-2.5 hover:bg-mist";
   if (visitor) {
     return (
-      <Link href="/sign-in" onClick={() => rememberReturnTo(`/community/${post.id}`)} title="Sign in to like this" className={clsx(look, "text-muted hover:text-ink-violet")}>
+      <Link href="/sign-in" onClick={() => rememberReturnTo(`/community/${post.id}`)} title="Sign in to like this" className={clsx(look, "text-muted hover:text-heading")}>
         <Icon name="heart" />
         {countOf(post.likes, "like")}
       </Link>
@@ -116,7 +116,7 @@ function LikeButton({ post }: { post: Post }) {
       onClick={toggle}
       disabled={liked === null || busy}
       aria-pressed={liked ?? false}
-      className={clsx(look, liked ? "text-[#d6296f]" : "text-muted hover:text-ink-violet")}
+      className={clsx(look, liked ? "text-liked" : "text-muted hover:text-heading")}
     >
       <Icon name="heart" className={clsx("transition-transform duration-500 ease-(--ease-settle)", liked && "scale-115 -rotate-12 [&_path]:fill-current")} />
       {countOf(likes, "like")}

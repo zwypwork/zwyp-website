@@ -22,12 +22,12 @@ export default function GuidesPage() {
       <div className="grid gap-x-14 lg:grid-cols-2">
         {GUIDE_GROUPS.map((group) => (
           <section key={group.title} className="mt-10">
-            <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">{group.title}</h2>
+            <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">{group.title}</h2>
             <ul className="mt-4 divide-y divide-line border-y border-line">
               {group.guides.map((guide) => (
                 <li key={guide.path} lang={guide.language} className="py-5">
                   <h3 className="text-[1.125rem] leading-snug font-bold">
-                    <Link href={guide.path} className="text-ink-violet hover:text-violet">
+                    <Link href={guide.path} className="text-heading hover:text-link">
                       {guide.heading}
                     </Link>
                   </h3>

@@ -72,11 +72,11 @@ export function ShareView() {
                 <label
                   key={order.id}
                   className={clsx(
-                    "flex cursor-pointer items-center gap-3 rounded-xl p-2.5 ring-inset focus-within:outline-2 focus-within:outline-spark",
-                    on ? "bg-mist ring-2 ring-violet" : "bg-white ring-1 ring-line hover:ring-lilac",
+                    "flex cursor-pointer items-center gap-3 rounded-xl p-2.5 ring-inset focus-within:outline-2 focus-within:outline-focus",
+                    on ? "bg-mist ring-2 ring-link" : "bg-card ring-1 ring-line hover:ring-edge",
                   )}
                 >
-                  <input type="checkbox" checked={on} onChange={() => setOrderId(on ? null : order.id)} className="size-4 shrink-0 accent-violet" />
+                  <input type="checkbox" checked={on} onChange={() => setOrderId(on ? null : order.id)} className="size-4 shrink-0 accent-link" />
                   <ListingPhoto src={order.product.photo} alt="" width={48} ratio={1} className="size-12 shrink-0 rounded-lg" />
                   <span className="flex min-w-0 flex-col leading-snug">
                     <span className="truncate font-semibold text-ink">{order.product.title}</span>

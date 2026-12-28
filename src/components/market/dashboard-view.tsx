@@ -248,14 +248,14 @@ function Booth({ href, tone, title, body, isNew, art, roomy, className }: { href
   );
 }
 
-const SECTION_TITLE = "font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.9rem]";
+const SECTION_TITLE = "font-display text-[1.5rem] leading-tight text-heading sm:text-[1.9rem]";
 
 function Section({ title, link, children }: { title: string; link: { href: string; label: string }; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 sm:gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className={SECTION_TITLE}>{title}</h2>
-        <Link href={link.href} className="inline-flex min-h-10 shrink-0 items-center text-[15px] font-semibold text-violet underline-offset-4 hover:underline">
+        <Link href={link.href} className="inline-flex min-h-10 shrink-0 items-center text-[15px] font-semibold text-link underline-offset-4 hover:underline">
           {link.label}
         </Link>
       </div>
@@ -266,7 +266,7 @@ function Section({ title, link, children }: { title: string; link: { href: strin
 
 function Empty({ body, action }: { body: string; action?: ReactNode }) {
   return (
-    <div className="relative flex flex-col items-start gap-4 rounded-(--radius-panel) bg-white px-5 pt-12 pb-6 sm:px-7">
+    <div className="relative flex flex-col items-start gap-4 rounded-(--radius-panel) bg-card px-5 pt-12 pb-6 sm:px-7">
       <EmptyRope />
       <p className="max-w-[52ch] text-base leading-relaxed text-ink/85">{body}</p>
       {action}

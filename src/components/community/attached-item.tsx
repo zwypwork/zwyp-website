@@ -33,12 +33,12 @@ export function AttachedItemLink({ item }: { item: AttachedItem }) {
     <Link href={`/listings/${item.id}`} className="group row-card !p-2.5 text-[15px]">
       <ListingPhoto src={listing?.photos[0] ?? item.photo} alt="" width={56} ratio={1} className="size-14 shrink-0 rounded-lg" />
       <span className="flex min-w-0 flex-1 flex-col leading-snug">
-        <span className="truncate font-semibold text-ink group-hover:text-violet">{listing?.title ?? item.title}</span>
+        <span className="truncate font-semibold text-ink group-hover:text-link">{listing?.title ?? item.title}</span>
         <span className="truncate text-sm text-muted">
           {!live ? LISTING_STATUS_LABEL[listing!.status] : listing ? askingFor(listing) : TYPE_LABEL[item.type]}
         </span>
       </span>
-      <span className="shrink-0 pr-2 text-sm font-semibold text-violet">See item</span>
+      <span className="shrink-0 pr-2 text-sm font-semibold text-link">See item</span>
     </Link>
   );
 }

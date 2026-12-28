@@ -94,9 +94,9 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center gap-4 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line"
+        className="flex items-center gap-4 rounded-(--radius-panel) bg-card p-5 ring-1 ring-line"
       >
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mist text-violet">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-mist text-link">
           <Icon name="pin" className="size-6" draw />
         </span>
         <div className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
             setCity(null);
             go("state", false);
           }}
-          className="rounded-lg px-3 py-2 text-sm font-semibold text-violet hover:bg-mist"
+          className="rounded-lg px-3 py-2 text-sm font-semibold text-link hover:bg-mist"
         >
           Change
         </button>
@@ -130,13 +130,13 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
         <Crumb label="India" active={level === "state"} onClick={() => go("state", false)} />
         {state && level !== "state" && (
           <>
-            <Icon name="chevronRight" className="size-4 text-lilac" />
+            <Icon name="chevronRight" className="size-4 text-edge" />
             <Crumb label={state.name} active={level === "city"} onClick={() => go("city", false)} />
           </>
         )}
         {city && level === "area" && (
           <>
-            <Icon name="chevronRight" className="size-4 text-lilac" />
+            <Icon name="chevronRight" className="size-4 text-edge" />
             <Crumb label={city.name} active />
           </>
         )}
@@ -150,11 +150,11 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="h-12 w-full rounded-(--radius-field) bg-white pr-4 pl-12 text-[15px] ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 focus:ring-2 focus:ring-spark"
+          className="h-12 w-full rounded-(--radius-field) bg-card pr-4 pl-12 text-[15px] ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 focus:ring-2 focus:ring-focus"
         />
       </div>
 
-      <div className="relative overflow-hidden rounded-(--radius-panel) bg-white ring-1 ring-line">
+      <div className="relative overflow-hidden rounded-(--radius-panel) bg-card ring-1 ring-line">
         <AnimatePresence mode="popLayout" initial={false} custom={direction}>
           <motion.ul
             key={`${level}-${state?.id ?? ""}-${city?.id ?? ""}`}
@@ -174,11 +174,11 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
                     onClick={row.onSelect}
                     className={clsx(
                       "flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-[15px] transition-colors hover:bg-mist",
-                      row.id.endsWith("-any") && "text-violet",
+                      row.id.endsWith("-any") && "text-link",
                     )}
                   >
                     <span className="flex-1">{row.name}</span>
-                    {selected && <Icon name="check" className="text-violet" />}
+                    {selected && <Icon name="check" className="text-link" />}
                     {row.hasNext && <Icon name="chevronRight" className="size-4 text-muted" />}
                   </button>
                 </li>
@@ -198,10 +198,10 @@ export function LocationPicker({ value, onChange }: LocationPickerProps) {
 
 function Crumb({ label, active, onClick }: { label: string; active?: boolean; onClick?: () => void }) {
   if (active || !onClick) {
-    return <span className="rounded-lg px-2 py-1 font-semibold text-ink-violet">{label}</span>;
+    return <span className="rounded-lg px-2 py-1 font-semibold text-heading">{label}</span>;
   }
   return (
-    <button type="button" onClick={onClick} className="rounded-lg px-2 py-1 text-muted hover:bg-mist hover:text-violet">
+    <button type="button" onClick={onClick} className="rounded-lg px-2 py-1 text-muted hover:bg-mist hover:text-link">
       {label}
     </button>
   );

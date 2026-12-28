@@ -73,11 +73,11 @@ export function SignUpForm() {
         </Button>
         <p className="text-center text-[13px] leading-relaxed text-muted">
           By creating an account you agree to the{" "}
-          <Link href="/terms" className="font-semibold text-ink underline underline-offset-4 hover:text-violet">
+          <Link href="/terms" className="font-semibold text-ink underline underline-offset-4 hover:text-link">
             Terms of service
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4 hover:text-violet">
+          <Link href="/privacy" className="font-semibold text-ink underline underline-offset-4 hover:text-link">
             Privacy policy
           </Link>
           .
@@ -86,7 +86,7 @@ export function SignUpForm() {
 
       <p className="text-center text-[15px] text-muted">
         Already have an account?{" "}
-        <Link href="/sign-in" className="font-semibold text-violet underline-offset-4 hover:underline">
+        <Link href="/sign-in" className="font-semibold text-link underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

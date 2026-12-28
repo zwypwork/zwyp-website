@@ -8,17 +8,17 @@ export function LiveItems({ items, title }: { items: PublicListing[]; title: str
   if (items.length === 0) return null;
   return (
     <section className="mt-12">
-      <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.2rem)] leading-tight text-ink-violet">{title}</h2>
+      <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.2rem)] leading-tight text-heading">{title}</h2>
       <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.id}>
             <Link href={`/listings/${item.id}`} prefetch={false} rel="nofollow" className="hang">
               <svg aria-hidden viewBox="0 0 100 24" preserveAspectRatio="none" className="hang-rope">
-                <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-lilac)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-edge)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
               </svg>
               <span className="hang-swing">
                 <svg aria-hidden viewBox="0 0 14 38" className="hang-cord !-top-[25px]">
-                  <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-ink-violet)" strokeWidth="1.6" />
+                  <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-cord)" strokeWidth="1.6" />
                 </svg>
                 <span aria-hidden className="hang-eyelet" />
                 <span className="hang-face flex-1">

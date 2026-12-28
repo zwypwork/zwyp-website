@@ -23,7 +23,7 @@ export const metadata = pageMeta({
   description: SITE_DESCRIPTION,
 });
 
-const linkStyle = "font-semibold text-violet underline-offset-4 hover:underline";
+const linkStyle = "font-semibold text-link underline-offset-4 hover:underline";
 
 const QUESTIONS = [
   {
@@ -105,7 +105,7 @@ export default async function HomePage() {
         </div>
 
         <section className="tone-violet bg-(--stall) text-white">
-          <Valance className="[--stall-2:var(--color-marigold)] [--stall:#fff]" />
+          <Valance className="[--stall-2:var(--color-marigold)] [--stall:var(--color-card)]" />
           <div className="shell pt-10 pb-14 lg:pt-14 lg:pb-20">
             <h2 className="max-w-[17ch] font-display text-[clamp(2.2rem,6.4vw,5rem)] leading-[1] tracking-[-0.015em] text-balance">
               That thing in your cupboard is on someone&apos;s wish list.

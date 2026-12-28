@@ -167,12 +167,12 @@ export function Select<T extends string>({
         onClick={() => (open ? close() : openList())}
         onKeyDown={(event) => (open ? onListKey(event) : onTriggerKey(event))}
         className={clsx(
-          "group flex w-full items-center gap-2 text-left font-semibold text-ink-violet ring-1 ring-inset outline-none transition-[box-shadow,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-spark",
+          "group flex w-full items-center gap-2 text-left font-semibold text-heading ring-1 ring-inset outline-none transition-[box-shadow,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-focus",
           size === "sm" ? "h-11 rounded-[10px] px-3.5 text-sm" : "h-13 rounded-(--radius-field) px-4 text-[15px]",
-          invalid ? "bg-white ring-danger/60" : open ? "bg-white ring-spark" : "bg-white ring-line hover:ring-lilac",
+          invalid ? "bg-card ring-danger/60" : open ? "bg-card ring-focus" : "bg-card ring-line hover:ring-edge",
         )}
       >
-        {icon && <Icon name={icon} className="size-[18px] shrink-0 text-violet" />}
+        {icon && <Icon name={icon} className="size-[18px] shrink-0 text-link" />}
         <span className={clsx("flex-1 truncate", !selected && "font-normal text-muted")}>{selected?.label ?? placeholder}</span>
         <Icon
           name="chevronDown"
@@ -194,7 +194,7 @@ export function Select<T extends string>({
             style={{ transformOrigin: upward ? "bottom" : "top" }}
             onPointerDown={(event) => event.preventDefault()}
             className={clsx(
-              "absolute z-50 max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-xl bg-white p-1.5 shadow-lift ring-1 ring-line outline-none",
+              "absolute z-50 max-h-72 min-w-full overflow-y-auto overscroll-contain rounded-xl bg-card p-1.5 shadow-lift ring-1 ring-line outline-none",
               upward ? "bottom-full mb-2" : "top-full mt-2",
             )}
           >
@@ -213,12 +213,12 @@ export function Select<T extends string>({
                   className={clsx(
                     "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm whitespace-nowrap",
                     option.disabled && "cursor-not-allowed opacity-40",
-                    index === active && !option.disabled ? "bg-mist text-ink-violet" : "text-ink",
+                    index === active && !option.disabled ? "bg-mist text-heading" : "text-ink",
                     isSelected && "font-semibold",
                   )}
                 >
                   {option.label}
-                  {isSelected && <Icon name="check" className="size-4 text-violet" />}
+                  {isSelected && <Icon name="check" className="size-4 text-link" />}
                 </li>
               );
             })}

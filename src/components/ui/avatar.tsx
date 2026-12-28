@@ -40,7 +40,7 @@ export function Avatar({ name, src, className, size = 96 }: AvatarProps) {
   return (
     <span
       className={clsx(
-        "relative grid shrink-0 place-items-center overflow-hidden rounded-[32%] bg-mist font-display text-violet",
+        "relative grid shrink-0 place-items-center overflow-hidden rounded-[32%] bg-mist font-display text-link",
         className,
       )}
       style={{ width: size, height: size, fontSize: size * 0.36 }}

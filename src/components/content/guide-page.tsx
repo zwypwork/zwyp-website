@@ -37,11 +37,11 @@ export function GuidePage({ guide, intro, children }: { guide: Guide; intro: Rea
         </Link>
       </div>
       <nav lang="en" aria-label="More guides" className="mt-14">
-        <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Read next</h2>
+        <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">Read next</h2>
         <ul className="mt-3 flex flex-col gap-2">
           {readNext(guide).map((other) => (
             <li key={other.path}>
-              <Link href={other.path} lang={other.language} className="font-semibold text-violet underline-offset-4 hover:underline">
+              <Link href={other.path} lang={other.language} className="font-semibold text-link underline-offset-4 hover:underline">
                 {other.heading}
               </Link>
             </li>
@@ -55,10 +55,10 @@ export function GuidePage({ guide, intro, children }: { guide: Guide; intro: Rea
 /** A comparison people can scan. Scrolls sideways on small screens. */
 export function CompareTable({ caption, head, rows }: { caption: string; head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-line" tabIndex={0} role="region" aria-label={caption}>
+    <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-line" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full min-w-[560px] text-left text-[15px] leading-relaxed">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-mist text-ink-violet">
+        <thead className="bg-mist text-heading">
           <tr>
             {head.map((cell) => (
               <th key={cell} scope="col" className="px-4 py-3 font-semibold">

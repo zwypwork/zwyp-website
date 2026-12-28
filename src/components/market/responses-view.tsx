@@ -67,7 +67,7 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
       <div className="flex w-full max-w-3xl flex-col gap-8">
 
         {picked && (
-          <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5">
+          <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-card p-5">
             <Avatar name={nameOf(picked)} src={picked.people[picked.requesterId]?.photoUrl} size={44} />
             <p className="min-w-0 flex-1 text-[15px] text-ink">
               <span className="font-semibold">
@@ -82,7 +82,7 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         {listing.status === "paused" && open.length > 0 && (
-          <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
+          <p className="rounded-(--radius-field) bg-amber-tint px-4 py-3 text-sm text-amber">
             This item is paused. Resume it from the listing before you pick someone.
           </p>
         )}
@@ -115,7 +115,7 @@ export function ResponsesView({ params }: { params: Promise<{ id: string }> }) {
             <h2 id="closed-heading" className="font-semibold text-ink">
               Closed
             </h2>
-            <ul className="flex flex-col divide-y divide-line rounded-2xl bg-white ring-1 ring-line">
+            <ul className="flex flex-col divide-y divide-line rounded-2xl bg-card ring-1 ring-line">
               {closed.map((deal) => {
                 const status = effectiveStatus(deal, now);
                 return (
@@ -192,7 +192,7 @@ function ResponseCard({ deal, listing, me, deals, others, now, onPickError }: Re
   }
 
   return (
-    <article className="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-line/60">
+    <article className="flex flex-col gap-4 rounded-2xl bg-card p-5 ring-1 ring-line/60">
       <div className="flex items-center gap-3">
         <Link href={`/members/${deal.requesterId}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <Avatar name={name} src={deal.people[deal.requesterId]?.photoUrl} size={44} />
@@ -203,7 +203,7 @@ function ResponseCard({ deal, listing, me, deals, others, now, onPickError }: Re
         </Link>
         <span className="shrink-0 text-right text-[13px] text-muted">
           {timeAgo(deal.createdAt, now || undefined)}
-          {left && <span className="block font-semibold text-[#8a4b00]">{left}</span>}
+          {left && <span className="block font-semibold text-amber">{left}</span>}
         </span>
       </div>
 
@@ -215,13 +215,13 @@ function ResponseCard({ deal, listing, me, deals, others, now, onPickError }: Re
           <span className="min-w-0 truncate text-[15px] font-semibold text-ink">{responseTerms(deal)}</span>
         </Link>
       ) : (
-        <p className="text-[15px] font-semibold text-violet">{responseTerms(deal)}</p>
+        <p className="text-[15px] font-semibold text-link">{responseTerms(deal)}</p>
       )}
 
       {waitingOnThem ? (
         <p className="text-[15px] text-muted">
           You asked for their {deal.counter?.listing.title} instead.{" "}
-          <Link href={`/deals/${deal.id}`} className="font-semibold text-violet hover:underline">
+          <Link href={`/deals/${deal.id}`} className="font-semibold text-link hover:underline">
             See the offer
           </Link>
         </p>

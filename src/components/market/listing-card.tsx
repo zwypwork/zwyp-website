@@ -47,11 +47,11 @@ export function ListingCard({ listing, showStatus, priority, onOpen, tag }: List
   return (
     <article className="hang" data-side={side ?? undefined}>
       <svg aria-hidden viewBox="0 0 100 24" preserveAspectRatio="none" className="hang-rope">
-        <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-lilac)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-edge)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="hang-swing">
         <svg aria-hidden viewBox="0 0 14 38" className="hang-cord !-top-[25px]">
-          <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-ink-violet)" strokeWidth="1.6" />
+          <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-cord)" strokeWidth="1.6" />
         </svg>
         <span aria-hidden className="hang-eyelet" />
         <div className="hang-body">
@@ -60,7 +60,7 @@ export function ListingCard({ listing, showStatus, priority, onOpen, tag }: List
               <ViewTransition name={`item-${listing.id}`} share="morph" default="none">
                 <ListingPhoto src={listing.photos[0] ?? null} alt="" width={320} ratio={1 / 1.12} priority={priority} className="w-full" />
               </ViewTransition>
-              <span className={clsx("flex h-8 items-center gap-1.5 pr-12 pl-3 text-[13px] font-bold", status ? "bg-marigold text-ink-violet" : band.look)}>
+              <span className={clsx("flex h-8 items-center gap-1.5 pr-12 pl-3 text-[13px] font-bold", status ? "bg-marigold text-heading" : band.look)}>
                 <Icon name={status ? "clock" : band.icon} className="size-4" strokeWidth={2.2} />
                 <span className="truncate">{status || band.label}</span>
               </span>
@@ -90,7 +90,7 @@ export function ListingCard({ listing, showStatus, priority, onOpen, tag }: List
         </div>
 
         {tag && !turned && (
-          <span className="pointer-events-none absolute top-8 left-0 z-[2] rounded-r-md bg-marigold py-1 pr-2.5 pl-2 text-[12px] font-bold text-ink-violet sm:top-10">
+          <span className="pointer-events-none absolute top-8 left-0 z-[2] rounded-r-md bg-marigold py-1 pr-2.5 pl-2 text-[12px] font-bold text-heading sm:top-10">
             {tag}
           </span>
         )}
@@ -106,7 +106,7 @@ export function ListingCard({ listing, showStatus, priority, onOpen, tag }: List
           )}
           style={turned ? undefined : ({ "--photo": "calc(100cqw * 1.12 + 16px)" } as React.CSSProperties)}
         >
-          <span className="grid size-10 place-items-center rounded-full bg-white text-ink-violet shadow-lift transition-transform duration-300 group-hover/turn:rotate-180 group-active/turn:scale-90">
+          <span className="grid size-10 place-items-center rounded-full bg-card text-heading shadow-lift transition-transform duration-300 group-hover/turn:rotate-180 group-active/turn:scale-90">
             <Icon name="turn" className="size-5" strokeWidth={2.1} />
           </span>
         </button>
@@ -120,13 +120,13 @@ export function ListingCardSkeleton() {
   return (
     <div aria-hidden className="hang">
       <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="hang-rope">
-        <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-lilac)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d="M0 2Q50 24 100 2" fill="none" stroke="var(--color-edge)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="hang-swing">
         <span className="hang-eyelet" />
         <div className="hang-face">
           <div className="skeleton aspect-[1/1.12]" />
-          <div className="h-8 bg-lilac/60" />
+          <div className="h-8 bg-edge/60" />
           <div className="flex flex-col gap-2 px-3 pt-3 pb-4">
             <div className="skeleton h-4 w-3/4 rounded" />
             <div className="skeleton h-3.5 w-1/2 rounded" />

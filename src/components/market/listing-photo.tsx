@@ -34,7 +34,7 @@ export function ListingPhoto({ src, alt, width, ratio, className, priority }: Li
 
   if (!src) {
     return (
-      <div className={clsx("grid place-items-center bg-mist text-lilac", className)} style={ratio ? { aspectRatio: ratio } : undefined}>
+      <div className={clsx("grid place-items-center bg-mist text-edge", className)} style={ratio ? { aspectRatio: ratio } : undefined}>
         <Icon name="image" className="size-9" />
       </div>
     );

@@ -47,8 +47,8 @@ export function CoinsView() {
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10">
         <div className="flex flex-col gap-7">
           {wallet.pending > 0 && (
-            <p className="rounded-2xl bg-white px-5 py-4 text-ink">
-              <span className="font-display text-xl text-ink-violet tabular-nums">{wallet.pending}</span> more on the way. New coins wait {settings.pendingHours} hours before you can use them.
+            <p className="rounded-2xl bg-card px-5 py-4 text-ink">
+              <span className="font-display text-xl text-heading tabular-nums">{wallet.pending}</span> more on the way. New coins wait {settings.pendingHours} hours before you can use them.
             </p>
           )}
 
@@ -57,7 +57,7 @@ export function CoinsView() {
           ))}
 
           <section aria-labelledby="use-heading" className="flex flex-col gap-3">
-            <h2 id="use-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+            <h2 id="use-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
               Use your coins
             </h2>
             <Way href="/shop" icon="bag" title="Pay less in the Shop" body={`${settings.coinsPerRupee} coins take ₹1 off, up to ${settings.maxCoinPercent}% of the price.`} />
@@ -65,7 +65,7 @@ export function CoinsView() {
           </section>
 
           <section aria-labelledby="earn-heading" className="flex flex-col gap-2 text-[15px] leading-relaxed text-muted">
-            <h2 id="earn-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+            <h2 id="earn-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
               Earn more
             </h2>
             <p>
@@ -80,7 +80,7 @@ export function CoinsView() {
         </div>
 
         <section aria-labelledby="history-heading" className="surface flex flex-col gap-3 rounded-(--radius-panel) p-5 sm:p-7">
-          <h2 id="history-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+          <h2 id="history-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
             History
           </h2>
           {entries === undefined ? (
@@ -114,7 +114,7 @@ export function CoinsView() {
 function Way({ href, icon, title, body }: { href: string; icon: "bag" | "sparkle"; title: string; body: string }) {
   return (
     <Link href={href} className="row-card">
-      <Icon name={icon} className="size-6 text-violet" />
+      <Icon name={icon} className="size-6 text-link" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold text-ink">{title}</span>
         <span className="text-sm text-muted">{body}</span>

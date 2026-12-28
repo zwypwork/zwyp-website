@@ -103,7 +103,7 @@ function InAppNotice({ app }: { app: string }) {
         Open zwyp.in in Chrome or Safari (use the menu and choose &ldquo;Open in browser&rdquo;), or sign in with email
         below.
       </p>
-      <button type="button" onClick={copyLink} className="mt-2 font-semibold text-violet underline-offset-2 hover:underline">
+      <button type="button" onClick={copyLink} className="mt-2 font-semibold text-link underline-offset-2 hover:underline">
         {copied ? "Link copied" : "Copy link"}
       </button>
     </div>

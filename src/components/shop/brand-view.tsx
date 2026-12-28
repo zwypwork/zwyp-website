@@ -84,7 +84,7 @@ export function BrandView({ params }: { params: Promise<{ id: string }> }) {
 
       {written.length > 0 && (
         <section aria-labelledby="reviews-heading" className="flex flex-col gap-4">
-          <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+          <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
             What buyers say
           </h2>
           <ul className="flex flex-col divide-y divide-line">

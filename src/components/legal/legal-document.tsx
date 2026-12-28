@@ -35,8 +35,8 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">{title}</h2>
-      <div className="mt-3 flex flex-col gap-4 text-[16px] leading-[1.7] text-ink [&_a]:font-semibold [&_a]:text-violet [&_a]:underline-offset-4 hover:[&_a]:underline [&_li]:pl-1 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-6">
+      <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">{title}</h2>
+      <div className="mt-3 flex flex-col gap-4 text-[16px] leading-[1.7] text-ink [&_a]:font-semibold [&_a]:text-link [&_a]:underline-offset-4 hover:[&_a]:underline [&_li]:pl-1 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-6">
         {children}
       </div>
     </section>

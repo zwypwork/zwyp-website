@@ -28,7 +28,7 @@ function useBadges() {
 function Badge({ count }: { count?: number }) {
   if (!count) return null;
   return (
-    <span className="absolute -top-1 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-marigold px-1 text-[11px] font-bold text-ink-violet tabular-nums">
+    <span className="absolute -top-1 -right-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-marigold px-1 text-[11px] font-bold text-heading tabular-nums">
       {count > 9 ? "9+" : count}
     </span>
   );
@@ -47,9 +47,9 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)]">
         <div className="shell flex h-15 items-center justify-between gap-4 lg:h-16">
-          <Wordmark href="/feed" className="text-ink-violet" />
+          <Wordmark href="/feed" className="text-heading" />
           <TopNav tabs={[BROWSE, DASHBOARD, SHOP, COMMUNITY, COINS]} />
           <div className="-mr-1 flex items-center sm:gap-1">
             <HeaderLink href="/coins" label="Coins" icon="coin" className="lg:hidden" />
@@ -79,11 +79,11 @@ function HeaderLink({ href, label, icon, count = 0, dot, className }: { href: st
       href={href}
       aria-label={count ? `${label}, ${count} waiting` : label}
       title={label}
-      className={clsx("grid size-11 place-items-center rounded-xl text-ink-violet transition-colors hover:bg-mist", className)}
+      className={clsx("grid size-11 place-items-center rounded-xl text-heading transition-colors hover:bg-mist", className)}
     >
       <span className="relative">
         <Icon name={icon} className="size-6" />
-        {dot ? count > 0 && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-danger ring-2 ring-white" /> : <Badge count={count} />}
+        {dot ? count > 0 && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-brick ring-2 ring-card" /> : <Badge count={count} />}
       </span>
     </Link>
   );

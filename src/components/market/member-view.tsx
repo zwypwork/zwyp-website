@@ -85,7 +85,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
         )}
         {(member.wants.categoryIds.length > 0 || member.wants.keywords.length > 0) && (
           <section aria-labelledby="wants-heading" className="flex flex-col gap-4">
-            <h2 id="wants-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+            <h2 id="wants-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
               Looking for
             </h2>
             <WantsRack wants={member.wants} label={`What ${member.displayName} is looking for`} />
@@ -93,7 +93,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
         )}
         <div className="flex flex-col gap-12">
           <section aria-labelledby="listings-heading" className="flex flex-col gap-5">
-            <h2 id="listings-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+            <h2 id="listings-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
               Up for grabs
             </h2>
             {listings === undefined ? (
@@ -111,7 +111,7 @@ export function MemberView({ params }: { params: Promise<{ uid: string }> }) {
             )}
           </section>
           <section aria-labelledby="reviews-heading" className="flex flex-col gap-5">
-            <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+            <h2 id="reviews-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
               Reviews
             </h2>
             <Reviews ratings={ratings ?? []} />

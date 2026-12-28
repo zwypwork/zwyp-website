@@ -32,7 +32,7 @@ export function StepFrame({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.04] text-ink-violet text-balance">
+        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.04] text-heading text-balance">
           {title}
         </h1>
         <p className="text-pretty text-[15px] leading-relaxed text-muted sm:text-base">{description}</p>

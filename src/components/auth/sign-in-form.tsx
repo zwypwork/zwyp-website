@@ -61,7 +61,7 @@ export function SignInForm() {
           />
           <Link
             href="/forgot-password"
-            className="self-end text-sm font-medium text-violet underline-offset-4 hover:underline"
+            className="self-end text-sm font-medium text-link underline-offset-4 hover:underline"
           >
             Forgot password?
           </Link>
@@ -73,7 +73,7 @@ export function SignInForm() {
 
       <p className="text-center text-[15px] text-muted">
         New to Zwyp?{" "}
-        <Link href="/sign-up" className="font-semibold text-violet underline-offset-4 hover:underline">
+        <Link href="/sign-up" className="font-semibold text-link underline-offset-4 hover:underline">
           Create an account
         </Link>
       </p>

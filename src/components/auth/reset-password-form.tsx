@@ -36,7 +36,7 @@ export function ResetPasswordForm() {
     <div className="flex flex-col gap-7">
       <Link
         href="/sign-in"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-violet"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted hover:text-link"
       >
         <Icon name="arrowLeft" className="size-4" />
         Back to sign in
@@ -50,7 +50,7 @@ export function ResetPasswordForm() {
             animate={{ opacity: 1, y: 0 }}
             className="flex flex-col gap-5"
           >
-            <span className="grid size-14 place-items-center rounded-xl bg-mist text-violet">
+            <span className="grid size-14 place-items-center rounded-xl bg-mist text-link">
               <Icon name="mail" className="size-7" draw />
             </span>
             <AuthHeading title="Check your inbox">

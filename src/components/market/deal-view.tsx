@@ -108,7 +108,7 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           </Link>
 
           {deal.note && (
-            <blockquote className="rounded-2xl rounded-bl-sm bg-white px-5 py-4 text-[1.0625rem] leading-relaxed text-ink ring-1 ring-line">
+            <blockquote className="rounded-2xl rounded-bl-sm bg-card px-5 py-4 text-[1.0625rem] leading-relaxed text-ink ring-1 ring-line">
               <span className="mb-1 block text-sm text-muted">
                 {deal.requesterId === profile.uid ? "What you wrote" : `What ${other.displayName} wrote`}
               </span>
@@ -123,8 +123,8 @@ export function DealView({ params }: { params: Promise<{ id: string }> }) {
           {chatOpen ? (
             <Chat deal={deal} me={profile} closed={status === "completed"} />
           ) : (
-            <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) bg-white px-6 py-12 text-center ring-1 ring-line">
-              <Icon name="chat" className="size-9 text-violet" />
+            <div className="flex flex-col items-center gap-3 rounded-(--radius-panel) bg-card px-6 py-12 text-center ring-1 ring-line">
+              <Icon name="chat" className="size-9 text-link" />
               <p className="max-w-[34ch] text-[15px] text-muted">
                 {status === "pending" || status === "countered"
                   ? deal.ownerId === profile.uid
@@ -145,7 +145,7 @@ function ItemTile({ item, label }: { item: ListingSnapshot | null; label: string
   return (
     <Link href={`/listings/${item.id}`} className="group relative flex min-w-0 flex-1 flex-col pt-8">
       <Rope />
-      <span className="flex flex-1 origin-top flex-col overflow-hidden rounded-b-2xl bg-white transition-transform duration-500 ease-(--ease-settle) [clip-path:polygon(0_28px,28px_0,calc(100%-28px)_0,100%_28px,100%_100%,0_100%)] group-hover:rotate-[-1.5deg]">
+      <span className="flex flex-1 origin-top flex-col overflow-hidden rounded-b-2xl bg-card transition-transform duration-500 ease-(--ease-settle) [clip-path:polygon(0_28px,28px_0,calc(100%-28px)_0,100%_28px,100%_100%,0_100%)] group-hover:rotate-[-1.5deg]">
         <ListingPhoto src={item.photo} alt="" width={320} ratio={1} className="w-full" />
         <span className="flex flex-col gap-0.5 px-3.5 pt-2.5 pb-3.5">
           <span className="text-sm text-muted">{label}</span>
@@ -171,7 +171,7 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
           <span className="grid size-11 place-items-center rounded-full bg-violet text-white">
             <Icon name="gift" />
           </span>
-          <span className="font-display text-xl leading-tight text-ink-violet">
+          <span className="font-display text-xl leading-tight text-heading">
             Free{iOwnTarget ? `, for ${requesterName}` : ", for you"}
           </span>
         </div>
@@ -187,7 +187,7 @@ function Items({ deal, uid }: { deal: Deal; uid: string }) {
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-[13px] text-muted">Price, paid at the meet-up</span>
-          <span className="font-display text-3xl text-ink-violet tabular-nums">{formatPrice(deal.price)}</span>
+          <span className="font-display text-3xl text-heading tabular-nums">{formatPrice(deal.price)}</span>
         </div>
       </div>
     );
@@ -306,7 +306,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
           Decline
         </Button>
         {rivals > 0 && (
-          <Link href={`/listings/${deal.listing.id}/responses`} className="w-full text-sm font-semibold text-violet hover:underline">
+          <Link href={`/listings/${deal.listing.id}/responses`} className="w-full text-sm font-semibold text-link hover:underline">
             See all {rivals + 1} responses
           </Link>
         )}
@@ -338,7 +338,7 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         body={deal.counter.note ?? `Accept to swap your ${counterItem.title} for their ${deal.listing.title}.`}
         aside={left && `${left} to reply`}
       >
-        <div className="flex w-full items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-line">
+        <div className="flex w-full items-center gap-3 rounded-xl bg-card p-3 ring-1 ring-line">
           <ListingPhoto src={counterItem.photo} alt="" width={48} ratio={1} className="size-12 rounded-lg" />
           <span className="text-sm font-semibold text-ink">{counterItem.title}</span>
         </div>
@@ -370,12 +370,12 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
         }
       >
         {stalled && (
-          <p className="w-full rounded-xl bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
+          <p className="w-full rounded-xl bg-amber-tint px-4 py-3 text-sm text-amber">
             {other.displayName} marked this done over a week ago. Confirm it, or tell us if something went wrong.
           </p>
         )}
         {otherStalled && (
-          <p className="w-full rounded-xl bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
+          <p className="w-full rounded-xl bg-amber-tint px-4 py-3 text-sm text-amber">
             It&apos;s been over a week. If the meet-up didn&apos;t happen, report it so the team can help.
           </p>
         )}
@@ -505,12 +505,12 @@ function NextStep({ deal, me }: { deal: Deal; me: UserProfile }) {
 
 function Step({ title, body, aside, children }: { title: string; body: string; aside?: string | null; children?: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line sm:p-6">
+    <section className="flex flex-col gap-4 rounded-(--radius-panel) bg-card p-5 ring-1 ring-line sm:p-6">
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="font-display text-[1.4rem] leading-tight text-ink-violet">{title}</h2>
+          <h2 className="font-display text-[1.4rem] leading-tight text-heading">{title}</h2>
           {aside && (
-            <span className="flex items-center gap-1 text-[13px] font-semibold text-[#8a4b00]">
+            <span className="flex items-center gap-1 text-[13px] font-semibold text-amber">
               <Icon name="clock" className="size-4" />
               {aside}
             </span>
@@ -563,8 +563,8 @@ function CounterDialog({ deal, me, open, onClose }: { deal: Deal; me: UserProfil
             <label
               key={item.id}
               className={clsx(
-                "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset",
-                chosen === item.id ? "ring-2 ring-violet" : "ring-1 ring-line hover:ring-lilac",
+                "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-card ring-inset",
+                chosen === item.id ? "ring-2 ring-link" : "ring-1 ring-line hover:ring-edge",
               )}
             >
               <input type="radio" name="counter" checked={chosen === item.id} onChange={() => setChosen(item.id)} className="sr-only" />
@@ -581,7 +581,7 @@ function CounterDialog({ deal, me, open, onClose }: { deal: Deal; me: UserProfil
           maxLength={300}
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          className="rounded-(--radius-field) bg-white px-4 py-3 text-[15px] font-normal ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+          className="rounded-(--radius-field) bg-card px-4 py-3 text-[15px] font-normal ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-focus"
         />
       </label>
       <FormAlert message={error} />
@@ -612,9 +612,9 @@ function RateForm({ deal, me }: { deal: Deal; me: UserProfile }) {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line sm:p-6">
+    <section className="flex flex-col gap-4 rounded-(--radius-panel) bg-card p-5 ring-1 ring-line sm:p-6">
       <div className="flex flex-col gap-1.5">
-        <h2 className="font-display text-[1.4rem] leading-tight text-ink-violet">How was {other.displayName}?</h2>
+        <h2 className="font-display text-[1.4rem] leading-tight text-heading">How was {other.displayName}?</h2>
         <p className="text-[15px] text-muted">Your rating shows on their profile and helps others trade safely.</p>
       </div>
       <div role="radiogroup" aria-label="Stars" className="flex gap-1">
@@ -628,7 +628,7 @@ function RateForm({ deal, me }: { deal: Deal; me: UserProfile }) {
             onClick={() => setStars(value)}
             className={clsx(
               "grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist",
-              value <= stars ? "text-marigold [&_path]:fill-current" : "text-lilac",
+              value <= stars ? "text-marigold [&_path]:fill-current" : "text-edge",
             )}
           >
             <Icon name="star" className="size-8" />
@@ -642,7 +642,7 @@ function RateForm({ deal, me }: { deal: Deal; me: UserProfile }) {
         onChange={(event) => setReview(event.target.value)}
         aria-label="Review (optional)"
         placeholder="Optional: on time, item as described, easy to deal with?"
-        className="rounded-(--radius-field) bg-paper px-4 py-3 text-[15px] ring-1 ring-line ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-spark"
+        className="rounded-(--radius-field) bg-paper px-4 py-3 text-[15px] ring-1 ring-line ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-focus"
       />
       <FormAlert message={error} />
       <Button onClick={send} disabled={stars === 0} loading={sending} loadingLabel="Saving rating" className="sm:w-fit">
@@ -685,7 +685,7 @@ function Chat({ deal, me, closed }: { deal: Deal; me: UserProfile; closed: boole
   }
 
   return (
-    <section aria-label={`Chat with ${other.displayName}`} className="flex h-[min(70dvh,620px)] flex-col overflow-hidden rounded-(--radius-panel) bg-white ring-1 ring-line">
+    <section aria-label={`Chat with ${other.displayName}`} className="flex h-[min(70dvh,620px)] flex-col overflow-hidden rounded-(--radius-panel) bg-card ring-1 ring-line">
       <header className="flex items-center gap-3 border-b border-line px-5 py-3.5">
         <Avatar name={other.displayName} src={other.photoUrl} size={34} />
         <span className="font-semibold text-ink">{other.displayName}</span>
@@ -742,7 +742,7 @@ function Chat({ deal, me, closed }: { deal: Deal; me: UserProfile; closed: boole
               }
             }}
             placeholder="Write a message"
-            className="max-h-32 min-h-11 w-full resize-none rounded-xl bg-paper px-4 py-2.5 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+            className="max-h-32 min-h-11 w-full resize-none rounded-xl bg-paper px-4 py-2.5 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-focus"
           />
         </label>
         <Button type="submit" size="sm" loading={sending} loadingLabel="Sending" disabled={!text.trim()} aria-label="Send message" className="!h-11 !w-11 !px-0">

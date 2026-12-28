@@ -113,11 +113,11 @@ function DetailSkeleton() {
 export function Rope() {
   return (
     <>
-      <svg aria-hidden viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute -inset-x-4 top-0 h-6 w-[calc(100%+2rem)] text-lilac">
+      <svg aria-hidden viewBox="0 0 400 24" preserveAspectRatio="none" className="absolute -inset-x-4 top-0 h-6 w-[calc(100%+2rem)] text-edge">
         <path d="M0 2Q200 26 400 2" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       </svg>
       <svg aria-hidden viewBox="0 0 14 38" className="absolute top-2.5 left-1/2 z-[2] -ml-3 h-12 w-6">
-        <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-ink-violet)" strokeWidth="1.5" />
+        <path d="M7 1C2 12 3 26 7 36 11 26 12 12 7 1Z" fill="none" stroke="var(--color-cord)" strokeWidth="1.5" />
       </svg>
       <span aria-hidden className="absolute top-11 left-1/2 z-[1] -ml-3 size-6 rounded-full border-[5px] border-white bg-ink-violet" />
     </>
@@ -176,7 +176,7 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="chip absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 left-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-heading transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronLeft" />
             </button>
@@ -184,11 +184,11 @@ function Gallery({ listing }: { listing: Listing }) {
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="chip absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-violet transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+              className="chip absolute top-1/2 right-3 grid size-11 -translate-y-1/2 place-items-center rounded-full text-heading transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
             >
               <Icon name="chevronRight" />
             </button>
-            <span className="chip absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md px-2.5 py-1 text-[13px] font-bold text-ink-violet tabular-nums">
+            <span className="chip absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md px-2.5 py-1 text-[13px] font-bold text-heading tabular-nums">
               {index + 1} / {count}
             </span>
           </>
@@ -206,7 +206,7 @@ function Gallery({ listing }: { listing: Listing }) {
                 aria-current={photoIndex === index}
                 className={clsx(
                   "block overflow-hidden rounded-xl ring-offset-2 ring-offset-paper transition",
-                  photoIndex === index ? "ring-2 ring-violet" : "opacity-70 hover:opacity-100",
+                  photoIndex === index ? "ring-2 ring-link" : "opacity-70 hover:opacity-100",
                 )}
               >
                 <ListingPhoto src={url} alt="" width={76} ratio={1} className="size-19" />
@@ -227,7 +227,7 @@ function Summary({ listing, views }: { listing: Listing; views: number | null })
           {LISTING_STATUS_LABEL[listing.status]}
         </StatusPill>
       )}
-      <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-ink-violet">{listing.title}</h1>
+      <h1 className="font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] tracking-[-0.01em] text-balance break-words text-heading">{listing.title}</h1>
 
       {listing.type && (
         <div className={clsx("rounded-2xl p-5", `band-${listing.type}`)}>
@@ -410,7 +410,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
           href={`/listings/${listing.id}/stats`}
           className="row-card text-[15px] font-semibold text-ink"
         >
-          <Icon name="chart" className="text-violet" />
+          <Icon name="chart" className="text-link" />
           {listing.views > 0 ? `${countOf(listing.views, "view")} so far` : "Views and saves"}
           <Icon name="chevronRight" className="ml-auto text-muted" />
         </Link>
@@ -448,7 +448,7 @@ function OwnerPanel({ listing }: { listing: Listing }) {
                     name={deal.people[deal.requesterId]?.displayName ?? "Member"}
                     src={deal.people[deal.requesterId]?.photoUrl}
                     size={40}
-                    className="ring-3 ring-white"
+                    className="ring-3 ring-card"
                   />
                 ))}
               </span>

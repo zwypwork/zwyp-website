@@ -42,7 +42,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         <span className="line-clamp-2 leading-snug font-bold text-ink">{product.title}</span>
         <span className="truncate text-sm text-muted">{product.brandName}</span>
         {off > 0 && (
-          <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-[#8a4b00]">
+          <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-amber">
             <Icon name="coin" className="size-[18px]" />
             {formatPrice(off)} off with coins
           </span>
@@ -118,8 +118,8 @@ export function TextArea({ label, error, hint, className, ...rest }: ComponentPr
         id={id}
         aria-invalid={error ? true : undefined}
         className={clsx(
-          "rounded-(--radius-field) bg-white px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-spark",
-          error ? "ring-danger/60" : "ring-line hover:ring-lilac",
+          "rounded-(--radius-field) bg-card px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-focus",
+          error ? "ring-danger/60" : "ring-line hover:ring-edge",
         )}
         {...rest}
       />
@@ -139,7 +139,7 @@ export function StarPicker({ value, onChange }: { value: number; onChange: (star
           aria-checked={value === star}
           aria-label={`${star} star${star > 1 ? "s" : ""}`}
           onClick={() => onChange(star)}
-          className={clsx("grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist", star <= value ? "text-marigold [&_path]:fill-current" : "text-lilac")}
+          className={clsx("grid size-11 place-items-center rounded-lg transition-colors hover:bg-mist", star <= value ? "text-marigold [&_path]:fill-current" : "text-edge")}
         >
           <Icon name="star" className="size-8" />
         </button>

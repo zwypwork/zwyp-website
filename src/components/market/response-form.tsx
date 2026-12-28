@@ -81,7 +81,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
             { swap: true, title: "Offer a swap", body: "Give an item of yours" },
             { swap: false, title: "Ask for it free", body: "Say why you need it" },
           ].map((way) => (
-            <label key={way.title} className="choice !bg-white has-[:checked]:!bg-violet">
+            <label key={way.title} className="choice !bg-card has-[:checked]:!bg-violet">
               <input
                 type="radio"
                 name="way"
@@ -101,11 +101,11 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
 
       {withItem && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-3 font-display text-[1.3rem] leading-tight text-ink-violet text-balance">What will you give in return?</legend>
+          <legend className="mb-3 font-display text-[1.3rem] leading-tight text-heading text-balance">What will you give in return?</legend>
           {!myListings ? (
             <p className="text-sm text-muted">Loading your items…</p>
           ) : options.length === 0 ? (
-            <div className="flex flex-col items-start gap-3 rounded-xl bg-white p-4 ring-1 ring-line">
+            <div className="flex flex-col items-start gap-3 rounded-xl bg-card p-4 ring-1 ring-line">
               <p className="text-sm text-muted">You have nothing live to offer. List the thing you&apos;d give, then come back.</p>
               <Link href="/listings/new" className={buttonStyles("secondary", "sm")}>
                 <Icon name="plus" className="size-[18px]" />
@@ -120,8 +120,8 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
                   <label
                     key={item.id}
                     className={clsx(
-                      "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-white ring-inset transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet",
-                      selected ? "ring-2 ring-violet" : "ring-1 ring-line hover:ring-lilac",
+                      "flex cursor-pointer flex-col overflow-hidden rounded-xl bg-card ring-inset transition-shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+                      selected ? "ring-2 ring-link" : "ring-1 ring-line hover:ring-edge",
                     )}
                   >
                     <input
@@ -137,7 +137,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
                     <ListingPhoto src={item.photos[0] ?? null} alt="" width={200} ratio={1} className="w-full" />
                     <span className="flex items-center gap-2 px-3 py-2.5">
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{item.title}</span>
-                      {selected && <Icon name="check" className="size-4 text-violet" strokeWidth={2.4} />}
+                      {selected && <Icon name="check" className="size-4 text-link" strokeWidth={2.4} />}
                     </span>
                   </label>
                 );
@@ -150,7 +150,7 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
 
       {!withItem && (
         <div className="flex flex-col gap-2">
-          <label htmlFor={reasonId} className="font-display text-[1.3rem] leading-tight text-ink-violet text-balance">
+          <label htmlFor={reasonId} className="font-display text-[1.3rem] leading-tight text-heading text-balance">
             Why should I give it to you?
           </label>
           <textarea
@@ -163,8 +163,8 @@ export function ResponseForm({ listing, type }: { listing: Listing; type: Listin
             aria-invalid={Boolean(errors.reason)}
             aria-describedby={errors.reason ? `${reasonId}-error` : undefined}
             className={clsx(
-              "rounded-(--radius-field) bg-white px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-spark",
-              errors.reason ? "ring-danger/60" : "ring-line hover:ring-lilac",
+              "rounded-(--radius-field) bg-card px-4 py-3 text-[15px] text-ink ring-1 ring-inset outline-none placeholder:text-muted/70 focus:ring-2 focus:ring-focus",
+              errors.reason ? "ring-danger/60" : "ring-line hover:ring-edge",
             )}
           />
           {errors.reason && (

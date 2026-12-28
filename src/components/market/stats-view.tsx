@@ -52,17 +52,17 @@ export function StatsView({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex items-center gap-4">
           <ListingPhoto src={listing.photos[0] ?? null} alt="" width={80} ratio={1} className="size-20 shrink-0 rounded-xl" />
           <div className="min-w-0">
-            <h1 className="font-display text-[clamp(1.6rem,4vw,2.2rem)] leading-[1.08] text-ink-violet text-balance">{listing.title}</h1>
+            <h1 className="font-display text-[clamp(1.6rem,4vw,2.2rem)] leading-[1.08] text-heading text-balance">{listing.title}</h1>
             <p className="text-[15px] text-muted">Listed {timeAgo(listing.createdAt)}</p>
           </div>
         </div>
 
-        <Stubs label="Totals" items={totals} className="[&_li]:border-white! [&_li>*]:bg-mist/70" />
+        <Stubs label="Totals" items={totals} className="[&_li]:border-card! [&_li>*]:bg-mist/70" />
 
         <ViewsByDay days={stats?.days ?? {}} now={now} />
 
         {rank > 0 && (
-          <p className="rounded-xl bg-[#fff0d1] px-4 py-3 text-[15px] font-semibold text-[#8a4b00]">
+          <p className="rounded-xl bg-amber-tint px-4 py-3 text-[15px] font-semibold text-amber">
             Number {rank} on Trending in {trending?.city}
           </p>
         )}
@@ -101,7 +101,7 @@ function ViewsByDay({ days, now }: { days: Record<string, number>; now: number }
           <li key={day.key} className="flex flex-col items-center gap-1.5 text-[13px] text-muted">
             <span className="flex h-32 w-full flex-col items-center justify-end gap-1 border-b border-line">
               <span className="font-semibold text-ink tabular-nums">{day.views}</span>
-              <span className={clsx("w-full max-w-9 rounded-t-[6px]", index === 6 ? "bg-marigold" : "bg-violet")} style={{ height: `${(day.views / most) * 75}%` }} />
+              <span className={clsx("w-full max-w-9 rounded-t-[6px]", index === 6 ? "bg-marigold" : "bg-link")} style={{ height: `${(day.views / most) * 75}%` }} />
             </span>
             {day.label}
           </li>

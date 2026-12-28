@@ -69,7 +69,7 @@ function Card({ card }: { card: ScratchCard }) {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
-        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.05] text-balance text-ink-violet">
+        <h1 className="font-display text-[clamp(1.95rem,4.6vw,2.8rem)] leading-[1.05] text-balance text-heading">
           {done ? `You won ${prize.amount + prize.bonus} coins` : "Scratch to see what you won"}
         </h1>
         <p className="mt-1 text-[15px] text-muted">For your swap with {card.withName}</p>
@@ -80,8 +80,8 @@ function Card({ card }: { card: ScratchCard }) {
           {prize ? (
             <>
               <Coin size={84} className="mx-auto mb-2" />
-              <span className="font-display text-[5rem] leading-none text-ink-violet tabular-nums">+{prize.amount}</span>
-              {prize.bonus > 0 && <span className="font-semibold text-ink-violet">and {prize.bonus} for your first swap</span>}
+              <span className="font-display text-[5rem] leading-none text-heading tabular-nums">+{prize.amount}</span>
+              {prize.bonus > 0 && <span className="font-semibold text-heading">and {prize.bonus} for your first swap</span>}
             </>
           ) : (
             asking && <span className="text-muted">Opening…</span>

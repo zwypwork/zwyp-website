@@ -3,8 +3,8 @@ import { clsx } from "clsx";
 export type PillTone = "violet" | "marigold" | "success" | "muted" | "danger" | "white";
 
 const TONES: Record<PillTone, string> = {
-  violet: "bg-mist text-violet",
-  marigold: "bg-marigold text-ink-violet",
+  violet: "bg-mist text-link",
+  marigold: "bg-marigold text-heading",
   success: "bg-success/10 text-success",
   muted: "bg-line/70 text-muted",
   white: "bg-white text-ink-violet",

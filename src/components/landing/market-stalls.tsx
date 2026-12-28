@@ -50,7 +50,7 @@ const STALLS: StallCard[] = [
 export function MarketStalls() {
   return (
     <section aria-labelledby="stalls-heading" className="shell py-12 lg:py-20">
-      <h2 id="stalls-heading" className="max-w-[18ch] font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] text-balance text-ink-violet">
+      <h2 id="stalls-heading" className="max-w-[18ch] font-display text-[clamp(1.95rem,4.6vw,3.1rem)] leading-[1.04] text-balance text-heading">
         More stalls to visit
       </h2>
       <div className="stack mt-6 grid gap-5 lg:mt-9">

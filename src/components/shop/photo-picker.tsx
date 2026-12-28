@@ -69,7 +69,7 @@ export function PhotoPicker({ label, hint, max, photos, onChange, error }: Photo
               type="button"
               onClick={() => onChange(photos.filter((item) => item.key !== photo.key))}
               aria-label={`Remove photo ${index + 1}`}
-              className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-ink/70 text-white hover:bg-ink"
+              className="absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-full bg-ink-violet/70 text-white hover:bg-ink-violet"
             >
               <Icon name="close" className="size-4" />
             </button>
@@ -79,7 +79,7 @@ export function PhotoPicker({ label, hint, max, photos, onChange, error }: Photo
           <button
             type="button"
             onClick={() => input.current?.click()}
-            className="flex size-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-lilac text-[13px] font-semibold text-violet hover:bg-mist/60"
+            className="flex size-24 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-edge text-[13px] font-semibold text-link hover:bg-mist/60"
           >
             <Icon name="camera" />
             Add photo

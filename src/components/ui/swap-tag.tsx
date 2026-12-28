@@ -13,10 +13,10 @@ type SwapTagProps = {
 };
 
 const TONES = {
-  mist: { "--tag-bg": "var(--color-mist)", "--tag-fg": "var(--color-ink-violet)" },
+  mist: { "--tag-bg": "var(--color-mist)", "--tag-fg": "var(--color-heading)" },
   violet: { "--tag-bg": "var(--color-violet)", "--tag-fg": "#fff" },
   marigold: { "--tag-bg": "var(--color-marigold)", "--tag-fg": "var(--color-ink-violet)" },
-  white: { "--tag-bg": "#fff", "--tag-fg": "var(--color-ink-violet)" },
+  white: { "--tag-bg": "var(--color-card)", "--tag-fg": "var(--color-heading)" },
 } as const;
 
 /** A static swap tag, used to display a value such as a want or an item. */
@@ -62,7 +62,7 @@ export function SelectableTag({ label, selected, onToggle, removable, disabled }
       whileTap={{ scale: 0.95 }}
       className={clsx(
         "swap-tag text-sm transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45",
-        !selected && "hover:[--tag-bg:var(--color-lilac)]",
+        !selected && "hover:[--tag-bg:var(--color-edge)]",
       )}
       style={(selected ? TONES.violet : TONES.mist) as React.CSSProperties}
     >

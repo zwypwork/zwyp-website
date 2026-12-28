@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo-mark";
+import { LookChoice } from "@/components/ui/look-choice";
 import { Lights } from "@/components/season/season";
 import { CATEGORY_GUIDES, categoryPath } from "@/lib/content/categories";
 import { ALL_GUIDES } from "@/lib/content/guides";
@@ -42,10 +43,16 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="mt-9 flex items-center gap-2.5 font-semibold text-white">
-        <LogoMark className="size-6" />
-        <span>Zwyp: have, want, swap.</span>
-      </p>
+      <div className="mt-9 flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <p className="flex items-center gap-2.5 font-semibold text-white">
+          <LogoMark className="size-6" />
+          <span>Zwyp: have, want, swap.</span>
+        </p>
+        <div data-theme="dark" className="flex items-center gap-3">
+          <span aria-hidden className="font-semibold text-white">Theme</span>
+          <LookChoice />
+        </div>
+      </div>
       </div>
     </footer>
   );

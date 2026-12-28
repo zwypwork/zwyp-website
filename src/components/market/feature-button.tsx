@@ -47,7 +47,7 @@ export function FeatureButton({ listing, now, size = "sm" }: { listing: Listing;
         <p className="text-[15px] leading-relaxed text-ink/85">
           {listing.title} shows before other items on Browse for {featureDays} {featured ? "more " : ""}days.
         </p>
-        <dl className="grid grid-cols-2 gap-4 rounded-xl bg-white p-4 ring-1 ring-line">
+        <dl className="grid grid-cols-2 gap-4 rounded-xl bg-card p-4 ring-1 ring-line">
           <div>
             <dt className="text-sm text-muted">Costs</dt>
             <dd className="text-lg font-semibold text-ink tabular-nums">{featurePrice} coins</dd>

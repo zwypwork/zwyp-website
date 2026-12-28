@@ -32,16 +32,16 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       </label>
       <div
         className={clsx(
-          "group relative flex h-13 items-center rounded-(--radius-field) bg-white ring-1 ring-inset transition-shadow duration-200",
+          "group relative flex h-13 items-center rounded-(--radius-field) bg-card ring-1 ring-inset transition-shadow duration-200",
           error
             ? "ring-danger/60 focus-within:ring-2 focus-within:ring-danger"
-            : "ring-line hover:ring-lilac focus-within:ring-2 focus-within:ring-spark",
+            : "ring-line hover:ring-edge focus-within:ring-2 focus-within:ring-focus",
         )}
       >
         {icon && (
           <Icon
             name={icon}
-            className="pointer-events-none absolute left-4 text-muted transition-colors group-focus-within:text-violet"
+            className="pointer-events-none absolute left-4 text-muted transition-colors group-focus-within:text-link"
           />
         )}
         <input
@@ -63,7 +63,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
             onClick={() => setRevealed((value) => !value)}
             aria-label={revealed ? "Hide password" : "Show password"}
             aria-pressed={revealed}
-            className="absolute right-2 grid size-9 place-items-center rounded-lg text-muted hover:bg-mist hover:text-violet"
+            className="absolute right-2 grid size-9 place-items-center rounded-lg text-muted hover:bg-mist hover:text-link"
           >
             <Icon key={revealed ? "shown" : "hidden"} name={revealed ? "eyeOff" : "eye"} draw />
           </button>

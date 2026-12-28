@@ -49,12 +49,12 @@ export function ItemRing({ items }: { items: Listing[] }) {
         <div className="ring-hand">
           <div className="ring-spin">
             {cards.map((item, index) => (
-              <div key={index} className="ring-card" style={{ "--a": `${(360 / COUNT) * index}deg`, "--tone": TONE[item?.type ?? (index % 3 === 0 ? "either" : "swap")] } as CSSProperties}>
+              <div key={index} className="ring-plate" style={{ "--a": `${(360 / COUNT) * index}deg`, "--tone": TONE[item?.type ?? (index % 3 === 0 ? "either" : "swap")] } as CSSProperties}>
                 {item ? (
                   // eslint-disable-next-line @next/next/no-img-element -- sized by the photo CDN
                   <img src={sizedPhoto(item.photos[0], 300, 384)} alt="" draggable={false} decoding="async" className="size-full rounded-b-[12px] border-[5px] border-white bg-white object-cover" />
                 ) : (
-                  <span className="grid size-full place-items-center rounded-b-[12px] border-[5px] border-white bg-mist text-violet">
+                  <span className="grid size-full place-items-center rounded-b-[12px] border-[5px] border-white bg-haze text-violet">
                     <Glyph name={FILL[index]} strokeWidth={1.3} className="size-1/2" />
                   </span>
                 )}

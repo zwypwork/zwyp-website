@@ -16,7 +16,7 @@ export function SetupPrompt({ className, slim }: { className?: string; /** One l
       <Link
         href="/onboarding"
         onClick={clearReturnTo}
-        className={`flex min-h-12 items-center gap-3 rounded-2xl bg-marigold px-4 py-2.5 font-semibold text-ink-violet ${className ?? ""}`}
+        className={`flex min-h-12 items-center gap-3 rounded-2xl bg-marigold px-4 py-2.5 font-semibold text-heading ${className ?? ""}`}
       >
         <Icon name="user" className="size-5 shrink-0" />
         <span className="flex-1 leading-snug">Finish your profile to list or respond</span>
@@ -29,12 +29,12 @@ export function SetupPrompt({ className, slim }: { className?: string; /** One l
     <div
       className={`flex flex-col gap-3 rounded-2xl bg-marigold p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-3.5 ${className ?? ""}`}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-ink-violet">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-heading">
         <Icon name="user" className="size-5" />
       </span>
       <div className="flex flex-1 flex-col gap-0.5">
-        <p className="font-bold text-ink-violet">Finish your profile to list or respond to items</p>
-        <p className="text-[15px] text-ink-violet">
+        <p className="font-bold text-heading">Finish your profile to list or respond to items</p>
+        <p className="text-[15px] text-heading">
           Add where you are and what you&apos;re after, so people nearby know who they&apos;re dealing with. It takes
           about a minute.
         </p>

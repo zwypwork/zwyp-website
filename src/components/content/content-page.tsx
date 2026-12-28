@@ -71,7 +71,7 @@ export function ContentPage({ crumbs, heading, intro, aside, tone = "violet", ar
 export function Questions({ items, title = "Questions people ask" }: { items: { q: string; a: ReactNode }[]; title?: string }) {
   return (
     <section className="mt-14">
-      <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.2rem)] leading-tight text-ink-violet">{title}</h2>
+      <h2 className="font-display text-[clamp(1.5rem,3.4vw,2.2rem)] leading-tight text-heading">{title}</h2>
       <dl className="mt-5 grid gap-x-12 gap-y-7 md:grid-cols-2">
         {items.map((item) => (
           <div key={item.q}>

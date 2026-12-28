@@ -59,7 +59,7 @@ export function StepDone() {
         transition={{ delay: 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="flex flex-col gap-3"
       >
-        <h1 className="font-display text-[clamp(2.4rem,6vw,3.6rem)] leading-[1] text-ink-violet">
+        <h1 className="font-display text-[clamp(2.4rem,6vw,3.6rem)] leading-[1] text-heading">
           You&apos;re in{firstName ? `, ${firstName}` : ""}.
         </h1>
         <p className="max-w-[46ch] text-pretty text-base leading-relaxed text-muted">

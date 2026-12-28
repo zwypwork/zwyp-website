@@ -48,7 +48,7 @@ function Row({ tabs, pathname }: { tabs: Tab[]; pathname: string }) {
             className={clsx(
               "group relative flex items-center gap-2 px-3.5 text-[15px] font-semibold transition-colors duration-200",
               toneClass(tab.tone),
-              current ? "text-ink-violet" : "text-muted hover:text-ink-violet",
+              current ? "text-heading" : "text-muted hover:text-heading",
             )}
           >
             <Icon name={tab.icon} filled={current} className="size-5 transition-transform duration-300 ease-(--ease-out-soft) group-hover:-translate-y-0.5" />
@@ -75,7 +75,7 @@ function Bar({ tabs, action, pathname }: { tabs: Tab[]; action: { href: string; 
         key={item.href}
         href={item.href}
         aria-current={current ? "page" : undefined}
-        className={clsx("flex min-w-0 flex-col items-center gap-0.5 pt-2 text-[12px] font-semibold max-[359px]:text-[10.5px]", toneClass(item.tone), current ? "text-ink-violet" : "text-muted")}
+        className={clsx("flex min-w-0 flex-col items-center gap-0.5 pt-2 text-[12px] font-semibold max-[359px]:text-[10.5px]", toneClass(item.tone), current ? "text-heading" : "text-muted")}
       >
         <span className="relative grid h-8 w-13 place-items-center active:scale-90 transition-transform duration-150">
           {current && (

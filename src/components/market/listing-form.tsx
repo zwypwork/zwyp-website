@@ -184,14 +184,14 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
             <li key={photo.key} className="group relative overflow-hidden rounded-xl bg-mist">
               <img src={photo.preview} alt={`Photo ${index + 1}`} className="aspect-square w-full object-cover" />
               {index === 0 ? (
-                <span className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-0.5 text-[13px] font-semibold text-ink-violet">
+                <span className="absolute bottom-2 left-2 rounded-md bg-card px-2 py-0.5 text-[13px] font-semibold text-heading">
                   Cover
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={() => makeCover(photo.key)}
-                  className="absolute bottom-2 left-2 rounded-md bg-white px-2 py-0.5 text-[13px] font-semibold text-violet transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+                  className="absolute bottom-2 left-2 rounded-md bg-card px-2 py-0.5 text-[13px] font-semibold text-link transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 >
                   Make cover
                 </button>
@@ -200,7 +200,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
                 type="button"
                 onClick={() => removePhoto(photo.key)}
                 aria-label={`Remove photo ${index + 1}`}
-                className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-ink/70 text-white hover:bg-ink"
+                className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-ink-violet/70 text-white hover:bg-ink-violet"
               >
                 <Icon name="close" className="size-4" />
               </button>
@@ -213,7 +213,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
                 onClick={() => fileInput.current?.click()}
                 className={clsx(
                   "flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-sm font-semibold transition-colors",
-                  errors.photos ? "border-danger/50 text-danger" : "border-lilac text-violet hover:bg-mist/60",
+                  errors.photos ? "border-danger/50 text-danger" : "border-edge text-link hover:bg-mist/60",
                 )}
               >
                 <Icon name="camera" className="size-6" />
@@ -238,7 +238,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
 
       <div className="surface flex flex-col gap-7 rounded-(--radius-panel) p-5 sm:p-7">
         {editingLocked && (
-          <p className="rounded-(--radius-field) bg-[#fff0d1] px-4 py-3 text-sm text-[#8a4b00]">
+          <p className="rounded-(--radius-field) bg-amber-tint px-4 py-3 text-sm text-amber">
             This item is part of a deal, so its status can&apos;t change here. You can still fix its details.
           </p>
         )}
@@ -331,7 +331,7 @@ function ListingFormFields({ listing, profile }: { listing?: Listing; profile: U
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Age, size, what's included, any flaws."
-            className="rounded-(--radius-field) bg-white px-4 py-3 text-[15px] text-ink ring-1 ring-line ring-inset outline-none placeholder:text-muted/70 hover:ring-lilac focus:ring-2 focus:ring-spark"
+            className="rounded-(--radius-field) bg-card px-4 py-3 text-[15px] text-ink ring-1 ring-line ring-inset outline-none placeholder:text-muted/70 hover:ring-edge focus:ring-2 focus:ring-focus"
           />
         </div>
 
@@ -381,7 +381,7 @@ function ChoiceCard({
       className="choice"
     >
       <input type="radio" name={name} checked={selected} onChange={onSelect} className="sr-only" />
-      <span className="text-[15px] font-bold text-ink-violet">{label}</span>
+      <span className="text-[15px] font-bold text-heading">{label}</span>
       <span className="text-[13px] leading-snug text-muted">{hint}</span>
     </label>
   );

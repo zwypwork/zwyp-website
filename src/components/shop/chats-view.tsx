@@ -102,7 +102,7 @@ export function ChatView({ params }: { params: Promise<{ id: string }> }) {
       <BackLink href="/shop/chats" label="Messages" />
       <section className="surface flex h-[min(38rem,70dvh)] flex-col overflow-hidden rounded-(--radius-panel)">
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-          <h1 className="truncate font-display text-[1.4rem] text-ink-violet">{otherName(chat, uid)}</h1>
+          <h1 className="truncate font-display text-[1.4rem] text-heading">{otherName(chat, uid)}</h1>
           <button type="button" onClick={() => setReporting(true)} className="flex items-center gap-1.5 text-sm text-muted hover:text-danger">
             <Icon name="flag" className="size-4" />
             Report
@@ -136,7 +136,7 @@ export function ChatView({ params }: { params: Promise<{ id: string }> }) {
               onChange={(event) => setText(event.target.value)}
               aria-label="Message"
               placeholder="Write a message"
-              className="h-11 min-w-0 flex-1 rounded-(--radius-field) bg-white px-4 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+              className="h-11 min-w-0 flex-1 rounded-(--radius-field) bg-card px-4 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-focus"
             />
             <Button type="submit" size="sm" className="!h-11" disabled={!text.trim()} loading={sending} loadingLabel="Sending" leading={<Icon name="send" className="size-[18px]" />}>
               Send

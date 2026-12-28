@@ -83,7 +83,7 @@ function Head({ order, seller }: { order: MyOrder; seller: boolean }) {
   return (
     <div className="flex flex-col items-start gap-2">
       <StatusPill tone={orderStatus(order).tone}>{order.number}</StatusPill>
-      <h1 className="font-display text-[clamp(1.75rem,4vw,2.4rem)] leading-[1.08] text-ink-violet">{title}</h1>
+      <h1 className="font-display text-[clamp(1.75rem,4vw,2.4rem)] leading-[1.08] text-heading">{title}</h1>
       <p className="text-[15px] leading-relaxed break-words text-muted">{body}</p>
     </div>
   );
@@ -97,7 +97,7 @@ function Progress({ order }: { order: MyOrder }) {
     <ol className="grid grid-cols-4 gap-2" aria-label="Order progress">
       {STEPS.map((status, index) => (
         <li key={status} aria-current={index === at ? "step" : undefined} className="flex flex-col gap-2">
-          <span className={clsx("h-1.5 rounded-full", index <= at ? "bg-violet" : "bg-line")} />
+          <span className={clsx("h-1.5 rounded-full", index <= at ? "bg-link" : "bg-line")} />
           <span className={clsx("text-[13px] leading-snug", index <= at ? "font-semibold text-ink" : "text-muted")}>
             {status === "placed" ? "Placed" : orderStatus({ ...order, status }).label}
           </span>
@@ -222,7 +222,7 @@ function Rate({ order }: { order: MyOrder }) {
 
   return (
     <section aria-labelledby="rate-heading" className="flex flex-col gap-3 border-t border-line pt-6">
-      <h2 id="rate-heading" className="font-display text-[1.4rem] text-ink-violet">
+      <h2 id="rate-heading" className="font-display text-[1.4rem] text-heading">
         How was {order.brandName}?
       </h2>
       <StarPicker value={stars} onChange={setStars} />
@@ -253,7 +253,7 @@ function Details({ order, seller }: { order: MyOrder; seller: boolean }) {
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-(--radius-panel) bg-white p-5 ring-1 ring-line sm:p-6">
+    <aside className="flex flex-col gap-5 rounded-(--radius-panel) bg-card p-5 ring-1 ring-line sm:p-6">
       <Link href={`/shop/products/${order.product.id}`} className="flex items-center gap-4">
         <ListingPhoto src={order.product.photo} alt="" width={64} ratio={1} className="size-16 shrink-0 rounded-lg" />
         <span className="flex min-w-0 flex-col">

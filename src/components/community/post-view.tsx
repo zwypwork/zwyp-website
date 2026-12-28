@@ -106,7 +106,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
       <PostCard post={post} open />
 
       <section aria-labelledby="comments-heading" className="mt-8 flex flex-col gap-5">
-        <h2 id="comments-heading" className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">
+        <h2 id="comments-heading" className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">
           {shown.length ? countOf(shown.length, "comment") : "Comments"}
         </h2>
         {shown.length > 0 && (
@@ -134,7 +134,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
           </ul>
         )}
         {!profile ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 ring-1 ring-line">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4 ring-1 ring-line">
             <p className="text-[15px] text-ink">Sign in to comment or offer one of your items.</p>
             <Link href="/sign-in" onClick={() => rememberReturnTo(`/community/${id}`)} className={buttonStyles("primary", "sm")}>
               Sign in
@@ -150,7 +150,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
                 onChange={(event) => setText(event.target.value)}
                 aria-label="Add a comment"
                 placeholder="Add a comment"
-                className="h-12 min-w-0 flex-1 rounded-(--radius-field) bg-white px-4 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+                className="h-12 min-w-0 flex-1 rounded-(--radius-field) bg-card px-4 text-[15px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-focus"
               />
               <Button type="submit" size="sm" className="!h-12" disabled={!text.trim()} loading={sending && !deleting} loadingLabel="Posting" leading={<Icon name="send" className="size-[18px]" />}>
                 Post
@@ -158,7 +158,7 @@ export function PostView({ params }: { params: Promise<{ id: string }> }) {
             </div>
             <div className="flex min-w-0 items-center gap-3 text-sm">
               {attached && <span className="min-w-0 truncate text-ink">With {attached.title}</span>}
-              <button type="button" onClick={() => setPicking(true)} className="flex h-10 shrink-0 items-center gap-1.5 font-semibold text-violet hover:underline">
+              <button type="button" onClick={() => setPicking(true)} className="flex h-10 shrink-0 items-center gap-1.5 font-semibold text-link hover:underline">
                 <Icon name="tag" className="size-[18px]" />
                 {attached ? "Change" : "Add one of your items"}
               </button>

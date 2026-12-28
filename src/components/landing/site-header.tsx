@@ -12,9 +12,9 @@ const SWAP: Tab = { href: "/swap", label: "Swap", icon: "swap", tone: "violet" }
 export function SiteHeader() {
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 bg-card pt-[env(safe-area-inset-top)]">
         <div className="shell flex h-15 items-center justify-between gap-4 lg:h-16">
-          <Wordmark className="text-ink-violet" />
+          <Wordmark className="text-heading" />
           <TopNav tabs={[SWAP, FREE, { ...HOW, icon: "handshake" }, COMMUNITY]} />
           <div className="flex items-center gap-1 sm:gap-2">
             <HeaderActions />

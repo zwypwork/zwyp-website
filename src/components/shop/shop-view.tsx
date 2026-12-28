@@ -58,7 +58,7 @@ export function ShopView() {
       </PageTitle>
 
       <div className="flex flex-col gap-3">
-        <label className="relative flex h-13 items-center rounded-(--radius-field) bg-white ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-spark">
+        <label className="relative flex h-13 items-center rounded-(--radius-field) bg-card ring-1 ring-line ring-inset focus-within:ring-2 focus-within:ring-focus">
           <span className="sr-only">Search the shop</span>
           <Icon name="search" className="pointer-events-none absolute left-4 text-muted" />
           <input
@@ -79,7 +79,7 @@ export function ShopView() {
                 onClick={() => setCategory(item.id)}
                 className={clsx(
                   "h-10 shrink-0 rounded-[11px] px-4 text-[15px] font-semibold transition-colors",
-                  category === item.id ? "bg-rani text-ink-violet" : "bg-white text-ink hover:bg-[#ffe3ee]",
+                  category === item.id ? "bg-rani text-heading" : "bg-card text-ink hover:bg-liked-tint",
                 )}
               >
                 {item.label}

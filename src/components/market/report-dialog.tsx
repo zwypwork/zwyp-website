@@ -90,7 +90,7 @@ export function ReportDialog({ open, onClose, targetType, targetId, targetLabel,
               maxLength={500}
               value={details}
               onChange={(event) => setDetails(event.target.value)}
-              className="rounded-(--radius-field) bg-white px-4 py-3 text-[15px] font-normal ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-spark"
+              className="rounded-(--radius-field) bg-card px-4 py-3 text-[15px] font-normal ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-focus"
             />
           </label>
           <FormAlert message={error} />

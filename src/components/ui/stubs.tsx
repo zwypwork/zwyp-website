@@ -20,14 +20,14 @@ export function Stubs({ label, items, className }: { label: string; items: StubP
 function Stub({ label, value, href, highlight, extra }: StubProps) {
   const look = clsx(
     "flex h-full flex-col items-center gap-1 rounded-2xl px-1 py-4 text-center sm:py-5",
-    highlight ? "bg-marigold" : "bg-white",
+    highlight ? "bg-marigold" : "bg-card",
     href && "transition-colors duration-200",
     href && (highlight ? "hover:bg-[#ffc655]" : "hover:bg-mist"),
   );
   const body = (
     <>
-      <span className="font-display text-[1.75rem] leading-none text-ink-violet tabular-nums sm:text-[2.25rem]">{value}</span>
-      <span className={clsx("text-[13px] font-medium sm:text-[15px]", highlight ? "text-ink-violet" : "text-muted")}>{label}</span>
+      <span className="font-display text-[1.75rem] leading-none text-heading tabular-nums sm:text-[2.25rem]">{value}</span>
+      <span className={clsx("text-[13px] font-medium sm:text-[15px]", highlight ? "text-heading" : "text-muted")}>{label}</span>
       {extra}
     </>
   );

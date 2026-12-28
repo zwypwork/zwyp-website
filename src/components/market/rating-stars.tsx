@@ -6,7 +6,7 @@ export function RatingStars({ value, className }: { value: number; className?: s
   return (
     <span className={clsx("inline-flex items-center gap-0.5", className)} aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((star) => (
-        <span key={star} className={star <= Math.round(value) ? "text-marigold [&_path]:fill-current" : "text-lilac"}>
+        <span key={star} className={star <= Math.round(value) ? "text-marigold [&_path]:fill-current" : "text-edge"}>
           <Icon name="star" className="size-4" />
         </span>
       ))}

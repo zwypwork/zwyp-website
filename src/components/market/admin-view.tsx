@@ -64,7 +64,7 @@ export function AdminView() {
       ) : (
         <ul className="flex flex-col gap-3">
           {reports.map((report) => (
-            <li key={report.id} className="flex flex-col gap-3 rounded-2xl bg-white p-5 ring-1 ring-line">
+            <li key={report.id} className="flex flex-col gap-3 rounded-2xl bg-card p-5 ring-1 ring-line">
               <div className="flex flex-wrap items-center gap-3">
                 <StatusPill tone={report.status === "open" ? "marigold" : "muted"}>{report.status}</StatusPill>
                 <span className="text-sm text-muted">{timeAgo(report.createdAt)}</span>
@@ -72,7 +72,7 @@ export function AdminView() {
               <p className="text-[15px] text-ink">
                 <Link
                   href={TARGET[report.targetType].page + report.targetId.split("_")[0]}
-                  className="font-semibold text-violet hover:underline"
+                  className="font-semibold text-link hover:underline"
                 >
                   {TARGET[report.targetType].label}: {report.targetLabel}
                 </Link>

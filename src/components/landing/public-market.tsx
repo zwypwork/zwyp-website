@@ -42,7 +42,7 @@ export function PublicMarket({ initial }: { /** The newest items, already in the
         initial={initial}
         onOpen={member ? undefined : setAsking}
         heading={
-          <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Up for grabs right now</h2>
+          <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">Up for grabs right now</h2>
         }
       />
       <SignInPrompt listing={asking} onClose={() => setAsking(null)} />
@@ -61,7 +61,7 @@ function SignInPrompt({ listing, onClose }: { listing: Listing | null; onClose: 
   return (
     <Dialog open={listing !== null} onClose={onClose} title="Sign in to see this item">
       {item && (
-        <div className="flex items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-line">
+        <div className="flex items-center gap-4 rounded-xl bg-card p-3 ring-1 ring-line">
           <ListingPhoto src={item.photos[0] ?? null} alt="" width={72} ratio={1} className="size-[72px] shrink-0 rounded-lg" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="truncate font-semibold text-ink">{item.title}</p>

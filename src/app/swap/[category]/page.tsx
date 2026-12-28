@@ -89,11 +89,11 @@ export default async function SwapCategoryPage({ params }: PageProps<"/swap/[cat
       <Questions items={guide.questions} />
       {guide.guides && (
         <nav aria-label="Guides" className="mt-14">
-          <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">Worth reading</h2>
+          <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">Worth reading</h2>
           <ul className="mt-3 flex flex-col gap-2">
             {guide.guides.map((other) => (
               <li key={other.path}>
-                <Link href={other.path} className="font-semibold text-violet underline-offset-4 hover:underline">
+                <Link href={other.path} className="font-semibold text-link underline-offset-4 hover:underline">
                   {other.heading}
                 </Link>
               </li>

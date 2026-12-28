@@ -95,7 +95,7 @@ function EditorForm({ profile }: { profile: UserProfile }) {
             maxLength={BIO_LIMIT + 40}
             onChange={(event) => setBio(event.target.value)}
             placeholder="Weekend cyclist, clearing out the spare room."
-            className="resize-none rounded-(--radius-field) bg-white px-4 py-3 text-[15px] leading-relaxed ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 hover:ring-lilac focus:ring-2 focus:ring-spark"
+            className="resize-none rounded-(--radius-field) bg-card px-4 py-3 text-[15px] leading-relaxed ring-1 ring-line outline-none ring-inset placeholder:text-muted/70 hover:ring-edge focus:ring-2 focus:ring-focus"
           />
           <p className={trimmedBio.length > BIO_LIMIT ? "text-[13px] text-danger" : "text-[13px] text-muted"}>
             {trimmedBio.length}/{BIO_LIMIT}
@@ -119,7 +119,7 @@ function EditorForm({ profile }: { profile: UserProfile }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 24, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex flex-col gap-3 rounded-(--radius-panel) bg-ink-violet p-3 shadow-lift"
+            className="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 flex flex-col gap-3 rounded-(--radius-panel) bg-solid p-3 shadow-lift"
           >
             <FormAlert message={error} />
             <div className="flex items-center gap-3">
@@ -138,7 +138,7 @@ function EditorForm({ profile }: { profile: UserProfile }) {
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-label={title} className="flex scroll-mt-24 flex-col gap-6">
-      <h2 className="font-display text-[1.5rem] leading-tight text-ink-violet sm:text-[1.75rem]">{title}</h2>
+      <h2 className="font-display text-[1.5rem] leading-tight text-heading sm:text-[1.75rem]">{title}</h2>
       {children}
     </section>
   );

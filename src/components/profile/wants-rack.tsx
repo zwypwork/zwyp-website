@@ -18,7 +18,7 @@ export function WantsRack({ wants, label = "What I'm after" }: { wants: UserWant
 
   return (
     <div className="relative pt-3">
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-lilac" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[2.5px] rounded-full bg-edge" />
       <ul className="flex flex-wrap gap-x-3 gap-y-4" aria-label={label}>
         {tags.map((tag, index) => (
           <motion.li
@@ -29,7 +29,7 @@ export function WantsRack({ wants, label = "What I'm after" }: { wants: UserWant
             transition={{ type: "spring", stiffness: 160, damping: 9, delay: index * 0.04 }}
             className="relative origin-[15px_8px]"
           >
-            <span aria-hidden className="absolute -top-3 left-[14px] h-3.5 w-[1.5px] bg-ink-violet" />
+            <span aria-hidden className="absolute -top-3 left-[14px] h-3.5 w-[1.5px] bg-cord" />
             <SwapTag tone={tag.specific ? "marigold" : "violet"}>{tag.label}</SwapTag>
           </motion.li>
         ))}

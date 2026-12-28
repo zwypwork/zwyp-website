@@ -112,7 +112,7 @@ function Form({ product, profile }: { product: Product; profile: UserProfile }) 
                 className="choice"
               >
                 <input type="radio" name="fulfilment" checked={fulfilment === option} onChange={() => setFulfilment(option)} className="sr-only" />
-                <span className="font-semibold text-ink-violet">{option === "ship" ? "Delivery" : "Pick up"}</span>
+                <span className="font-semibold text-heading">{option === "ship" ? "Delivery" : "Pick up"}</span>
                 <span className="text-sm text-muted">{option === "ship" && product.shippingFee ? formatPrice(product.shippingFee) : "Free"}</span>
               </label>
             ))}

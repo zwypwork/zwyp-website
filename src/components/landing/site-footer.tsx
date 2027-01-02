@@ -15,6 +15,7 @@ const COLUMNS = [
       { href: "/community", label: "Community" },
       { href: "/privacy", label: "Privacy policy" },
       { href: "/terms", label: "Terms of service" },
+      { href: "/delete-account", label: "Delete your account" },
     ],
   },
   { title: "Swap by kind", links: CATEGORY_GUIDES.map((guide) => ({ href: categoryPath(guide), label: guide.name })), wide: true },

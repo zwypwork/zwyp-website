@@ -136,12 +136,13 @@ export async function sendPasswordReset(email: string) {
   await sendPasswordResetEmail(auth, email);
 }
 
-export async function signOut() {
+/** Signs out and opens `next`. */
+export async function signOut(next = "/sign-in") {
   const { auth } = firebase();
   // While still signed in: only the owner may remove this browser.
   await turnOffPush().catch((error) => console.warn("Notifications not turned off", error));
   await firebaseSignOut(auth);
-  await forgetThisDevice();
+  await forgetThisDevice(next);
 }
 
 /**
@@ -149,7 +150,7 @@ export async function signOut() {
  * browser, and starts the page afresh so nothing of theirs stays in memory for
  * the next person. Another open Zwyp tab can hold on to the stored copy.
  */
-async function forgetThisDevice() {
+async function forgetThisDevice(next: string) {
   const { db } = firebase();
   try {
     await terminate(db);
@@ -159,7 +160,7 @@ async function forgetThisDevice() {
   }
   // The next person starts on their own home screen, not where this one was.
   clearReturnTo();
-  window.location.replace("/sign-in");
+  window.location.replace(next);
 }
 
 /** A second click while a popup was already open; nothing to tell the user. */

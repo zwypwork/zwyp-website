@@ -69,7 +69,7 @@ export function CoinsView() {
               Earn more
             </h2>
             <p>
-              When you and another member both confirm a swap, you each get a scratch card worth {settings.scratchMin} to {settings.scratchMax} coins.
+              When you and another member both confirm a swap, you each get a scratch card worth {settings.scratchMin} to {settings.scratchMax} coins, every amount equally likely.
               {settings.firstSwapBonus > 0 && ` Your first one comes with ${settings.firstSwapBonus} extra.`}
             </p>
             <p>

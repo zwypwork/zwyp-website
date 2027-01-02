@@ -137,10 +137,10 @@ export default function PrivacyPage() {
       <Section title="How long we keep it">
         <p>
           We keep your data while your account is open. When you delete a listing it is hidden from everyone,
-          but we keep a record of it so past deals still make sense to the other person. When your account is
-          deleted, we remove your profile and listings within 30 days. We may keep deal records, messages and
-          reports for up to 180 days after that where we need them to resolve a dispute, deal with abuse, or meet
-          a legal obligation.
+          but we keep a record of it so past deals still make sense to the other person. When you delete your
+          account, your profile, listings, posts, messages and coins are removed at once, and your photos leave our
+          photo storage within 30 days. Deals and ratings stay in the other person&apos;s history without your name or
+          photo. If a report about you is still open, we keep your messages for up to 180 days to look into it.
         </p>
         <p>We keep order and payment records for as long as tax and accounting law requires, even after an account is deleted.</p>
       </Section>
@@ -153,8 +153,11 @@ export default function PrivacyPage() {
           </li>
           <li>You can pause or delete your listings, and block members you don&apos;t want to hear from.</li>
           <li>
-            You can ask for a copy of your data, for corrections, or for your account to be deleted by emailing{" "}
-            <ContactLink />. We reply within 30 days.
+            You can <Link href="/delete-account">delete your account</Link> at any time, on the website or in the app.
+          </li>
+          <li>
+            You can ask for a copy of your data, or for corrections, by emailing <ContactLink />. We reply within 30
+            days.
           </li>
         </ul>
         <p>

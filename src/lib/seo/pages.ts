@@ -33,6 +33,7 @@ export const GUIDE_PAGES: PublicPage[] = [
 ];
 
 export const LEGAL_PAGES: PublicPage[] = [
-  { path: "/privacy", name: "Privacy policy", summary: "What Zwyp collects and who can see it.", updated: LAUNCH },
-  { path: "/terms", name: "Terms of service", summary: "The rules, including what can't be listed.", updated: LAUNCH },
+  { path: "/privacy", name: "Privacy policy", summary: "What Zwyp collects and who can see it.", updated: "2027-01-02" },
+  { path: "/delete-account", name: "Delete your account", summary: "How to delete an account, what goes and what is kept.", updated: "2027-01-02" },
+  { path: "/terms", name: "Terms of service", summary: "The rules, including what can't be listed.", updated: "2027-01-02" },
 ];

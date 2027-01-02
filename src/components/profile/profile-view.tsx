@@ -96,6 +96,13 @@ export function ProfileView() {
             </div>
             <LookChoice className="max-sm:w-full" />
           </section>
+
+          <p className="text-[15px] text-muted">
+            Leaving Zwyp?{" "}
+            <Link href="/delete-account" className="font-semibold text-link underline-offset-4 hover:underline">
+              Delete my account
+            </Link>
+          </p>
         </div>
       </div>
     </>

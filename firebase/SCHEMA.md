@@ -173,6 +173,10 @@ Phones are rung by the website's server (`src/lib/server`, `src/app/api`) throug
 
 `{ createdAt }`. Owner only. Blocked members' listings are hidden from the feed.
 
+### `deletedAccounts/{uid}` (server only)
+
+`{ at, photosRemoved, clearAfter }`, left by `POST /api/account/delete`. While it exists the rules refuse a new profile for that uid. `clearAfter` is set when a report about the member was still open: their messages are kept until then, and the daily run removes them. Photos have to be deleted in Cloudinary's console: `{uid}` under `zwyp/users`, `zwyp/listings`, `zwyp/community` and `zwyp/shop`. The admin's Deleted accounts page lists who is waiting and sets `photosRemoved`.
+
 ### `reports/{id}`
 
 `{ reporterId, targetType (listing | user | product | brand | order | post | comment), targetId, targetLabel, reason, details, status (open | resolved | dismissed), createdAt }`. Any member can create; only admins can read and update.

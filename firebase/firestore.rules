@@ -83,7 +83,9 @@ service cloud.firestore {
       // A member can open a profile, but nobody can list or search them all.
       allow get: if signedIn();
 
+      // An account being deleted must not come back from a tab left open.
       allow create: if isOwner(uid)
+        && !exists(/databases/$(database)/documents/deletedAccounts/$(uid))
         && validProfile(request.resource.data, uid)
         && photoOrNone(request.resource.data.photoUrl)
         && request.resource.data.stats == { 'itemsListed': 0, 'swapsCompleted': 0 }

@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { clearKeptMessages } from "@/lib/server/account";
 import { clearOldActivity } from "@/lib/server/activity";
 import { rewardMissedSwaps } from "@/lib/server/coins";
 import { serverReady } from "@/lib/server/firebase-admin";
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
   if (!allowed(request)) return Response.json({ error: "Not allowed." }, { status: 401 });
   if (!serverReady) return Response.json({ error: "This isn't set up yet." }, { status: 503 });
   // One part failing must not stop the others.
-  const jobs = { reminders: sendReminders, cards: rewardMissedSwaps, unpaid: dropUnpaid, refunds: retryRefunds, cleared: clearOldActivity };
+  const jobs = { reminders: sendReminders, cards: rewardMissedSwaps, unpaid: dropUnpaid, refunds: retryRefunds, cleared: clearOldActivity, accounts: () => clearKeptMessages() };
   const results = await Promise.allSettled(Object.values(jobs).map((job) => job()));
   const report = Object.keys(jobs).map((name, index) => {
     const result = results[index];

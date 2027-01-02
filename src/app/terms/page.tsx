@@ -111,6 +111,10 @@ export default function TermsPage() {
       <Section title="Zwyp Coins">
         <ul>
           <li>You can win coins when both people confirm a swap. Give-aways don&apos;t earn coins, and there are limits on how often you can earn.</li>
+          <li>
+            Each scratch card holds a random whole number of coins between the lowest and highest amounts shown on your coins
+            page, and every amount is equally likely. You never pay for a card.
+          </li>
           <li>Coins are a reward, not money. They can&apos;t be bought, sold, given to someone else or turned into cash.</li>
           <li>You can use them to feature a listing or to pay less in the Shop. Coins you don&apos;t use expire; the date is on your coins page.</li>
           <li>We may change how coins are earned and what they are worth, and take back coins earned through fake swaps or other abuse.</li>
@@ -157,7 +161,7 @@ export default function TermsPage() {
         <p>
           You can report a listing, member, product, brand, order, post or comment from its page. We may remove content, cancel open deals, or
           suspend or close accounts that break these terms or put other members at risk, with or without notice.
-          You can stop using Zwyp at any time and ask us to delete your account at <ContactLink />.
+          You can stop using Zwyp at any time and <Link href="/delete-account">delete your account</Link>.
         </p>
       </Section>
 

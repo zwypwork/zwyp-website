@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/landing/site-footer";
 import { LEGAL } from "@/lib/config/legal";
 
 /** Page frame for the privacy policy and terms: plain header, readable column, shared footer. */
-export function LegalDocument({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
+export function LegalDocument({ title, intro, dated = true, children }: { title: string; intro: ReactNode; dated?: boolean; children: ReactNode }) {
   return (
     <>
       <SiteHeader />
@@ -16,7 +16,7 @@ export function LegalDocument({ title, intro, children }: { title: string; intro
           <div className="stall-top">
             <div className="shell pt-8 pb-6 lg:pt-12">
               <h1 className="font-display text-[clamp(2.2rem,5.4vw,4.2rem)] leading-[1] tracking-[-0.015em]">{title}</h1>
-              <p className="mt-3 text-[15px] opacity-90">In effect from {LEGAL.effectiveDate}</p>
+              {dated && <p className="mt-3 text-[15px] opacity-90">In effect from {LEGAL.effectiveDate}</p>}
             </div>
           </div>
           <Valance />
